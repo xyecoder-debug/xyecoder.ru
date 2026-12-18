@@ -64,8 +64,8 @@ export function WeekdayActivity({days}: {days: Day[]}) {
                 key={dow}
                 className="flex-1 rounded-t-sm"
                 style={{
-                  height: `${Math.max((averages[dow] / peak) * 100, 4)}%`,
-                  backgroundColor: dow === peakDow && hasActivity ? '#10B981' : 'rgba(255,255,255,0.12)',
+                  height: `${Math.max((averages[dow] / peak) * 100, 8)}%`,
+                  backgroundColor: dow === peakDow && hasActivity ? '#10B981' : 'rgba(255,255,255,0.18)',
                 }}
               />
             ))}

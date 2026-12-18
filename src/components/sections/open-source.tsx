@@ -1,11 +1,9 @@
-import type {ReactNode} from 'react';
-import {getTranslations} from 'next-intl/server';
-import {ArrowUpRight, GitPullRequest, Star, FolderGit2} from 'lucide-react';
+﻿import {getTranslations} from 'next-intl/server';
+import {ArrowUpRight} from 'lucide-react';
 import {githubData} from '@/data/github';
 import {publicRepoCount} from '@/lib/data';
 import {formatShortDate} from '@/lib/format';
 import {SectionHeading} from '@/components/ui/section-heading';
-import {AnimatedReveal} from '@/components/ui/animated-reveal';
 
 export async function OpenSource({locale}: {locale: string}) {
   const t = await getTranslations({locale, namespace: 'openSource'});
@@ -15,75 +13,73 @@ export async function OpenSource({locale}: {locale: string}) {
   const profileUrl = githubData.profileUrl;
   const prSearchUrl = `${profileUrl}?tab=pull-requests`;
 
-  const strong = (chunks: ReactNode) => (
-    <strong className="font-semibold text-white tabular-nums">{chunks}</strong>
-  );
+  const figures = [
+    {value: merged.total, label: t('mergedLabel')},
+    {value: publicRepoCount, label: t('reposLabel')},
+    {value: totalStars, label: t('starsLabel')},
+  ];
 
   return (
-    <section id="openSource" className="py-24 px-4">
-      <div className="max-w-5xl mx-auto">
-        <SectionHeading title={t('heading')} subtitle={t('subtitle')} />
+    <section id="openSource" className="py-16 md:py-24">
+      <div className="shell">
+        <SectionHeading index="03" title={t('heading')} subtitle={t('subtitle')} />
 
-        <AnimatedReveal variant="left">
-          <div className="grid gap-10 border-t border-white/[0.08] pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
-          <div>
-            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-5">
+            <a
+              href={profileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-2 font-mono text-lg font-semibold text-white transition-colors hover:text-brand-400"
+            >
+              <bdi>{githubData.username}</bdi>
+              <ArrowUpRight className="h-4 w-4 text-white/40 transition-colors group-hover:text-brand-400" />
+            </a>
+
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-white/55">{t('intro')}</p>
+
+            <div className="mt-10 grid grid-cols-3 gap-4 border-y border-white/10 py-6">
+              {figures.map((figure) => (
+                <div key={figure.label}>
+                  <p className="numeral text-4xl leading-none text-white md:text-5xl">
+                    {String(figure.value).padStart(2, '0')}
+                  </p>
+                  <p className="mt-2 font-mono text-[9px] uppercase leading-relaxed tracking-[0.18em] text-white/35">
+                    {figure.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            <div className="flex items-baseline justify-between gap-4 border-b border-white/10 pb-3">
+              <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/40">{t('recent')}</h3>
               <a
-                href={profileUrl}
+                href={prSearchUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-1.5 font-mono text-xl font-semibold text-white transition-colors hover:text-brand-400"
+                className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.18em] text-brand-400 transition-colors hover:text-brand-300"
               >
-                <bdi>{githubData.username}</bdi>
-                <ArrowUpRight className="h-4 w-4 text-white/50 transition-colors group-hover:text-brand-400" />
+                {t('allPrs', {count: merged.total})}
+                <ArrowUpRight className="h-3 w-3" />
               </a>
             </div>
 
-            <p className="mt-4 max-w-md text-base text-white/65 text-pretty">{t('intro')}</p>
-
-            <div className="mt-8 grid grid-cols-3 gap-3">
-              <div className="rounded-lg border border-white/[0.08] bg-white/[0.03] p-3">
-                <FolderGit2 className="mb-2 h-4 w-4 text-brand-400/80" />
-                <p className="font-mono text-2xl font-semibold text-white tabular-nums">{publicRepoCount}</p>
-                <p className="text-[11px] text-white/45">{t('reposLabel')}</p>
-              </div>
-              <div className="rounded-lg border border-white/[0.08] bg-white/[0.03] p-3">
-                <Star className="mb-2 h-4 w-4 text-brand-400/80" />
-                <p className="font-mono text-2xl font-semibold text-white tabular-nums">{totalStars}</p>
-                <p className="text-[11px] text-white/45">{t('starsLabel')}</p>
-              </div>
-              <div className="rounded-lg border border-white/[0.08] bg-white/[0.03] p-3">
-                <GitPullRequest className="mb-2 h-4 w-4 text-brand-400/80" />
-                <p className="font-mono text-2xl font-semibold text-white tabular-nums">{merged.total}</p>
-                <p className="text-[11px] text-white/45">{t('mergedLabel')}</p>
-              </div>
-            </div>
-
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-white/75 text-pretty">
-              {t.rich('summary', {
-                merged: merged.total,
-                repos: publicRepoCount,
-                b: strong,
-              })}
-            </p>
-          </div>
-
-          <div>
-            <h3 className="mb-4 text-sm font-medium text-white/55">{t('recent')}</h3>
             {merged.recent.length > 0 ? (
-              <ol className="divide-y divide-white/[0.06] border-y border-white/[0.06]">
+              <ol className="divide-y divide-white/[0.06]">
                 {merged.recent.map((pr) => (
                   <li key={pr.url}>
                     <a
                       href={pr.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-baseline justify-between gap-6 py-3"
+                      className="group flex items-baseline justify-between gap-6 py-3.5"
                     >
                       <bdi className="flex-1 text-sm text-white/80 transition-colors group-hover:text-brand-400" dir="ltr">
                         {pr.title}
                       </bdi>
-                      <time dateTime={pr.mergedAt} className="shrink-0 font-mono text-xs text-white/50 tabular-nums">
+                      <time dateTime={pr.mergedAt} className="shrink-0 font-mono text-xs tabular-nums text-white/50">
                         {formatShortDate(pr.mergedAt, locale)}
                       </time>
                     </a>
@@ -91,24 +87,15 @@ export async function OpenSource({locale}: {locale: string}) {
                 ))}
               </ol>
             ) : (
-              <div className="flex min-h-[180px] flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-white/10 p-6 text-center">
-                <GitPullRequest className="h-5 w-5 text-white/25" />
-                <p className="text-sm text-white/50">{t('empty')}</p>
+              <div className="py-10 font-mono text-xs leading-relaxed text-white/50">
+                <p className="text-white/60">
+                  <span className="text-brand-400">$</span> gh pr list --author {githubData.username}
+                </p>
+                <p className="mt-2">{t('empty')}</p>
               </div>
             )}
-
-            <a
-              href={prSearchUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-1 text-sm text-brand-400 transition-colors hover:text-brand-300"
-            >
-              {t('allPrs', {count: merged.total})}
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
           </div>
         </div>
-        </AnimatedReveal>
       </div>
     </section>
   );

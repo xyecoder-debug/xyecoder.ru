@@ -40,6 +40,8 @@ const WEEKS = 52;
 const DAYS = 7;
 const BLOCK = 12;
 const GAP = 3;
+const LABEL_TOP = 14;
+const LABEL_LEFT = 24;
 
 function countToLevel(count: number): number {
   if (count === 0) return 0;
@@ -83,8 +85,35 @@ export function GitHubHeatmap({contributions, totalContributions, busiestDay, me
     return cells;
   }, [contributions]);
 
-  const svgWidth = WEEKS * (BLOCK + GAP) - GAP;
-  const svgHeight = DAYS * (BLOCK + GAP) - GAP;
+  const svgWidth = LABEL_LEFT + WEEKS * (BLOCK + GAP) - GAP;
+  const svgHeight = LABEL_TOP + DAYS * (BLOCK + GAP) - GAP;
+
+  const monthLabels = useMemo(() => {
+    const labels: {week: number; name: string}[] = [];
+    let last = -1;
+    for (let w = 0; w < WEEKS; w++) {
+      const cell = grid.find((c) => c.week === w);
+      if (!cell) continue;
+      const month = Number(cell.date.slice(5, 7));
+      if (month !== last) {
+        labels.push({
+          week: w,
+          name: new Intl.DateTimeFormat(locale, {month: 'short', timeZone: 'UTC'}).format(new Date(`${cell.date}T00:00:00Z`)),
+        });
+        last = month;
+      }
+    }
+    return labels;
+  }, [grid, locale]);
+
+  const weekdayLabels = useMemo(
+    () =>
+      [1, 3, 5].map((day) => ({
+        day,
+        name: new Intl.DateTimeFormat(locale, {weekday: 'short', timeZone: 'UTC'}).format(new Date(Date.UTC(2024, 0, 7 + day))),
+      })),
+    [locale],
+  );
 
   function handleMouseEnter(e: MouseEvent<SVGRectElement>, cell: {date: string; count: number}) {
     const container = containerRef.current;
@@ -117,19 +146,43 @@ export function GitHubHeatmap({contributions, totalContributions, busiestDay, me
 
         <svg
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-          className="w-full h-auto"
+          className="w-full h-auto text-white/30"
           role="img"
           aria-label={t('heatmapAria', {count: totalContributions})}
           data-no-follower
           onMouseLeave={() => setTooltip(null)}
         >
+          {monthLabels.map((label) => (
+            <text
+              key={`${label.week}-${label.name}`}
+              x={LABEL_LEFT + label.week * (BLOCK + GAP)}
+              y={9}
+              fill="currentColor"
+              fontSize={8}
+              fontFamily="monospace"
+            >
+              {label.name}
+            </text>
+          ))}
+          {weekdayLabels.map((label) => (
+            <text
+              key={label.day}
+              x={0}
+              y={LABEL_TOP + label.day * (BLOCK + GAP) + BLOCK - 2}
+              fill="currentColor"
+              fontSize={8}
+              fontFamily="monospace"
+            >
+              {label.name}
+            </text>
+          ))}
           {grid.map((cell) => {
             const isBusiest = cell.date === busiestDay.date;
             return (
               <rect
                 key={cell.date}
-                x={cell.week * (BLOCK + GAP)}
-                y={cell.day * (BLOCK + GAP)}
+                x={LABEL_LEFT + cell.week * (BLOCK + GAP)}
+                y={LABEL_TOP + cell.day * (BLOCK + GAP)}
                 width={BLOCK}
                 height={BLOCK}
                 rx={2}

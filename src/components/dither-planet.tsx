@@ -236,17 +236,26 @@ export function DitherPlanet({className}: {className?: string}) {
       canvas!.width = width;
       canvas!.height = height;
       wide = rect.width >= 900;
-      cx = width * (wide ? 0.84 : 0.5);
-      cy = height * (wide ? 0.6 : 0.16);
-      radius = Math.min(width * (wide ? 0.1 : 0.18), height * (wide ? 0.2 : 0.12));
+      if (wide) {
+        cx = width * 0.84;
+        cy = height * 0.6;
+        radius = Math.min(width * 0.1, height * 0.2);
+      } else {
+        // On phones keep the scene in the top-right corner, clear of the headline.
+        cx = width * 0.9;
+        cy = height * 0.07;
+        radius = Math.min(width * 0.11, height * 0.07);
+      }
       brightness = new Float32Array(width * height);
       halo = new Float32Array(width * height);
-      for (let y = 0; y < height; y++) {
-        for (let x = 0; x < width; x++) {
-          const dist = Math.sqrt((x - cx) ** 2 + (y - cy) ** 2) / radius;
-          if (dist < 0.9 || dist > 1.6) continue;
-          const rim = dist - 1.04;
-          halo[y * width + x] = 0.32 * Math.exp(-(rim * rim) / 0.006) + 0.1 * Math.exp(-(rim * rim) / 0.08);
+      if (wide) {
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            const dist = Math.sqrt((x - cx) ** 2 + (y - cy) ** 2) / radius;
+            if (dist < 0.9 || dist > 1.6) continue;
+            const rim = dist - 1.04;
+            halo[y * width + x] = 0.32 * Math.exp(-(rim * rim) / 0.006) + 0.1 * Math.exp(-(rim * rim) / 0.08);
+          }
         }
       }
       const area = width * height;
@@ -377,10 +386,12 @@ export function DitherPlanet({className}: {className?: string}) {
     }
 
     function updateUfo(dt: number) {
-      const left = width * (wide ? 0.05 : 0.08);
-      const right = width * (wide ? 0.2 : 0.92);
-      const top = height * 0.12;
-      const bottom = height * (wide ? 0.62 : 0.32);
+      // Keep the UFO clear of the headline: right side above the terminal
+      // on desktop, top-right corner on phones.
+      const left = width * (wide ? 0.6 : 0.72);
+      const right = width * (wide ? 0.92 : 0.95);
+      const top = height * 0.08;
+      const bottom = height * (wide ? 0.2 : 0.16);
       let lookX = Math.sign(ufo.vx) * 0.7;
       let lookY = 0.3;
 
@@ -537,7 +548,7 @@ export function DitherPlanet({className}: {className?: string}) {
 
       const beam = updateUfo(dt);
       const beamTop = ufo.y + ufo.size * 0.25;
-      const beamLength = ufo.size * 5.5;
+      const beamLength = ufo.size * (wide ? 5.5 : 3);
 
       const repelRadius = Math.max(14, radius * 0.4);
       const wellRadius = Math.max(40, radius * 1.4);
@@ -548,12 +559,16 @@ export function DitherPlanet({className}: {className?: string}) {
 
       // Orbiting bodies behind the planet.
       const orbitAngles = orbits.map((body) => body.phase + time * body.speed);
-      orbits.forEach((body, i) => {
-        if (Math.sin(orbitAngles[i]) < 0) drawOrbitBody(body, orbitAngles[i], false);
-      });
+      if (wide) {
+        orbits.forEach((body, i) => {
+          if (Math.sin(orbitAngles[i]) < 0) drawOrbitBody(body, orbitAngles[i], false);
+        });
+      }
 
       const {ox, oy, vx, vy} = p;
-      const limit = Math.floor(p.total * detail);
+      // Narrow screens keep the starfield and the UFO only, so the headline
+      // never competes with the planet.
+      const limit = wide ? Math.floor(p.total * detail) : 0;
       for (let i = 0; i < limit; i++) {
         const k = p.kind[i];
         let x = 0;
@@ -675,9 +690,11 @@ export function DitherPlanet({className}: {className?: string}) {
       }
 
       // Orbiting bodies in front of the planet.
-      orbits.forEach((body, i) => {
-        if (Math.sin(orbitAngles[i]) >= 0) drawOrbitBody(body, orbitAngles[i], true);
-      });
+      if (wide) {
+        orbits.forEach((body, i) => {
+          if (Math.sin(orbitAngles[i]) >= 0) drawOrbitBody(body, orbitAngles[i], true);
+        });
+      }
 
       drawUfo(beam, beamTop, beamLength);
       drawShootingStars(dt);

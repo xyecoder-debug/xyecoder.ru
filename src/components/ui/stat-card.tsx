@@ -13,7 +13,7 @@ export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
         ref={ref}
         data-spotlight
         className={cn(
-          'h-full border border-white/[0.08] bg-gradient-to-b from-white/[0.06] to-transparent rounded-xl p-5 flex flex-col',
+          'h-full flex flex-col p-5 md:p-6',
           className
         )}
       >

@@ -23,15 +23,15 @@ export function Journey() {
   const fill = useSpring(scrollYProgress, {stiffness: 140, damping: 30, restDelta: 0.001});
 
   return (
-    <section id="path" className="py-24 px-4">
-      <div className="max-w-4xl mx-auto">
-        <SectionHeading title={t('heading')} />
+    <section id="path" className="py-16 md:py-24">
+      <div className="shell">
+        <SectionHeading index="04" title={t('heading')} />
 
-        <div ref={timelineRef} className="relative">
-          <div aria-hidden className="absolute start-[17px] top-4 bottom-4 w-px bg-white/10" />
+        <div ref={timelineRef} className="relative max-w-3xl">
+          <div aria-hidden className="absolute start-[15px] top-4 bottom-4 w-px bg-white/10" />
           <motion.div
             aria-hidden
-            className="absolute start-[17px] top-4 bottom-4 w-px origin-top bg-gradient-to-b from-brand-400 via-brand-500 to-brand-500/40"
+            className="absolute start-[15px] top-4 bottom-4 w-px origin-top bg-gradient-to-b from-brand-400 via-brand-500 to-brand-500/40"
             style={{scaleY: reducedMotion ? 1 : fill}}
           />
           {journeyEntries.map((entry, i) => (
@@ -56,22 +56,25 @@ function JourneyItem({entry, index}: {entry: JourneyEntry; index: number}) {
       whileInView={{opacity: 1, x: 0}}
       viewport={{once: true, margin: '0px 0px 80px 0px'}}
       transition={{duration: 0.4, delay: index * 0.1}}
-      className="relative ps-12 pb-12 last:pb-0"
+      className="relative ps-12 pb-14 last:pb-0"
     >
       <div
-        className={`absolute start-0 top-0 w-9 h-9 rounded-full border bg-neutral-950 flex items-center justify-center transition-all duration-300 motion-reduce:transition-none ${
+        className={`absolute start-0 top-0 flex h-8 w-8 items-center justify-center border transition-all duration-300 motion-reduce:transition-none ${
           active
-            ? 'border-brand-400 shadow-[0_0_0_4px_rgba(16,185,129,0.12),0_0_24px_rgba(16,185,129,0.35)] scale-110'
-            : 'border-brand-500/30'
+            ? 'border-brand-400 bg-brand-400 shadow-[0_0_18px_rgba(16,185,129,0.28)]'
+            : 'border-white/15 bg-black'
         }`}
       >
-        <Icon className={`w-4 h-4 transition-colors ${active ? 'text-brand-300' : 'text-brand-400/70'}`} />
+        <Icon className={`h-3.5 w-3.5 transition-colors ${active ? 'text-black' : 'text-brand-400/70'}`} />
       </div>
 
-      <h3 className={`text-xl font-semibold transition-colors ${active ? 'text-white' : 'text-white/80'}`}>
-        {t(`${entry.key}Title`)}
-      </h3>
-      <p className="mt-2 text-sm leading-relaxed text-white/65">{t(`${entry.key}Description`)}</p>
+      <div className="flex items-baseline gap-3">
+        <span className="font-mono text-[10px] text-white/25">{String(index + 1).padStart(2, '0')}</span>
+        <h3 className={`text-xl font-semibold tracking-tight transition-colors md:text-2xl ${active ? 'text-white' : 'text-white/75'}`}>
+          {t(`${entry.key}Title`)}
+        </h3>
+      </div>
+      <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/55">{t(`${entry.key}Description`)}</p>
     </motion.div>
   );
 }

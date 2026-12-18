@@ -16,6 +16,7 @@ type TerminalLine = {
 
 type Props = {
   lines: TerminalLine[];
+  className?: string;
 };
 
 type Entry = {
@@ -176,7 +177,7 @@ function TerminalShell({
   );
 }
 
-export function Terminal({lines}: Props) {
+export function Terminal({lines, className}: Props) {
   const t = useTranslations('terminal');
   const tTech = useTranslations('tech');
   const prefersReduced = useReducedMotion() ?? false;
@@ -533,7 +534,7 @@ export function Terminal({lines}: Props) {
   );
 
   return (
-    <div className="w-full max-w-2xl mx-auto">
+    <div className={`w-full max-w-2xl mx-auto ${className ?? ''}`}>
       <TerminalShell
         containerRef={containerRef}
         skipVisible={!booted}
@@ -550,9 +551,11 @@ export function Terminal({lines}: Props) {
               return (
                 <div key={index} className="mb-1.5">
                   {line.type === 'command' ? (
-                    <span>
-                      <span className="text-brand-400">$</span> <span className="text-white">{visible}</span>
-                    </span>
+                    visible ? (
+                      <span>
+                        <span className="text-brand-400">$</span> <span className="text-white">{visible}</span>
+                      </span>
+                    ) : null
                   ) : (
                     <span className="text-white/60">{visible}</span>
                   )}

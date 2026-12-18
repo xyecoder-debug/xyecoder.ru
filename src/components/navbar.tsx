@@ -6,7 +6,7 @@ import {LanguageSwitcher} from './language-switcher';
 import {Sheet, SheetContent, SheetTrigger} from '@/components/ui/sheet';
 import {Button} from '@/components/ui/button';
 import {FaGithub} from 'react-icons/fa';
-import {Send, Search} from 'lucide-react';
+import {Menu, Search, Send} from 'lucide-react';
 import {Link, usePathname, useRouter} from '@/i18n/navigation';
 import {InteractiveLogo} from '@/components/interactive-logo';
 import {ThemeToggle} from '@/components/theme-toggle';
@@ -24,6 +24,7 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
   const router = useRouter();
   const isHome = pathname === '/';
   const isThoughts = pathname.startsWith('/thoughts');
+  const isPlayground = pathname.startsWith('/playground');
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -31,7 +32,7 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
 
   useEffect(() => {
     setMounted(true);
-    const onScroll = () => setScrolled(window.scrollY > 50);
+    const onScroll = () => setScrolled(window.scrollY > 30);
     window.addEventListener('scroll', onScroll, {passive: true});
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -51,6 +52,11 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
       if (!el) return {id, top: Infinity};
       return {id, top: Math.abs(el.getBoundingClientRect().top - 100)};
     });
+    const footer = document.getElementById('contact');
+    if (footer && footer.getBoundingClientRect().top < window.innerHeight * 0.5) {
+      setActiveSection(null);
+      return;
+    }
     setActiveSection(offsets.reduce((a, b) => (a.top < b.top ? a : b)).id);
   }, [isHome]);
 
@@ -70,184 +76,142 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
     setOpen(false);
   }
 
+  const openPalette = () => window.dispatchEvent(new Event('xyecoder:palette'));
+
+  const linkClass = (active: boolean) =>
+    `relative font-mono text-[10px] uppercase tracking-[0.18em] transition-colors ${
+      active ? 'text-brand-400' : 'text-white/45 hover:text-white/80'
+    }`;
+
   return (
     <nav
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
-        scrolled ? 'bg-black/60 backdrop-blur-xl border-b border-white/[0.06]' : 'bg-transparent'
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${
+        scrolled ? 'border-b border-white/10 bg-black/70 backdrop-blur-xl' : 'border-b border-transparent'
       }`}
     >
-      {/* Desktop: 3-column grid for true centering */}
-      <div className="hidden lg:grid grid-cols-[1fr_auto_1fr] items-center max-w-6xl mx-auto px-4 h-16">
-        {/* Left: home */}
-        <div>
+      <div className="mx-auto hidden h-14 max-w-6xl items-center justify-between gap-6 px-6 lg:flex">
+        <div className="flex min-w-0 items-center gap-8 xl:gap-10">
           <InteractiveLogo />
-        </div>
-
-        {/* Center: nav links in a pill */}
-        <div
-          className={`flex items-center gap-1 rounded-full px-1.5 py-1 transition-all duration-500 ${
-            scrolled
-              ? 'bg-white/[0.06] border border-white/[0.08] shadow-[0_0_20px_rgba(0,0,0,0.3)]'
-              : 'bg-transparent border border-transparent'
-          }`}
-        >
-          {sections.map((s) => {
-            const isActive = activeSection === s;
-            return (
+          <div className="flex items-center gap-5 xl:gap-6">
+            {sections.map((s) => (
               <button
                 key={s}
+                type="button"
                 onClick={() => scrollTo(s)}
-                className={`relative px-2.5 lg:px-3.5 py-1.5 text-sm rounded-full whitespace-nowrap transition-all duration-300 ${
-                  isActive
-                    ? 'text-white'
-                    : 'text-white/50 hover:text-white/80'
-                }`}
+                className={`${linkClass(activeSection === s)} group cursor-pointer`}
               >
+                {t(s)}
                 <span
-                  className={`absolute inset-0 rounded-full bg-white/[0.08] transition-opacity duration-300 ${
-                    isActive ? 'opacity-100' : 'opacity-0'
+                  className={`absolute -bottom-2 left-0 h-px bg-brand-400 transition-all duration-300 ${
+                    activeSection === s ? 'w-full' : 'w-0 group-hover:w-full'
                   }`}
                 />
-                <span className="relative flex items-center gap-1.5">
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full bg-brand-400 transition-all duration-300 ${
-                      isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-0'
-                    }`}
-                  />
-                  {t(s)}
-                </span>
               </button>
-            );
-          })}
-          {thoughtsCount > 0 && (
-            <Link
-              href="/thoughts"
-              className={`relative px-2.5 lg:px-3.5 py-1.5 text-sm rounded-full whitespace-nowrap transition-all duration-300 flex items-center gap-1.5 ${
-                isThoughts ? 'text-white' : 'text-white/50 hover:text-white/80'
-              }`}
-            >
-              {isThoughts && (
-                <span className="absolute inset-0 rounded-full bg-white/[0.08]" />
-              )}
-              <span className="relative flex items-center gap-1.5">
-                <span
-                  className={`w-1.5 h-1.5 rounded-full bg-brand-400 transition-all duration-300 ${
-                    isThoughts ? 'opacity-100 scale-100' : 'opacity-0 scale-0'
-                  }`}
-                />
-                {t('thoughts')}
-                <span className="relative inline-flex">
-                  <span className="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 text-[11px] font-medium rounded-full bg-brand-400/15 text-brand-400">
-                    {thoughtsCount}
-                  </span>
-                  <span className="absolute inset-0 rounded-full bg-brand-400/20 animate-[badge-ping_3s_ease-in-out_infinite]" />
-                </span>
-              </span>
+            ))}
+            <Link href="/playground" className={linkClass(isPlayground)}>
+              {t('playground')}
             </Link>
-          )}
+            {thoughtsCount > 0 && (
+              <Link href="/thoughts" className={linkClass(isThoughts)}>
+                {t('thoughts')}
+                <span className="ml-1 align-super font-mono text-[9px] text-brand-400/80">{thoughtsCount}</span>
+              </Link>
+            )}
+          </div>
         </div>
 
-        {/* Right: socials + language */}
-        <div className="flex items-center gap-1 justify-end">
-          <a href={siteConfig.social.telegramChannel} target="_blank" rel="noopener noreferrer" className="p-1.5 text-white/55 hover:text-brand-400 transition-colors duration-200" aria-label="Telegram">
-            <Send size={14} />
-          </a>
-          <a href={siteConfig.social.github} target="_blank" rel="noopener noreferrer" className="p-1.5 text-white/55 hover:text-white transition-colors duration-200" aria-label="GitHub">
-            <FaGithub size={15} />
-          </a>
+        <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
-            onClick={() => window.dispatchEvent(new Event('xyecoder:palette'))}
+            onClick={openPalette}
             aria-label={t('commandPalette')}
             title={t('commandPalette')}
-            className="p-1.5 text-white/55 hover:text-brand-400 transition-colors duration-200 cursor-pointer"
+            className="cursor-pointer p-1.5 text-white/45 transition-colors hover:text-brand-400"
           >
             <Search size={14} />
           </button>
           <ThemeToggle />
-          <div className="w-px h-4 bg-white/10 mx-2" />
+          <div className="mx-2 h-4 w-px bg-white/10" />
           <LanguageSwitcher />
         </div>
       </div>
 
-      {/* Mobile */}
-      <div className="lg:hidden flex items-center justify-between px-4 h-14">
-        <div className="flex items-center gap-2">
+      <div className="flex h-14 items-center justify-between px-4 lg:hidden">
+        <Link href="/" className="font-mono text-sm font-semibold tracking-tight">
+          xyecoder<span className="text-brand-400">.ru</span>
+        </Link>
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => window.dispatchEvent(new Event('xyecoder:palette'))}
+            onClick={openPalette}
             aria-label={t('commandPalette')}
-            className="p-1.5 text-white/55 hover:text-brand-400 transition-colors cursor-pointer"
+            className="cursor-pointer p-1.5 text-white/55 transition-colors hover:text-brand-400"
           >
             <Search size={16} />
           </button>
-          <LanguageSwitcher />
           <ThemeToggle />
-        </div>
-        {mounted ? (
-          <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="text-white" aria-label="Menu">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="4" y1="7" x2="20" y2="7" />
-                <line x1="4" y1="12" x2="20" y2="12" />
-                <line x1="4" y1="17" x2="20" y2="17" />
-              </svg>
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="right" className="bg-black border-white/10 px-6">
-            <div className="flex flex-col gap-4 mt-8">
-              {sections.map((s) => {
-                const isActive = activeSection === s;
-                return (
-                  <button
-                    key={s}
-                    onClick={() => scrollTo(s)}
-                    className={`text-lg transition-colors text-start ${
-                      isActive ? 'text-white' : 'text-white/50 hover:text-white/80'
-                    }`}
+          {mounted ? (
+            <Sheet open={open} onOpenChange={setOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="text-white" aria-label="Menu">
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="border-white/10 bg-black px-6">
+                <div className="mt-8 flex flex-col gap-4">
+                  {sections.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => scrollTo(s)}
+                      className={`text-start text-lg transition-colors ${
+                        activeSection === s ? 'text-brand-400' : 'text-white/50 hover:text-white/80'
+                      }`}
+                    >
+                      {t(s)}
+                    </button>
+                  ))}
+                  <Link
+                    href="/playground"
+                    onClick={() => setOpen(false)}
+                    className={`text-lg transition-colors ${isPlayground ? 'text-brand-400' : 'text-white/50 hover:text-white/80'}`}
                   >
-                    {t(s)}
-                  </button>
-                );
-              })}
-              {thoughtsCount > 0 && (
-                <Link
-                  href="/thoughts"
-                  onClick={() => setOpen(false)}
-                  className={`text-lg transition-colors text-start inline-flex items-center gap-2 ${
-                    isThoughts ? 'text-white' : 'text-white/50 hover:text-white/80'
-                  }`}
-                >
-                  {t('thoughts')}
-                  <span className="relative inline-flex">
-                    <span className="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 text-xs font-medium rounded-full bg-brand-400/15 text-brand-400">
-                      {thoughtsCount}
-                    </span>
-                    <span className="absolute inset-0 rounded-full bg-brand-400/20 animate-[badge-ping_3s_ease-in-out_infinite]" />
-                  </span>
-                </Link>
-              )}
-            </div>
-            <div className="flex items-center gap-3 mt-8 pt-6 border-t border-white/10">
-              <a href={siteConfig.social.telegramChannel} target="_blank" rel="noopener noreferrer" className="p-2 text-white/60 hover:text-brand-400 transition-colors" aria-label="Telegram">
-                <Send size={17} />
-              </a>
-              <a href={siteConfig.social.github} target="_blank" rel="noopener noreferrer" className="p-2 text-white/60 hover:text-white transition-colors" aria-label="GitHub">
-                <FaGithub size={18} />
-              </a>
-            </div>
-          </SheetContent>
-        </Sheet>
-        ) : (
-          <Button variant="ghost" size="icon" className="text-white" aria-label="Menu" disabled>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="4" y1="7" x2="20" y2="7" />
-              <line x1="4" y1="12" x2="20" y2="12" />
-              <line x1="4" y1="17" x2="20" y2="17" />
-            </svg>
-          </Button>
-        )}
+                    {t('playground')}
+                  </Link>
+                  {thoughtsCount > 0 && (
+                    <Link
+                      href="/thoughts"
+                      onClick={() => setOpen(false)}
+                      className={`inline-flex items-center gap-2 text-lg transition-colors ${
+                        isThoughts ? 'text-brand-400' : 'text-white/50 hover:text-white/80'
+                      }`}
+                    >
+                      {t('thoughts')}
+                      <span className="font-mono text-xs text-brand-400/80">{thoughtsCount}</span>
+                    </Link>
+                  )}
+                </div>
+
+                <div className="mt-8 border-t border-white/10 pt-6">
+                  <LanguageSwitcher />
+                </div>
+
+                <div className="mt-6 flex items-center gap-3 border-t border-white/10 pt-6">
+                  <a href={siteConfig.social.telegramChannel} target="_blank" rel="noopener noreferrer" className="p-2 text-white/60 transition-colors hover:text-brand-400" aria-label="Telegram">
+                    <Send size={17} />
+                  </a>
+                  <a href={siteConfig.social.github} target="_blank" rel="noopener noreferrer" className="p-2 text-white/60 transition-colors hover:text-white" aria-label="GitHub">
+                    <FaGithub size={18} />
+                  </a>
+                </div>
+              </SheetContent>
+            </Sheet>
+          ) : (
+            <Button variant="ghost" size="icon" className="text-white" aria-label="Menu" disabled>
+              <Menu className="h-5 w-5" />
+            </Button>
+          )}
+        </div>
       </div>
     </nav>
   );

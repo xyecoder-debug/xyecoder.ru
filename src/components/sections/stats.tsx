@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import {useTranslations} from 'next-intl';
 import {githubData} from '@/data/github';
@@ -16,15 +16,12 @@ export function Stats() {
   const {user, contributions, languages} = githubData;
 
   return (
-    <section id="stats" className="relative py-24 px-6 md:px-10">
-      <div className="absolute inset-0 bg-gradient-to-b from-white/[0.02] via-brand-500/[0.02] to-transparent" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(var(--accent-rgb),0.04),transparent_60%)]" />
-      <div className="relative max-w-5xl mx-auto">
-        <div className="glow-divider mb-16" />
-        <SectionHeading title={t('heading')} subtitle={t('subtitle')} />
+    <section id="stats" className="py-16 md:py-24">
+      <div className="shell">
+        <SectionHeading index="05" title={t('heading')} subtitle={t('subtitle')} />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="md:col-span-3">
+        <div className="grid grid-cols-1 gap-px border border-white/10 bg-white/10 md:grid-cols-6">
+          <div className="md:col-span-6">
             <GitHubHeatmap
               contributions={contributions.weeks}
               totalContributions={contributions.totalLastYear}
@@ -33,24 +30,26 @@ export function Stats() {
             />
           </div>
 
-          <GitHubProfile
-            publicRepos={publicRepoCount}
-            followers={user.followers}
-            following={user.following}
-          />
-
-          <GitHubStreak streak={contributions.currentStreak} contributions={contributions.weeks} />
-
-          <WeekdayActivity days={contributions.days} />
-
           <div className="md:col-span-2">
-            <ContributionChart days={contributions.days} total={contributions.totalLastYear} />
+            <GitHubProfile publicRepos={publicRepoCount} followers={user.followers} following={user.following} />
           </div>
 
-          <GitHubLanguages languages={languages} />
-        </div>
+          <div className="md:col-span-2">
+            <GitHubStreak streak={contributions.currentStreak} contributions={contributions.weeks} />
+          </div>
 
-        <div className="glow-divider mt-16" />
+          <div className="md:col-span-2">
+            <WeekdayActivity days={contributions.days} />
+          </div>
+
+          <div className="md:col-span-4">
+            <ContributionChart days={contributions.days} />
+          </div>
+
+          <div className="md:col-span-2">
+            <GitHubLanguages languages={languages} />
+          </div>
+        </div>
       </div>
     </section>
   );

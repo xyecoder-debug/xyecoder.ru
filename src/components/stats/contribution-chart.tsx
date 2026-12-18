@@ -32,15 +32,16 @@ function valueToLevel(value: number, max: number): number {
   return 4;
 }
 
-export function ContributionChart({days, total}: {days: Day[]; total: number}) {
+export function ContributionChart({days}: {days: Day[]}) {
   const t = useTranslations('stats');
   const locale = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
   const [tooltip, setTooltip] = useState<TooltipData | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const {count, ref: countRef} = useCountUp(total);
 
   const recent = days.slice(-WINDOW_DAYS);
+  const recentTotal = recent.reduce((sum, day) => sum + day.count, 0);
+  const {count, ref: countRef} = useCountUp(recentTotal);
   const maxCount = Math.max(...recent.map((d) => d.count), 1);
   const avgCount = recent.reduce((sum, d) => sum + d.count, 0) / Math.max(recent.length, 1);
   const activeDays = recent.filter((d) => d.count > 0).length;
@@ -111,7 +112,7 @@ export function ContributionChart({days, total}: {days: Day[]; total: number}) {
               />
             )}
             {recent.map((day, i) => {
-              const barHeight = day.count > 0 ? Math.max((day.count / maxCount) * CHART_HEIGHT, 3) : 0;
+              const barHeight = day.count > 0 ? Math.max((day.count / maxCount) * CHART_HEIGHT, 3) : 2;
               const level = valueToLevel(day.count, maxCount);
               const colX = i * (BAR_WIDTH + BAR_GAP);
               const isHovered = hoveredIndex === i;
@@ -122,7 +123,7 @@ export function ContributionChart({days, total}: {days: Day[]; total: number}) {
                     x={colX}
                     y={CHART_HEIGHT - barHeight}
                     width={BAR_WIDTH}
-                    height={barHeight || CHART_HEIGHT}
+                    height={barHeight}
                     rx={2}
                     fill={day.count > 0 ? BAR_COLORS[level] : BAR_COLORS[0]}
                     style={{

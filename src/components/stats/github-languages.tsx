@@ -15,12 +15,17 @@ type TooltipData = {
   y: number;
 };
 
+// The site is monochrome green, so language segments use a green scale
+// instead of the clashing brand colors from GitHub.
+const GREEN_SCALE = ['#34d399', '#10b981', '#059669', '#6ee7b7', '#047857', '#a7f3d0', '#065f46', '#0d9488'];
+const swatch = (index: number) => GREEN_SCALE[index % GREEN_SCALE.length];
+
 export function GitHubLanguages({languages}: {languages: GitHubLanguage[]}) {
   const t = useTranslations('stats');
   const containerRef = useRef<HTMLDivElement>(null);
   const [tooltip, setTooltip] = useState<TooltipData | null>(null);
 
-  function handleSegmentHover(e: MouseEvent<HTMLDivElement>, lang: GitHubLanguage) {
+  function handleSegmentHover(e: MouseEvent<HTMLDivElement>, lang: GitHubLanguage, color: string) {
     const container = containerRef.current;
     if (!container) return;
     const rect = e.currentTarget.getBoundingClientRect();
@@ -28,7 +33,7 @@ export function GitHubLanguages({languages}: {languages: GitHubLanguage[]}) {
     setTooltip({
       name: lang.name,
       percentage: lang.percentage,
-      color: lang.color,
+      color,
       x: rect.left + rect.width / 2 - containerRect.left,
       y: rect.top - containerRect.top,
     });
@@ -48,22 +53,22 @@ export function GitHubLanguages({languages}: {languages: GitHubLanguage[]}) {
               data-no-follower
               onMouseLeave={() => setTooltip(null)}
             >
-              {languages.map((lang) => (
+              {languages.map((lang, i) => (
                 <div
                   key={lang.name}
                   className="h-full first:rounded-l-full last:rounded-r-full transition-opacity hover:opacity-80 cursor-default"
-                  style={{width: `${lang.percentage}%`, backgroundColor: lang.color}}
-                  onMouseEnter={(e) => handleSegmentHover(e, lang)}
+                  style={{width: `${lang.percentage}%`, backgroundColor: swatch(i)}}
+                  onMouseEnter={(e) => handleSegmentHover(e, lang, swatch(i))}
                 />
               ))}
             </div>
 
             <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-              {languages.map((lang) => (
+              {languages.map((lang, i) => (
                 <div key={lang.name} className="flex items-center gap-1.5 min-w-0">
                   <span
                     className="inline-block w-2 h-2 rounded-full shrink-0"
-                    style={{backgroundColor: lang.color}}
+                    style={{backgroundColor: swatch(i)}}
                   />
                   <span className="text-xs text-white/60 truncate">{lang.name}</span>
                   <span className="text-xs text-white/55 ml-auto shrink-0">{lang.percentage}%</span>

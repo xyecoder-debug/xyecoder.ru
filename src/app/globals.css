@@ -583,6 +583,14 @@ html[data-theme='light'] .bg-black\/60 {
   background-color: rgba(255, 255, 255, 0.84) !important;
 }
 
+html[data-theme='light'] .bg-black\/70 {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+}
+
+html[data-theme='light'] .bg-black\/40 {
+  background-color: rgba(255, 255, 255, 0.55) !important;
+}
+
 html[data-theme='light'] .bg-black\/80,
 html[data-theme='light'] .bg-black\/90 {
   background-color: rgba(255, 255, 255, 0.94) !important;
@@ -631,7 +639,7 @@ html[data-theme='light'] .text-white\/25,
 html[data-theme='light'] .text-white\/20,
 html[data-theme='light'] .text-white\/15,
 html[data-theme='light'] .text-white\/12 {
-  color: rgba(15, 23, 42, 0.46) !important;
+  color: rgba(15, 23, 42, 0.55) !important;
 }
 
 html[data-theme='light'] .border-white {
@@ -742,7 +750,7 @@ html[data-theme='light'] [class*='hover:border-white']:hover {
 .playground-canvas {
   image-rendering: pixelated;
   cursor: crosshair;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
   background-size: 12px 12px;
 }
 
@@ -754,4 +762,87 @@ html[data-theme='light'] .playground-canvas {
   .page-enter {
     animation: none;
   }
+}
+
+/* ---- Editorial layout system ---- */
+:root {
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --ink-muted: rgba(255, 255, 255, 0.45);
+}
+
+html[data-theme='light'] {
+  --line: rgba(15, 23, 42, 0.12);
+  --line-strong: rgba(15, 23, 42, 0.24);
+  --ink-muted: rgba(15, 23, 42, 0.55);
+}
+
+.shell {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.hairline {
+  border-color: var(--line);
+}
+
+.kicker {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.display {
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.94;
+}
+
+.outline-ink {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.42);
+}
+
+html[data-theme='light'] .outline-ink {
+  -webkit-text-stroke-color: rgba(15, 23, 42, 0.45);
+}
+
+/* Seamless technology ticker */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 52s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+    width: auto;
+    flex-wrap: wrap;
+  }
+
+  .marquee-dup {
+    display: none;
+  }
+}
+
+/* Large numeral used in section headers and stats */
+.numeral {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.06em;
 }
