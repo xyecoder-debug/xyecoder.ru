@@ -1,7 +1,7 @@
 {
   "username": "xyecoder-debug",
   "profileUrl": "https://github.com/xyecoder-debug",
-  "fetchedAt": "2026-12-18T03:50:12.611Z",
+  "fetchedAt": "2026-12-18T03:51:39.048Z",
   "user": {
     "name": null,
     "bio": null,
@@ -16,7 +16,7 @@
   "repos": [
     {
       "name": "xyecoder.ru",
-      "description": "?????? ????-????????? xyecoder.ru ?? Next.js",
+      "description": "Личный сайт-портфолио xyecoder.ru на Next.js",
       "url": "https://github.com/xyecoder-debug/xyecoder.ru",
       "homepage": "https://xyecoder.ru",
       "language": "TypeScript",
@@ -26,8 +26,8 @@
       "archived": false,
       "fork": false,
       "createdAt": "2026-12-18T02:44:30Z",
-      "updatedAt": "2026-12-18T02:45:12Z",
-      "pushedAt": "2026-12-18T02:45:07Z"
+      "updatedAt": "2026-12-18T03:49:58Z",
+      "pushedAt": "2026-12-18T03:48:03Z"
     }
   ],
   "mergedPRs": {
@@ -510,7 +510,7 @@
         0,
         0,
         0,
-        2,
+        3,
         0
       ]
     ],
@@ -1993,14 +1993,14 @@
       },
       {
         "date": "2026-12-18",
-        "count": 2
+        "count": 3
       }
     ],
-    "totalLastYear": 3,
+    "totalLastYear": 4,
     "currentStreak": 1,
     "busiestDay": {
       "date": "2026-12-18",
-      "count": 2
+      "count": 3
     }
   },
   "languages": [
