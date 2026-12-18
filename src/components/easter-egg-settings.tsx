@@ -3,16 +3,8 @@
 import {useCallback, useEffect, useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {motion, AnimatePresence} from 'framer-motion';
-import {MessageSquareCode, Moon, ScanLine, Sun, X} from 'lucide-react';
-import {
-  areAnnotationsEnabled,
-  getTheme,
-  isCrtOn,
-  setAnnotationsEnabled,
-  toggleCrt,
-  toggleTheme,
-  type Theme,
-} from '@/lib/effects';
+import {Moon, ScanLine, Sun, X} from 'lucide-react';
+import {getTheme, isCrtOn, toggleCrt, toggleTheme, type Theme} from '@/lib/effects';
 
 function Toggle({checked}: {checked: boolean}) {
   return (
@@ -36,7 +28,6 @@ export function EasterEggSettings() {
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>('dark');
   const [crt, setCrt] = useState(false);
-  const [annotations, setAnnotations] = useState(true);
 
   const close = useCallback(() => setOpen(false), []);
 
@@ -44,20 +35,16 @@ export function EasterEggSettings() {
     if (!open) return;
     setTheme(getTheme());
     setCrt(isCrtOn());
-    setAnnotations(areAnnotationsEnabled());
   }, [open]);
 
   useEffect(() => {
     const onTheme = (event: Event) => setTheme((event as CustomEvent<Theme>).detail);
     const onCrt = (event: Event) => setCrt((event as CustomEvent<boolean>).detail);
-    const onAnnotations = (event: Event) => setAnnotations((event as CustomEvent<boolean>).detail);
     window.addEventListener('xyecoder:theme', onTheme);
     window.addEventListener('xyecoder:crt', onCrt);
-    window.addEventListener('xyecoder:annotations', onAnnotations);
     return () => {
       window.removeEventListener('xyecoder:theme', onTheme);
       window.removeEventListener('xyecoder:crt', onCrt);
-      window.removeEventListener('xyecoder:annotations', onAnnotations);
     };
   }, []);
 
@@ -85,12 +72,6 @@ export function EasterEggSettings() {
       icon: <ScanLine size={15} />,
       checked: crt,
       onToggle: () => toggleCrt(),
-    },
-    {
-      key: 'annotations',
-      icon: <MessageSquareCode size={15} />,
-      checked: annotations,
-      onToggle: () => setAnnotationsEnabled(!annotations),
     },
   ] as const;
 

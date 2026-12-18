@@ -12,6 +12,7 @@ import {Badge} from '@/components/ui/badge';
 import {SectionHeading} from '@/components/ui/section-heading';
 import {BlueprintBackground} from '@/components/blueprint-background';
 import {InteractiveDots} from '@/components/interactive-dots';
+import {ProjectCover} from '@/components/project-cover';
 
 const EASE = [0.25, 0.1, 0.25, 1] as const;
 
@@ -149,13 +150,15 @@ function ProjectCard({project, index, isRevealed}: {project: Project; index: num
         : {duration: 0.35, delay: index * 0.05, ease: EASE, ...LAYOUT_TRANSITION}
       }
       className="animated-border group block border border-white/[0.08] bg-gradient-to-b from-white/[0.06] to-transparent hover:from-white/[0.1] hover:border-transparent transition-[background,border-color,box-shadow] duration-500 hover:shadow-lg hover:shadow-brand-500/5"
+      data-spotlight
     >
       <div className="relative z-0 w-full aspect-video bg-gradient-to-br from-brand-500/10 to-cyan-500/5 overflow-hidden">
         <BlueprintBackground className="absolute inset-0 opacity-40 group-hover:opacity-60 transition-opacity duration-700" />
         <div className="relative flex h-full w-full items-center justify-center">
-          <span className="font-mono text-4xl font-bold text-white/20 transition-colors duration-500 group-hover:text-brand-400/40">
-            {project.title.charAt(0).toUpperCase()}
-          </span>
+          <ProjectCover
+            title={project.title}
+            className="h-[68%] w-[68%] text-brand-400/35 transition-all duration-700 group-hover:text-brand-400/60 group-hover:scale-105"
+          />
         </div>
 
         <div className="absolute bottom-0 inset-x-0 flex items-center justify-center py-2 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">

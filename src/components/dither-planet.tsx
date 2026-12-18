@@ -42,7 +42,7 @@ function createParticles(sphereCount: number, ringCount: number, dustCount: numb
 
   const golden = Math.PI * (3 - Math.sqrt(5));
   for (let n = 0; n < sphereCount; n++, i++) {
-    const y = 1 - (n / (sphereCount - 1)) * 2;
+    const y = sphereCount > 1 ? 1 - (n / (sphereCount - 1)) * 2 : 0;
     const r = Math.sqrt(1 - y * y);
     kind[i] = SPHERE;
     a[i] = Math.cos(golden * n) * r;
@@ -82,6 +82,43 @@ function createParticles(sphereCount: number, ringCount: number, dustCount: numb
   };
 }
 
+// Three parallax star layers, a few clustered nebula specks and slow drifting
+// cosmic dust, all in normalized 0..1 space so they survive resizes.
+function createStarfield(count: number) {
+  const stars = [] as {x: number; y: number; depth: number; phase: number; speed: number}[];
+  for (let i = 0; i < count; i++) {
+    const depth = Math.random();
+    stars.push({
+      x: Math.random(),
+      y: Math.random(),
+      depth,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.4 + Math.random() * 1.4,
+    });
+  }
+  const nebulae = [] as {x: number; y: number; spread: number; depth: number; count: number}[];
+  for (let i = 0; i < 3; i++) {
+    nebulae.push({
+      x: 0.15 + Math.random() * 0.7,
+      y: 0.15 + Math.random() * 0.5,
+      spread: 0.08 + Math.random() * 0.12,
+      depth: 0.15 + Math.random() * 0.2,
+      count: Math.round(count * 0.25),
+    });
+  }
+  const dust = [] as {x: number; y: number; depth: number; speed: number; phase: number}[];
+  for (let i = 0; i < Math.round(count * 0.35); i++) {
+    dust.push({
+      x: Math.random(),
+      y: Math.random(),
+      depth: 0.2 + Math.random() * 0.8,
+      speed: 0.02 + Math.random() * 0.05,
+      phase: Math.random() * Math.PI * 2,
+    });
+  }
+  return {stars, nebulae, dust};
+}
+
 function readBrandColor(el: HTMLElement) {
   const [r, g, b] = getComputedStyle(el)
     .getPropertyValue('--accent-rgb')
@@ -100,14 +137,10 @@ export function DitherPlanet({className}: {className?: string}) {
     if (!ctx) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
     const color = readBrandColor(canvas);
-    const solid = (190 << 24) | (color.b << 16) | (color.g << 8) | color.r;
-    const dim = (95 << 24) | (color.b << 16) | (color.g << 8) | color.r;
-    const faint = (50 << 24) | (color.b << 16) | (color.g << 8) | color.r;
+    const tint = (alpha: number) => (alpha << 24) | (color.b << 16) | (color.g << 8) | color.r;
 
-    const frameInterval = 1000 / (window.matchMedia('(pointer: coarse)').matches ? 30 : 60);
-
-    let p = createParticles(0, 0, 0);
     let width = 1;
     let height = 1;
     let cx = 0;
@@ -119,8 +152,25 @@ export function DitherPlanet({className}: {className?: string}) {
     let image = ctx.createImageData(1, 1);
     let pixels = new Uint32Array(image.data.buffer);
 
+    // Adaptive detail: drops particle work when frames get expensive.
+    let detail = coarse ? 0.65 : 1;
+    let frameMs = 16.7;
+    let framesSeen = 0;
+
+    let p = createParticles(0, 0, 0);
+    let field = createStarfield(0);
+
     const pointer = {x: -999, y: -999, px: -999, py: -999, inside: false, down: false, downAt: 0, holding: false};
+    const parallax = {x: 0, y: 0, tx: 0, ty: 0};
     const shocks: {x: number; y: number; age: number; power: number}[] = [];
+    const sparks: {x: number; y: number; vx: number; vy: number; age: number; life: number}[] = [];
+    const shootingStars: {x: number; y: number; vx: number; vy: number; age: number; life: number}[] = [];
+
+    const orbits = [
+      {a: 1.85, b: 0.5, speed: 0.16, phase: 0.4, size: 0.085, moon: 0.32, moonSpeed: 2.6},
+      {a: 2.5, b: 0.72, speed: -0.1, phase: 2.6, size: 0.06, moon: 0.22, moonSpeed: -3.4},
+      {a: 1.35, b: 0.34, speed: 0.24, phase: 4.4, size: 0.045, moon: 0, moonSpeed: 0},
+    ];
 
     const ufo = {
       x: -1,
@@ -139,6 +189,42 @@ export function DitherPlanet({className}: {className?: string}) {
     let last = performance.now();
     let frame = 0;
     let visible = false;
+    let paused = false;
+    let nextShootingStar = 4;
+
+    function meteorShower() {
+      for (let i = 0; i < 3; i++) {
+        const fromLeft = Math.random() < 0.5;
+        shootingStars.push({
+          x: fromLeft ? -10 : width * (0.3 + Math.random() * 0.6),
+          y: Math.random() * height * 0.4,
+          vx: fromLeft ? 2.2 + Math.random() * 1.4 : -1.6 - Math.random(),
+          vy: 0.8 + Math.random() * 0.7,
+          age: 0,
+          life: 34 + Math.random() * 20,
+        });
+      }
+    }
+
+    function onSpace(event: Event) {
+      const action = (event as CustomEvent<string>).detail;
+      if (action === 'warp') {
+        if (ufo.state === 'warp') return;
+        ufo.state = 'warp';
+        ufo.until = time + WARP_DURATION;
+        ufo.vx = ufo.x < width / 2 ? -2.5 : 2.5;
+        ufo.vy = -0.4;
+        shocks.push({x: ufo.x, y: ufo.y, age: 0, power: 1.6});
+        burst(ufo.x, ufo.y, 10, 0.8);
+      } else if (action === 'meteor') {
+        meteorShower();
+      } else if (action === 'pause') {
+        paused = true;
+      } else if (action === 'resume') {
+        paused = false;
+        last = performance.now();
+      }
+    }
 
     function resize() {
       const rect = canvas!.getBoundingClientRect();
@@ -163,8 +249,10 @@ export function DitherPlanet({className}: {className?: string}) {
           halo[y * width + x] = 0.32 * Math.exp(-(rim * rim) / 0.006) + 0.1 * Math.exp(-(rim * rim) / 0.08);
         }
       }
-      const sphereCount = Math.round(Math.min(9000, Math.max(1500, radius * radius * 2.3)));
-      p = createParticles(sphereCount, Math.round(sphereCount * 0.35), Math.round((width * height) / 90));
+      const area = width * height;
+      const sphereCount = Math.round(Math.min(7000, Math.max(1200, radius * radius * 2.1)));
+      p = createParticles(sphereCount, Math.round(sphereCount * 0.35), Math.round(area / 110));
+      field = createStarfield(Math.round(Math.min(520, Math.max(140, area / 7))));
       ufo.size = Math.max(7, radius * 0.4);
       if (ufo.x < 0) {
         ufo.x = width * 0.1;
@@ -189,6 +277,105 @@ export function DitherPlanet({className}: {className?: string}) {
       }
     }
 
+    function drawStarfield() {
+      const scroll = typeof window === 'undefined' ? 0 : window.scrollY / Math.max(1, window.innerHeight);
+      for (const star of field.stars) {
+        const depth = 0.25 + star.depth * 0.75;
+        const px = star.x * width + parallax.x * 26 * depth;
+        const py = star.y * height + parallax.y * 18 * depth - scroll * 46 * depth;
+        const twinkle = 0.55 + 0.45 * Math.sin(time * star.speed + star.phase);
+        splat(px, py, (0.16 + depth * 0.5) * twinkle, depth > 0.72 ? 2 : 1);
+      }
+
+      for (const nebula of field.nebulae) {
+        for (let i = 0; i < nebula.count; i++) {
+          const angle = i * 2.399 + nebula.depth * 10;
+          const dist = Math.sqrt(i / nebula.count) * nebula.spread;
+          const px = (nebula.x + Math.cos(angle) * dist) * width + parallax.x * 10 * nebula.depth;
+          const py = (nebula.y + Math.sin(angle) * dist * 0.65) * height + parallax.y * 8 * nebula.depth;
+          const shimmer = 0.5 + 0.5 * Math.sin(time * 0.6 + i * 0.7);
+          splat(px, py, 0.07 + shimmer * 0.06, 1);
+        }
+      }
+
+      for (const speck of field.dust) {
+        const px = ((speck.x + time * speck.speed * 0.02) % 1) * width + parallax.x * 14 * speck.depth;
+        const py = (speck.y + Math.sin(time * 0.2 + speck.phase) * 0.01) * height + parallax.y * 10 * speck.depth;
+        splat(px, py, 0.1 + speck.depth * 0.12, 1);
+      }
+    }
+
+    function drawOrbitBody(body: (typeof orbits)[number], angle: number, front: boolean) {
+      const x = cx + Math.cos(angle) * body.a * radius;
+      const y = cy + Math.sin(angle) * body.b * radius;
+      const size = Math.max(2, body.size * radius);
+      if (!front) {
+        const dx = x - cx;
+        const dy = y - cy;
+        if (dx * dx + dy * dy < (radius * 0.98) ** 2) return;
+      }
+      for (let oy = -size; oy <= size; oy++) {
+        for (let ox = -size; ox <= size; ox++) {
+          const d = Math.sqrt(ox * ox + oy * oy) / size;
+          if (d > 1) continue;
+          const nx = ox / size;
+          const ny = oy / size;
+          const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+          const lambert = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
+          splat(x + ox, y + oy, 0.08 + lambert * 0.65, 1);
+        }
+      }
+      if (body.moon) {
+        const moonAngle = angle * body.moonSpeed;
+        const mx = x + Math.cos(moonAngle) * size * 2.4;
+        const my = y + Math.sin(moonAngle) * size * 1.4;
+        splat(mx, my, 0.5, 1);
+      }
+    }
+
+    function drawShootingStars(dt: number) {
+      if (time > nextShootingStar && shootingStars.length < 2) {
+        const fromLeft = Math.random() < 0.5;
+        shootingStars.push({
+          x: fromLeft ? -10 : width * (0.3 + Math.random() * 0.6),
+          y: Math.random() * height * 0.4,
+          vx: fromLeft ? 2.2 + Math.random() * 1.4 : -1.6 - Math.random(),
+          vy: 0.8 + Math.random() * 0.7,
+          age: 0,
+          life: 34 + Math.random() * 20,
+        });
+        nextShootingStar = time + 8 + Math.random() * 10;
+      }
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const star = shootingStars[i];
+        star.x += star.vx * dt;
+        star.y += star.vy * dt;
+        star.age += dt;
+        const fade = 1 - star.age / star.life;
+        for (let k = 0; k < 14; k++) {
+          splat(star.x - star.vx * k * 0.9, star.y - star.vy * k * 0.9, fade * (1 - k / 14) * 0.8, 1);
+        }
+        if (star.age > star.life || star.x < -20 || star.x > width + 20 || star.y > height + 20) shootingStars.splice(i, 1);
+      }
+    }
+
+    function drawSparks(dt: number) {
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const spark = sparks[i];
+        spark.x += spark.vx * dt;
+        spark.y += spark.vy * dt;
+        spark.vx *= Math.pow(0.96, dt);
+        spark.vy *= Math.pow(0.96, dt);
+        spark.age += dt;
+        const fade = 1 - spark.age / spark.life;
+        if (fade <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        splat(spark.x, spark.y, fade * 0.9, 1);
+      }
+    }
+
     function updateUfo(dt: number) {
       const left = width * (wide ? 0.05 : 0.08);
       const right = width * (wide ? 0.2 : 0.92);
@@ -209,8 +396,10 @@ export function DitherPlanet({className}: {className?: string}) {
           ufo.vx = Math.max(-14, Math.min(14, ufo.vx * Math.pow(1.06, dt)));
         }
       } else {
-        let tx = left + (right - left) * (0.5 - 0.5 * Math.cos(time * 0.13));
-        let ty = top + (bottom - top) * (0.5 + 0.5 * Math.sin(time * 0.17 + 1));
+        const tx0 = left + (right - left) * (0.5 - 0.5 * Math.cos(time * 0.13));
+        const ty0 = top + (bottom - top) * (0.5 + 0.5 * Math.sin(time * 0.17 + 1));
+        let tx = tx0;
+        let ty = ty0;
 
         if (pointer.inside) {
           const dx = pointer.x - ufo.x;
@@ -326,7 +515,7 @@ export function DitherPlanet({className}: {className?: string}) {
 
     function step(dt: number) {
       time += dt / 60;
-      const spin = time * 0.12;
+      const spin = time * 0.16;
       const cs = Math.cos(spin);
       const ss = Math.sin(spin);
       const ctilt = Math.cos(TILT_X);
@@ -340,6 +529,12 @@ export function DitherPlanet({className}: {className?: string}) {
       pointer.py = pointer.y;
       pointer.holding = pointer.down && performance.now() - pointer.downAt > HOLD_DELAY;
 
+      parallax.tx = pointer.inside ? (pointer.x / width - 0.5) * 2 : 0;
+      parallax.ty = pointer.inside ? (pointer.y / height - 0.5) * 2 : 0;
+      const easeP = Math.min(1, 0.03 * dt);
+      parallax.x += (parallax.tx - parallax.x) * easeP;
+      parallax.y += (parallax.ty - parallax.y) * easeP;
+
       const beam = updateUfo(dt);
       const beamTop = ufo.y + ufo.size * 0.25;
       const beamLength = ufo.size * 5.5;
@@ -349,9 +544,17 @@ export function DitherPlanet({className}: {className?: string}) {
       const damping = Math.pow(0.9, dt);
 
       brightness.fill(0);
+      drawStarfield();
+
+      // Orbiting bodies behind the planet.
+      const orbitAngles = orbits.map((body) => body.phase + time * body.speed);
+      orbits.forEach((body, i) => {
+        if (Math.sin(orbitAngles[i]) < 0) drawOrbitBody(body, orbitAngles[i], false);
+      });
 
       const {ox, oy, vx, vy} = p;
-      for (let i = 0; i < p.total; i++) {
+      const limit = Math.floor(p.total * detail);
+      for (let i = 0; i < limit; i++) {
         const k = p.kind[i];
         let x = 0;
         let y = 0;
@@ -392,7 +595,18 @@ export function DitherPlanet({className}: {className?: string}) {
           if (k === SPHERE) {
             if (z1 < 0) continue;
             const lambert = x2 * LIGHT[0] + y2 * LIGHT[1] + z1 * LIGHT[2];
-            light = Math.max(0, lambert) * 0.95 + Math.pow(1 - z1, 3) * 0.25 + 0.04;
+            // Surface detail in object space: it rotates with the planet, so
+            // bands and maria visibly travel across the disc.
+            const bands = 0.5 + 0.5 * Math.sin(y2 * 9 + Math.sin(x2 * 2.6) * 0.9 + Math.cos(z1 * 2.2) * 0.6);
+            const maria =
+              0.5 +
+              0.5 *
+                Math.sin(x2 * 4.7 + y2 * 3.1 + z1 * 2.3) *
+                Math.sin(x2 * 1.7 - y2 * 5.3 + z1 * 4.7 + 1.7);
+            const cap = Math.abs(y2) > 0.82 ? 0.18 : 0;
+            light =
+              (Math.max(0, lambert) * 0.95 + Math.pow(1 - z1, 3) * 0.25 + 0.04) *
+              (0.72 + bands * 0.2 + maria * 0.16 + cap);
           } else {
             if (z1 < 0 && x2 * x2 + y2 * y2 < 1) continue;
             light = p.d[i];
@@ -460,7 +674,14 @@ export function DitherPlanet({className}: {className?: string}) {
         splat(px, py, Math.min(1, light + speed * 0.12) * (k === DUST ? 1 : 0.55 + z * 0.45), size);
       }
 
+      // Orbiting bodies in front of the planet.
+      orbits.forEach((body, i) => {
+        if (Math.sin(orbitAngles[i]) >= 0) drawOrbitBody(body, orbitAngles[i], true);
+      });
+
       drawUfo(beam, beamTop, beamLength);
+      drawShootingStars(dt);
+      drawSparks(dt);
 
       for (let s = shocks.length - 1; s >= 0; s--) {
         const shock = shocks[s];
@@ -477,6 +698,9 @@ export function DitherPlanet({className}: {className?: string}) {
     }
 
     function draw() {
+      const solid = tint(190);
+      const dim = tint(95);
+      const faint = tint(50);
       pixels.fill(0);
       for (let y = 0; y < height; y++) {
         const row = (y & 7) * 8;
@@ -493,10 +717,21 @@ export function DitherPlanet({className}: {className?: string}) {
     }
 
     function loop(now: number) {
+      if (!visible) return;
       frame = requestAnimationFrame(loop);
-      if (now - last < frameInterval - 2) return;
-      const dt = Math.min(2, (now - last) / (1000 / 60));
+      const raw = now - last;
+      if (raw < 14) return; // ~60fps cap
+      const dt = Math.min(2, raw / (1000 / 60));
       last = now;
+      if (paused) return;
+
+      frameMs += (raw - frameMs) * 0.05;
+      if (++framesSeen > 90) {
+        framesSeen = 0;
+        if (frameMs > 24 && detail > 0.5) detail = Math.max(0.5, detail - 0.1);
+        else if (frameMs < 15 && detail < 1) detail = Math.min(1, detail + 0.05);
+      }
+
       step(dt);
       draw();
     }
@@ -520,6 +755,21 @@ export function DitherPlanet({className}: {className?: string}) {
       pointer.inside = local.inside;
     }
 
+    function burst(x: number, y: number, count: number, power: number) {
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2 + Math.random() * 0.5;
+        const speed = (0.4 + Math.random() * 0.9) * power;
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          age: 0,
+          life: 28 + Math.random() * 24,
+        });
+      }
+    }
+
     function onPointerDown(e: PointerEvent) {
       onPointerMove(e);
       if (!visible || !pointer.inside) return;
@@ -532,15 +782,20 @@ export function DitherPlanet({className}: {className?: string}) {
         ufo.vx = ufo.x < width / 2 ? -2.5 : 2.5;
         ufo.vy = -0.4;
         shocks.push({x: ufo.x, y: ufo.y, age: 0, power: 1.6});
+        burst(ufo.x, ufo.y, 10, 0.8);
         return;
       }
       pointer.down = true;
       pointer.downAt = performance.now();
+      burst(pointer.x, pointer.y, 8, 0.5);
     }
 
     function onPointerUp() {
       if (!pointer.down) return;
-      if (pointer.inside) shocks.push({x: pointer.x, y: pointer.y, age: 0, power: pointer.holding ? 2.4 : 1});
+      if (pointer.inside) {
+        shocks.push({x: pointer.x, y: pointer.y, age: 0, power: pointer.holding ? 2.4 : 1});
+        burst(pointer.x, pointer.y, pointer.holding ? 18 : 12, pointer.holding ? 1.4 : 0.9);
+      }
       pointer.down = false;
       pointer.holding = false;
     }
@@ -548,6 +803,16 @@ export function DitherPlanet({className}: {className?: string}) {
     function onPointerLeave() {
       pointer.inside = false;
       pointer.down = false;
+    }
+
+    function onVisibility() {
+      if (document.hidden) {
+        cancelAnimationFrame(frame);
+      } else if (visible) {
+        last = performance.now();
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(loop);
+      }
     }
 
     const resizeObserver = new ResizeObserver(() => {
@@ -568,7 +833,7 @@ export function DitherPlanet({className}: {className?: string}) {
 
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);
-      visible = entry.isIntersecting;
+      visible = entry.isIntersecting && !document.hidden;
       pointer.inside = false;
       pointer.down = false;
       if (visible) {
@@ -581,6 +846,8 @@ export function DitherPlanet({className}: {className?: string}) {
     window.addEventListener('pointermove', onPointerMove, {passive: true});
     window.addEventListener('pointerdown', onPointerDown, {passive: true});
     window.addEventListener('pointerup', onPointerUp, {passive: true});
+    window.addEventListener('xyecoder:space', onSpace);
+    document.addEventListener('visibilitychange', onVisibility);
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
 
     return () => {
@@ -590,6 +857,8 @@ export function DitherPlanet({className}: {className?: string}) {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('xyecoder:space', onSpace);
+      document.removeEventListener('visibilitychange', onVisibility);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
     };
   }, []);

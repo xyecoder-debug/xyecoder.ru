@@ -259,8 +259,8 @@ html {
 
 /* Pixel cat mascot (the supplied reference images, background-trimmed) */
 @keyframes cat-breathe {
-  0%, 100% { transform: scaleY(1) translateY(0); }
-  50% { transform: scaleY(1.018) translateY(-1px); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
 }
 
 @keyframes cat-pop {
@@ -292,7 +292,6 @@ html {
 }
 
 .cat-breathe {
-  transform-origin: 50% 92%;
   animation: cat-breathe 4.6s ease-in-out infinite;
 }
 
@@ -343,7 +342,7 @@ html[data-theme='light'] .cat-image-dark {
   color: rgba(255, 255, 255, 0.95);
   text-shadow: 0 0 6px rgba(255, 255, 255, 0.6), 0 0 16px rgba(255, 255, 255, 0.28);
   transform-origin: 0 100%;
-  animation: cat-z-flight 2.7s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  animation: cat-z-flight 2.7s linear forwards;
   will-change: transform, opacity;
 }
 
@@ -706,4 +705,53 @@ html[data-theme='light'] [class*='hover:bg-white']:hover {
 
 html[data-theme='light'] [class*='hover:border-white']:hover {
   border-color: rgba(15, 23, 42, 0.3) !important;
+}
+
+/* Page transition */
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.page-enter {
+  animation: page-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Pointer spotlight for cards */
+[data-spotlight] {
+  position: relative;
+}
+
+[data-spotlight]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(240px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(var(--accent-rgb), 0.1), transparent 65%);
+}
+
+[data-spotlight]:hover::after,
+[data-spotlight][data-spotlight-active]::after {
+  opacity: 1;
+}
+
+/* Playground canvas */
+.playground-canvas {
+  image-rendering: pixelated;
+  cursor: crosshair;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+html[data-theme='light'] .playground-canvas {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
 }

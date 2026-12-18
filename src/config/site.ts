@@ -13,5 +13,5 @@ export const siteConfig = {
     telegram: 'https://t.me/xyecoderexe',
     telegramChannel: 'https://t.me/xyecoderaexe',
   },
-  sections: ['about', 'projects', 'openSource', 'path', 'stats'] as const,
+  sections: ['about', 'projects', 'openSource', 'path', 'stats', 'playground'] as const,
 } as const;

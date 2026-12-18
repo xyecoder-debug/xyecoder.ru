@@ -37,44 +37,32 @@ function PixelHeart() {
 function useCatMood() {
   const reduced = useReducedMotion() ?? false;
   const [awake, setAwake] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const [pulse, setPulse] = useState(0);
   const [hearts, setHearts] = useState<Heart[]>([]);
   const [zs, setZs] = useState<ZGlyph[]>([]);
   const nextId = useRef(0);
   const sleepTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const removalTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
-  const hovering = useRef(false);
 
   const scheduleSleep = useCallback(() => {
     if (sleepTimer.current) clearTimeout(sleepTimer.current);
-    sleepTimer.current = setTimeout(() => {
-      if (!hovering.current) setAwake(false);
-    }, SLEEP_AFTER_MS);
+    sleepTimer.current = setTimeout(() => setAwake(false), SLEEP_AFTER_MS);
   }, []);
 
-  const wake = useCallback(
-    (hold = false) => {
-      setAwake(true);
-      if (sleepTimer.current) clearTimeout(sleepTimer.current);
-      if (!hold) scheduleSleep();
-    },
-    [scheduleSleep],
-  );
+  const wake = useCallback(() => {
+    setAwake(true);
+    scheduleSleep();
+  }, [scheduleSleep]);
 
   const sleep = useCallback(() => {
     if (sleepTimer.current) clearTimeout(sleepTimer.current);
     setAwake(false);
   }, []);
 
-  const enterHover = useCallback(() => {
-    hovering.current = true;
-    wake(true);
-  }, [wake]);
-
-  const leaveHover = useCallback(() => {
-    hovering.current = false;
-    scheduleSleep();
-  }, [scheduleSleep]);
+  // Hover only lifts the cat; the Zzz stream keeps flowing while it is asleep.
+  const enterHover = useCallback(() => setHovered(true), []);
+  const leaveHover = useCallback(() => setHovered(false), []);
 
   const pop = useCallback(() => {
     setPulse((value) => value + 1);
@@ -134,14 +122,15 @@ function useCatMood() {
     };
   }, []);
 
-  return {awake, pulse, hearts, zs, reduced, wake, sleep, pop, enterHover, leaveHover};
+  return {awake, hovered, pulse, hearts, zs, reduced, sleep, pop, enterHover, leaveHover};
 }
 
 // The mascot is the two supplied pixel-cat images, background-trimmed but
 // otherwise untouched: white cat for the dark theme, black cat for the light one.
 export function PixelCat({className = ''}: {className?: string}) {
   const t = useTranslations('terminal');
-  const {awake, pulse, hearts, zs, reduced, pop, enterHover, leaveHover} = useCatMood();
+  const {awake, hovered, pulse, hearts, zs, reduced, pop, enterHover, leaveHover} = useCatMood();
+  const lifted = awake || hovered;
 
   return (
     <div className={`relative ${className}`}>
@@ -166,7 +155,7 @@ export function PixelCat({className = ''}: {className?: string}) {
         </span>
 
         <span key={pulse} className="cat-pop block h-[140px] sm:h-[170px] md:h-[190px]">
-          <span className={`cat-lift block h-full ${awake ? 'is-awake' : ''}`}>
+          <span className={`cat-lift block h-full ${lifted ? 'is-awake' : ''}`}>
             <span className={`block h-full ${awake ? '' : 'cat-breathe'}`}>
               <img
                 src="/cat/cat-dark.png"

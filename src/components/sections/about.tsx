@@ -6,6 +6,7 @@ import {Button} from '@/components/ui/button';
 import {ArrowUpRight} from 'lucide-react';
 import {SectionHeading} from '@/components/ui/section-heading';
 import {PixelCat} from '@/components/pixel-cat';
+import {Parallax} from '@/components/parallax';
 import {siteConfig} from '@/config/site';
 
 function Mascot() {
@@ -17,7 +18,9 @@ function Mascot() {
       transition={{duration: 0.5}}
       className="relative mx-auto w-[200px] sm:w-[230px] md:w-[260px]"
     >
-      <PixelCat />
+      <Parallax speed={0.06}>
+        <PixelCat />
+      </Parallax>
     </motion.div>
   );
 }

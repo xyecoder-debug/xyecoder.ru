@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'framer-motion';
@@ -6,7 +6,7 @@ import {useTranslations} from 'next-intl';
 import {siteConfig} from '@/config/site';
 import {techStack} from '@/config/tech-stack';
 import {projects} from '@/lib/data';
-import {dispatchCat, toggleCrt, toggleTheme} from '@/lib/effects';
+import {dispatchCat, getTheme, isCrtOn, toggleCrt, toggleTheme} from '@/lib/effects';
 import {SnakeGame} from '@/components/terminal-snake';
 
 type TerminalLine = {
@@ -39,20 +39,37 @@ const COMMANDS = [
   'cat',
   'snake',
   'crt',
+  'space',
+  'effects',
+  'reset',
 ] as const;
 
-const SECRET_ART = `██╗  ██╗██╗   ██╗███████╗ ██████╗ ██████╗ ██████╗ ███████╗██████╗
-╚██╗██╔╝╚██╗ ██╔╝██╔════╝██╔════╝██╔═══██╗██╔══██╗██╔════╝██╔══██╗
- ╚███╔╝  ╚████╔╝ █████╗  ██║     ██║   ██║██║  ██║█████╗  ██████╔╝
- ██╔██╗   ╚██╔╝  ██╔══╝  ██║     ██║   ██║██║  ██║██╔══╝  ██╔══██╗
-██╔╝ ██╗   ██║   ███████╗╚██████╗╚██████╔╝██████╔╝███████╗██║  ██║
-╚═╝  ╚═╝   ╚═╝   ╚══════╝ ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝╚═╝  ╚═╝`;
+const SECRET_ART = `в–€в–€в•—  в–€в–€в•—в–€в–€в•—   в–€в–€в•—в–€в–€в–€в–€в–€в–€в–€в•— в–€в–€в–€в–€в–€в–€в•— в–€в–€в–€в–€в–€в–€в•— в–€в–€в–€в–€в–€в–€в•— в–€в–€в–€в–€в–€в–€в–€в•—в–€в–€в–€в–€в–€в–€в•—
+в•љв–€в–€в•—в–€в–€в•”в•ќв•љв–€в–€в•— в–€в–€в•”в•ќв–€в–€в•”в•ђв•ђв•ђв•ђв•ќв–€в–€в•”в•ђв•ђв•ђв•ђв•ќв–€в–€в•”в•ђв•ђв•ђв–€в–€в•—в–€в–€в•”в•ђв•ђв–€в–€в•—в–€в–€в•”в•ђв•ђв•ђв•ђв•ќв–€в–€в•”в•ђв•ђв–€в–€в•—
+ в•љв–€в–€в–€в•”в•ќ  в•љв–€в–€в–€в–€в•”в•ќ в–€в–€в–€в–€в–€в•—  в–€в–€в•‘     в–€в–€в•‘   в–€в–€в•‘в–€в–€в•‘  в–€в–€в•‘в–€в–€в–€в–€в–€в•—  в–€в–€в–€в–€в–€в–€в•”в•ќ
+ в–€в–€в•”в–€в–€в•—   в•љв–€в–€в•”в•ќ  в–€в–€в•”в•ђв•ђв•ќ  в–€в–€в•‘     в–€в–€в•‘   в–€в–€в•‘в–€в–€в•‘  в–€в–€в•‘в–€в–€в•”в•ђв•ђв•ќ  в–€в–€в•”в•ђв•ђв–€в–€в•—
+в–€в–€в•”в•ќ в–€в–€в•—   в–€в–€в•‘   в–€в–€в–€в–€в–€в–€в–€в•—в•љв–€в–€в–€в–€в–€в–€в•—в•љв–€в–€в–€в–€в–€в–€в•”в•ќв–€в–€в–€в–€в–€в–€в•”в•ќв–€в–€в–€в–€в–€в–€в–€в•—в–€в–€в•‘  в–€в–€в•‘
+в•љв•ђв•ќ  в•љв•ђв•ќ   в•љв•ђв•ќ   в•љв•ђв•ђв•ђв•ђв•ђв•ђв•ќ в•љв•ђв•ђв•ђв•ђв•ђв•ќ в•љв•ђв•ђв•ђв•ђв•ђв•ќ в•љв•ђв•ђв•ђв•ђв•ђв•ќ в•љв•ђв•ђв•ђв•ђв•ђв•ђв•ќв•љв•ђв•ќ  в•љв•ђв•ќ`;
 
 const CAT_ART = ` /\\_/\\
 ( -.- ) zZ
  > ^ <`;
 
-const MATRIX_GLYPHS = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEF$#@%&*'.split('');
+const MATRIX_GLYPHS = 'г‚ўг‚¤г‚¦г‚Ёг‚Єг‚«г‚­г‚Їг‚±г‚іг‚µг‚·г‚№г‚»г‚Ѕг‚їгѓЃгѓ„гѓ†гѓ€гѓЉгѓ‹гѓЊгѓЌгѓЋ0123456789ABCDEF$#@%&*'.split('');
+
+const COW_ART = String.raw`        \   ^__^
+         \  (oo)\_______
+            (__)\       )\/\
+                ||----w |
+                ||     ||`;
+
+const TRAIN_ART = String.raw`      ====        ________
+  _D _|  |_______/        \__[]
+   |(_)---  |    H\________/ |   |________________
+   /     |  |    H  |  |     |   |V|V|V|V|V|
+  |      |  |    H  |__|     |___|_|_|_|_|_|
+  |______|__|____H__________|
+        (O)   (O)   (O)   (O)`;
 
 function makeMatrixRows() {
   return Array.from({length: 8}, () =>
@@ -100,7 +117,7 @@ function TerminalShell({
   onReset: () => void;
 }) {
   return (
-    <div data-comment="hero" className="rounded-lg border border-white/10 bg-black/60 backdrop-blur-sm overflow-hidden shadow-2xl shadow-brand-500/5">
+    <div className="rounded-lg border border-white/10 bg-black/60 backdrop-blur-sm overflow-hidden shadow-2xl shadow-brand-500/5">
       <div className="flex items-center gap-2 px-4 py-3 border-b border-white/10 bg-white/5">
         <motion.div
           className="w-3 h-3 rounded-full bg-red-500/80"
@@ -131,7 +148,7 @@ function TerminalShell({
               className="ml-auto text-xs text-white/45 hover:text-white/90 transition-colors font-mono cursor-pointer flex items-center gap-1.5"
             >
               skip
-              <kbd className="px-1 py-0.5 rounded border border-white/10 text-[11px] leading-none">↵</kbd>
+              <kbd className="px-1 py-0.5 rounded border border-white/10 text-[11px] leading-none">в†µ</kbd>
             </motion.button>
           )}
           {resetVisible && (
@@ -143,7 +160,7 @@ function TerminalShell({
               onClick={onReset}
               className="ml-auto text-xs text-white/55 hover:text-brand-400 transition-colors font-mono cursor-pointer"
             >
-              reset ↻
+              reset в†»
             </motion.button>
           )}
         </AnimatePresence>
@@ -244,7 +261,7 @@ export function Terminal({lines}: Props) {
       const command = name.toLowerCase();
       const out: Entry[] = [];
 
-      if (command !== 'clear') push(out, 'command', value);
+      if (command !== 'clear' && command !== 'reset') push(out, 'command', value);
 
       switch (command) {
         case 'help': {
@@ -260,6 +277,9 @@ export function Terminal({lines}: Props) {
             'helpLine8',
             'helpLine9',
             'helpLine10',
+            'helpLine11',
+            'helpLine12',
+            'helpLine13',
           ] as const) {
             push(out, 'muted', t(key));
           }
@@ -273,7 +293,7 @@ export function Terminal({lines}: Props) {
         }
         case 'stack': {
           push(out, 'output', t('stackTitle'));
-          push(out, 'muted', techStack.map((item) => tTech(item.key)).join(' · '));
+          push(out, 'muted', techStack.map((item) => tTech(item.key)).join(' В· '));
           break;
         }
         case 'projects': {
@@ -380,6 +400,56 @@ export function Terminal({lines}: Props) {
         case 'crt': {
           const on = toggleCrt();
           push(out, 'output', on ? t('crtOn') : t('crtOff'));
+          break;
+        }
+        case 'space': {
+          const sub = args[0];
+          if (!sub) {
+            push(out, 'muted', t('spaceHint'));
+            break;
+          }
+          const actions = {warp: 'spaceWarp', meteor: 'spaceMeteor', pause: 'spacePause', resume: 'spaceResume'} as const;
+          if (sub in actions) {
+            window.dispatchEvent(new CustomEvent<string>('xyecoder:space', {detail: sub}));
+            push(out, 'output', t(actions[sub as keyof typeof actions]));
+          } else {
+            push(out, 'error', t('spaceUnknown'));
+          }
+          break;
+        }
+        case 'effects': {
+          const sub = args[0];
+          if (sub === 'crt') {
+            const on = toggleCrt();
+            push(out, 'output', on ? t('crtOn') : t('crtOff'));
+          } else if (sub === 'theme') {
+            const theme = toggleTheme();
+            push(out, 'output', theme === 'light' ? t('themeLight') : t('themeDark'));
+          } else {
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            push(out, 'output', t('effectsTitle'));
+            push(out, 'muted', `${t('effectsTheme')}: ${t(getTheme() === 'light' ? 'themeLight' : 'themeDark')}`);
+            push(out, 'muted', `CRT: ${isCrtOn() ? 'on' : 'off'}`);
+            push(out, 'muted', `${t('effectsMotion')}: ${reduced ? t('effectsReduced') : t('effectsFull')}`);
+          }
+          break;
+        }
+        case 'reset': {
+          reset();
+          break;
+        }
+        case 'sl': {
+          push(out, 'node', undefined, <pre className="my-2 overflow-x-auto text-[10px] leading-tight text-brand-400/80 sm:text-xs">{TRAIN_ART}</pre>);
+          push(out, 'muted', t('slCaption'));
+          break;
+        }
+        case 'cowsay': {
+          const text = args.join(' ') || 'xyecoder';
+          const bar = '_'.repeat(text.length + 2);
+          const dash = '-'.repeat(text.length + 2);
+          push(out, 'node', undefined, (
+            <pre className="my-1 text-[10px] leading-tight text-white/60 sm:text-xs">{` ${bar}\n< ${text} >\n ${dash}\n`}{COW_ART}</pre>
+          ));
           break;
         }
         default: {
@@ -546,8 +616,10 @@ export function Terminal({lines}: Props) {
               placeholder={t('hint')}
               autoComplete="off"
               autoCapitalize="off"
+              autoCorrect="off"
+              enterKeyHint="send"
               spellCheck={false}
-              className="min-w-0 flex-1 bg-transparent font-mono text-sm text-white caret-brand-400 outline-none placeholder:text-white/20"
+              className="min-w-0 flex-1 bg-transparent font-mono text-base text-white caret-brand-400 outline-none placeholder:text-white/20 sm:text-sm"
             />
           </div>
         )}

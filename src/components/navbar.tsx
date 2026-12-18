@@ -6,7 +6,7 @@ import {LanguageSwitcher} from './language-switcher';
 import {Sheet, SheetContent, SheetTrigger} from '@/components/ui/sheet';
 import {Button} from '@/components/ui/button';
 import {FaGithub} from 'react-icons/fa';
-import {Send} from 'lucide-react';
+import {Send, Search} from 'lucide-react';
 import {Link, usePathname, useRouter} from '@/i18n/navigation';
 import {InteractiveLogo} from '@/components/interactive-logo';
 import {ThemeToggle} from '@/components/theme-toggle';
@@ -155,6 +155,15 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
           <a href={siteConfig.social.github} target="_blank" rel="noopener noreferrer" className="p-1.5 text-white/55 hover:text-white transition-colors duration-200" aria-label="GitHub">
             <FaGithub size={15} />
           </a>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event('xyecoder:palette'))}
+            aria-label={t('commandPalette')}
+            title={t('commandPalette')}
+            className="p-1.5 text-white/55 hover:text-brand-400 transition-colors duration-200 cursor-pointer"
+          >
+            <Search size={14} />
+          </button>
           <ThemeToggle />
           <div className="w-px h-4 bg-white/10 mx-2" />
           <LanguageSwitcher />
@@ -164,6 +173,14 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
       {/* Mobile */}
       <div className="lg:hidden flex items-center justify-between px-4 h-14">
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event('xyecoder:palette'))}
+            aria-label={t('commandPalette')}
+            className="p-1.5 text-white/55 hover:text-brand-400 transition-colors cursor-pointer"
+          >
+            <Search size={16} />
+          </button>
           <LanguageSwitcher />
           <ThemeToggle />
         </div>

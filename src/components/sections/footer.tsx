@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import {useTranslations} from 'next-intl';
 import {motion} from 'framer-motion';
@@ -129,7 +129,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 pt-8 border-t border-white/5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between text-xs font-mono text-white/45">
-          <p data-comment="">{t('copyright', {year: new Date().getFullYear()})}</p>
+          <p>{t('copyright', {year: new Date().getFullYear()})}</p>
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span>{t('builtWith')}</span>

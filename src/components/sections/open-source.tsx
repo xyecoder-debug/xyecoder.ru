@@ -24,7 +24,7 @@ export async function OpenSource({locale}: {locale: string}) {
       <div className="max-w-5xl mx-auto">
         <SectionHeading title={t('heading')} subtitle={t('subtitle')} />
 
-        <AnimatedReveal>
+        <AnimatedReveal variant="left">
           <div className="grid gap-10 border-t border-white/[0.08] pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
           <div>
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">

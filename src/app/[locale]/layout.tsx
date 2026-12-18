@@ -11,6 +11,9 @@ import {NuqsAdapter} from 'nuqs/adapters/next/app';
 import {ContextMenu} from '@/components/context-menu';
 import {EasterEggSettings} from '@/components/easter-egg-settings';
 import {SiteEffects} from '@/components/site-effects';
+import {SpotlightTracker} from '@/components/spotlight-tracker';
+import {PageTransition} from '@/components/page-transition';
+import {CommandPalette} from '@/components/command-palette';
 import NextTopLoader from 'nextjs-toploader';
 import {siteConfig} from '@/config/site';
 import '@/app/globals.css';
@@ -121,9 +124,11 @@ export default async function LocaleLayout({children, params}: Props) {
         <NextTopLoader color="#10B981" height={2} showSpinner={false} shadow={false} />
         <NuqsAdapter>
           <NextIntlClientProvider messages={messages}>
-            {children}
+            <PageTransition>{children}</PageTransition>
             <ContextMenu />
             <EasterEggSettings />
+            <CommandPalette />
+            <SpotlightTracker />
             <SiteEffects />
           </NextIntlClientProvider>
         </NuqsAdapter>

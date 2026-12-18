@@ -1,4 +1,4 @@
-import {setRequestLocale} from 'next-intl/server';
+﻿import {setRequestLocale} from 'next-intl/server';
 import {siteConfig} from '@/config/site';
 import {routing} from '@/i18n/routing';
 import {Navbar} from '@/components/navbar';
@@ -9,8 +9,8 @@ import {Projects} from '@/components/sections/projects';
 import {OpenSource} from '@/components/sections/open-source';
 import {Journey} from '@/components/sections/journey';
 import {Stats} from '@/components/sections/stats';
+import {Playground} from '@/components/sections/playground';
 import {Footer} from '@/components/sections/footer';
-import {CursorToolbar} from '@/components/cursor-toolbar';
 import {getThoughtsCount} from '@/lib/thoughts';
 
 type Props = {
@@ -43,7 +43,7 @@ export default async function HomePage({params}: Props) {
   const websiteJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: `${siteConfig.alias} · ${new URL(siteConfig.url).host}`,
+    name: `${siteConfig.alias} В· ${new URL(siteConfig.url).host}`,
     url: siteConfig.url,
     inLanguage: routing.locales,
   };
@@ -66,8 +66,8 @@ export default async function HomePage({params}: Props) {
       <OpenSource locale={locale} />
       <Journey />
       <Stats />
+      <Playground />
       <Footer />
-      <CursorToolbar />
     </main>
   );
 }
