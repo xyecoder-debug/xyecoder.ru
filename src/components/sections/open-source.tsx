@@ -4,6 +4,7 @@ import {ArrowUpRight, GitPullRequest, Star, FolderGit2} from 'lucide-react';
 import {githubData} from '@/data/github';
 import {formatShortDate} from '@/lib/format';
 import {SectionHeading} from '@/components/ui/section-heading';
+import {AnimatedReveal} from '@/components/ui/animated-reveal';
 
 export async function OpenSource({locale}: {locale: string}) {
   const t = await getTranslations({locale, namespace: 'openSource'});
@@ -22,7 +23,8 @@ export async function OpenSource({locale}: {locale: string}) {
       <div className="max-w-5xl mx-auto">
         <SectionHeading title={t('heading')} subtitle={t('subtitle')} />
 
-        <div className="grid gap-10 border-t border-white/[0.08] pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
+        <AnimatedReveal>
+          <div className="grid gap-10 border-t border-white/[0.08] pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
           <div>
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
               <a
@@ -105,6 +107,7 @@ export async function OpenSource({locale}: {locale: string}) {
             </a>
           </div>
         </div>
+        </AnimatedReveal>
       </div>
     </section>
   );

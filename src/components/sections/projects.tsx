@@ -222,7 +222,13 @@ function EmptyProjectsCard() {
   const t = useTranslations('projects');
 
   return (
-    <div className="animated-border relative overflow-hidden border border-white/[0.08] md:col-span-2 lg:col-span-3">
+    <motion.div
+      initial={{opacity: 0, y: 20}}
+      whileInView={{opacity: 1, y: 0}}
+      viewport={{once: true, margin: '-80px'}}
+      transition={{duration: 0.5, ease: EASE}}
+      className="animated-border relative overflow-hidden border border-white/[0.08] md:col-span-2 lg:col-span-3"
+    >
       <BlueprintBackground className="absolute inset-0 opacity-50" />
       <InteractiveDots className="absolute inset-0" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/70 to-transparent" />
@@ -243,7 +249,7 @@ function EmptyProjectsCard() {
           <ArrowUpRight className="h-4 w-4" />
         </a>
       </div>
-    </div>
+    </motion.div>
   );
 }
 

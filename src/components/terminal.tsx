@@ -361,28 +361,5 @@ function AnimatedTerminal({lines}: Props) {
 }
 
 export function Terminal({lines}: Props) {
-  const [replaying, setReplaying] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  if (replaying) return <AnimatedTerminal lines={lines} />;
-
-  const completedLines: DisplayLine[] = lines.map((l) => ({
-    type: l.type,
-    text: l.text,
-    complete: true,
-  }));
-
-  return (
-    <div className="w-full max-w-2xl mx-auto">
-      <TerminalShell
-        containerRef={containerRef}
-        showSkip={false}
-        isComplete={true}
-        onSkip={() => {}}
-        onReplay={() => setReplaying(true)}
-      >
-        <TerminalLines displayedLines={completedLines} cursor="none" isComplete={true} />
-      </TerminalShell>
-    </div>
-  );
+  return <AnimatedTerminal lines={lines} />;
 }
