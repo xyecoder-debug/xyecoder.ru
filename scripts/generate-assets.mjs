@@ -1,44 +1,8 @@
-// Generates the cat mark sources (favicon.svg, avatar-cat.svg), PNG icons, favicon.ico
+// Generates the cat mark sources (favicon.svg), PNG icons, favicon.ico
 // and the Open Graph cover. Run with: pnpm generate:assets
 
 import {readFile, writeFile} from 'node:fs/promises';
 import sharp from 'sharp';
-
-// Same pixel map as src/components/pixel-cat.tsx: '#' is fur, 'o' is an eye slit.
-const CAT_ROWS = [
-  '................................',
-  '................................',
-  '................................',
-  '........###.....###.............',
-  '.......#####...#####............',
-  '......###############...........',
-  '.....#################..........',
-  '....###################.........',
-  '.#..####################........',
-  '.##.####################........',
-  '.###########oo####oo####........',
-  '.#.#.###################........',
-  '.##..###################........',
-  '.....##################.........',
-  '......################..........',
-  '.......####..####..####.........',
-  '................................',
-  '................................',
-];
-
-for (const row of CAT_ROWS) {
-  if (row.length !== 32) throw new Error(`CAT_ROWS row must be 32 chars, got ${row.length}: "${row}"`);
-}
-
-function pixelPath(rows, offsetX = 0, offsetY = 0) {
-  let d = '';
-  rows.forEach((row, y) => {
-    [...row].forEach((cell, x) => {
-      if (cell === '#') d += `M${x + offsetX} ${y + offsetY}h1v1h-1z`;
-    });
-  });
-  return d;
-}
 
 // ---- Cat head mark (16x16 logical grid, rendered as 2px pixels on a 32x32 canvas) ----
 const HEAD_ROWS = [
@@ -84,26 +48,7 @@ const faviconSvg = `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" 
 </svg>
 `;
 
-const catBodyPath = pixelPath(CAT_ROWS);
-
-const avatarSvg = `<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.6">
-      <stop offset="0" stop-color="#10B981" stop-opacity="0.22"/>
-      <stop offset="1" stop-color="#10B981" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="512" height="512" rx="72" fill="#080808"/>
-  <rect width="512" height="512" rx="72" fill="url(#glow)"/>
-  <g transform="translate(35 140) scale(14)" fill="#ffffff" shape-rendering="crispEdges">
-    <path d="${catBodyPath}"/>
-  </g>
-  <rect x="0.75" y="0.75" width="510.5" height="510.5" rx="71.25" fill="none" stroke="white" stroke-opacity="0.1"/>
-</svg>
-`;
-
 await writeFile('public/favicon.svg', faviconSvg);
-await writeFile('public/avatar-cat.svg', avatarSvg);
 
 // ---- PNG icons ----
 const icon = 'public/favicon.svg';
@@ -203,7 +148,7 @@ const og = `
 await sharp(Buffer.from(og)).png().toFile('public/og-image.png');
 
 // Keep the readback check: fail loudly if an output came out empty.
-for (const file of ['public/og-image.png', 'public/favicon.ico', 'public/avatar-cat.svg']) {
+for (const file of ['public/og-image.png', 'public/favicon.ico']) {
   const stat = await readFile(file);
   if (stat.length === 0) throw new Error(`${file} is empty`);
 }

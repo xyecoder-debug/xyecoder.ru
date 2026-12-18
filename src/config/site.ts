@@ -3,7 +3,6 @@ export const siteConfig = {
   alias: 'xyecoder',
   title: 'Разработчик · C# · Кибербезопасность',
   url: process.env.NEXT_PUBLIC_SITE_URL || 'https://xyecoder.ru',
-  avatar: '/avatar-cat.svg',
   terminal: {
     user: 'xyecoder',
     host: 'dev',

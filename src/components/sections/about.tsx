@@ -1,60 +1,23 @@
 'use client';
 
 import {useTranslations} from 'next-intl';
-import {motion, useMotionValue, useSpring, useTransform} from 'framer-motion';
-import {useRef} from 'react';
+import {motion} from 'framer-motion';
 import {Button} from '@/components/ui/button';
 import {ArrowUpRight} from 'lucide-react';
 import {SectionHeading} from '@/components/ui/section-heading';
 import {PixelCat} from '@/components/pixel-cat';
 import {siteConfig} from '@/config/site';
 
-function Portrait() {
-  const ref = useRef<HTMLDivElement>(null);
-
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [6, -6]), {
-    stiffness: 200,
-    damping: 30,
-  });
-  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-6, 6]), {
-    stiffness: 200,
-    damping: 30,
-  });
-
-  function handleMouseMove(e: React.MouseEvent) {
-    if (!ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
-    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
-  }
-
-  function handleMouseLeave() {
-    mouseX.set(0);
-    mouseY.set(0);
-  }
-
+function Mascot() {
   return (
     <motion.div
-      ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{rotateX, rotateY, transformStyle: 'preserve-3d'}}
-      className="relative w-56 sm:w-64 md:w-[300px] aspect-[4/5] mx-auto"
       initial={{opacity: 0, y: 16}}
       whileInView={{opacity: 1, y: 0}}
       viewport={{once: true, margin: '-50px'}}
       transition={{duration: 0.5}}
+      className="relative mx-auto w-[200px] sm:w-[230px] md:w-[260px]"
     >
-      <div className="absolute -inset-10 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(var(--accent-rgb),0.18),transparent_70%)] blur-2xl" />
-
-      <div data-comment="" className="relative w-full h-full rounded-2xl overflow-hidden border border-white/10 bg-[#080808] flex items-center justify-center p-8">
-        <div aria-hidden className="absolute inset-0 dot-grid opacity-50" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(16,185,129,0.14),transparent_65%)]" />
-        <PixelCat className="relative w-full max-w-[230px]" />
-      </div>
+      <PixelCat />
     </motion.div>
   );
 }
@@ -125,7 +88,7 @@ export function About() {
           </div>
 
           <div className="order-1 md:order-2">
-            <Portrait />
+            <Mascot />
           </div>
         </div>
       </div>

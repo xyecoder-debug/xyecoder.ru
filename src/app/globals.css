@@ -257,23 +257,23 @@ html {
   animation: blink 1s step-end infinite;
 }
 
-/* Pixel cat mascot */
+/* Pixel cat mascot (built from the supplied reference images) */
 @keyframes cat-breathe {
   0%, 100% { transform: scaleY(1) translateY(0); }
-  50% { transform: scaleY(1.035) translateY(-1px); }
+  50% { transform: scaleY(1.018) translateY(-1px); }
 }
 
-@keyframes cat-pop {
-  0% { transform: scale(1) rotate(0deg); }
-  30% { transform: scale(1.07) rotate(-2deg); }
-  60% { transform: scale(0.97) rotate(1deg); }
-  100% { transform: scale(1) rotate(0deg); }
+@keyframes cat-perk {
+  0% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(-4px) rotate(-1.6deg); }
+  65% { transform: translateY(-2px) rotate(0.8deg); }
+  100% { transform: translateY(-2px) rotate(0deg); }
 }
 
 @keyframes cat-zzz {
-  0% { opacity: 0; transform: translate(0, 0) scale(0.7); }
-  20% { opacity: 0.9; }
-  100% { opacity: 0; transform: translate(8px, -14px) scale(1.15); }
+  0% { opacity: 0; transform: translate(0, 4px) scale(0.7); }
+  25% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(12px, -20px) scale(1.1); }
 }
 
 @keyframes cat-heart {
@@ -283,21 +283,42 @@ html {
 }
 
 .cat-breathe {
-  animation: cat-breathe 4.2s ease-in-out infinite;
+  transform-origin: 50% 92%;
+  animation: cat-breathe 4.6s ease-in-out infinite;
 }
 
-.cat-awake {
-  animation: cat-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+.cat-perk {
+  transform-origin: 50% 92%;
+  animation: cat-perk 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Dark theme shows the white reference cat, light theme the black one. */
+.cat-image-light {
+  display: none;
+}
+
+html[data-theme='light'] .cat-image-light {
+  display: block;
+}
+
+html[data-theme='light'] .cat-image-dark {
+  display: none;
+}
+
+.cat-zzz {
+  width: 3.2rem;
+  height: 3.2rem;
 }
 
 .cat-z {
+  position: absolute;
   display: inline-block;
-  animation: cat-zzz 2.8s ease-in-out infinite;
+  animation: cat-zzz 3.2s ease-in-out infinite;
 }
 
-.cat-z1 { font-size: 0.7rem; animation-delay: 0s; }
-.cat-z2 { font-size: 0.85rem; animation-delay: 0.6s; }
-.cat-z3 { font-size: 1rem; animation-delay: 1.2s; }
+.cat-z1 { left: 0; bottom: 0; font-size: 0.65rem; animation-delay: 0s; }
+.cat-z2 { left: 0.85rem; bottom: 0.75rem; font-size: 0.8rem; animation-delay: 0.9s; }
+.cat-z3 { left: 1.75rem; bottom: 1.55rem; font-size: 0.95rem; animation-delay: 1.8s; }
 
 .cat-heart {
   animation: cat-heart 1.6s ease-out forwards;
@@ -305,7 +326,7 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
   .cat-breathe,
-  .cat-awake,
+  .cat-perk,
   .cat-z,
   .cat-heart {
     animation: none !important;

@@ -3,48 +3,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {useTranslations} from 'next-intl';
 
-// Pixel map of the sleeping cat: '#' is fur, 'o' marks the eyes, '.' is empty.
-const CAT_ROWS = [
-  '................................',
-  '................................',
-  '................................',
-  '........###.....###.............',
-  '.......#####...#####............',
-  '......###############...........',
-  '.....#################..........',
-  '....###################.........',
-  '.#..####################........',
-  '.##.####################........',
-  '.###########oo####oo####........',
-  '.#.#.###################........',
-  '.##..###################........',
-  '.....##################.........',
-  '......################..........',
-  '.......####..####..####.........',
-  '................................',
-  '................................',
-];
-
-type Pixel = {x: number; y: number};
-
-const FUR: Pixel[] = [];
-const EYES: Pixel[] = [];
-const EYE_BOTTOM = new Set<string>();
-
-CAT_ROWS.forEach((row, y) => {
-  [...row].forEach((cell, x) => {
-    if (cell === '#') FUR.push({x, y});
-    else if (cell === 'o') EYES.push({x, y});
-  });
-});
-
-// When awake, each 2x1 eye slit opens into a 2x2 gap: drop the fur row below it.
-for (const eye of EYES) EYE_BOTTOM.add(`${eye.x},${eye.y + 1}`);
-
-function rectPath({x, y}: Pixel, w = 1, h = 1) {
-  return `M${x} ${y}h${w}v${h}h-${w}z`;
-}
-
 function useCatMood() {
   const [awake, setAwake] = useState(false);
   const [pulse, setPulse] = useState(0);
@@ -90,16 +48,14 @@ function useCatMood() {
   return {awake, pulse, hearts, wake, sleep: () => setAwake(false), pop};
 }
 
+// The mascot is the two supplied pixel-cat images, background-trimmed but otherwise
+// untouched: white cat for the dark theme, black cat for the light theme.
 export function PixelCat({className = ''}: {className?: string}) {
   const t = useTranslations('terminal');
   const {awake, pulse, hearts, wake, sleep, pop} = useCatMood();
 
-  const catPath = FUR.filter((pixel) => !(awake && EYE_BOTTOM.has(`${pixel.x},${pixel.y}`)))
-    .map((pixel) => rectPath(pixel))
-    .join('');
-
   return (
-    <div className={`relative flex flex-col items-center ${className}`}>
+    <div className={`relative ${className}`}>
       <button
         type="button"
         onClick={pop}
@@ -108,26 +64,11 @@ export function PixelCat({className = ''}: {className?: string}) {
         onFocus={wake}
         onBlur={sleep}
         aria-label={awake ? t('catAwakeLabel') : t('catLabel')}
-        className="group relative block w-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 rounded-xl"
+        className="group relative block w-full cursor-pointer rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-brand-400/40"
       >
-        <svg
-          viewBox="0 0 32 18"
-          role="img"
-          aria-hidden
-          className="h-auto w-full overflow-visible text-white [shape-rendering:crispEdges]"
-        >
-          <g
-            key={pulse}
-            className={awake ? 'cat-awake' : 'cat-breathe'}
-            style={{transformOrigin: '50% 90%'}}
-          >
-            <path d={catPath} fill="currentColor" fillRule="evenodd" />
-          </g>
-        </svg>
-
         <span
           aria-hidden
-          className={`cat-zzz pointer-events-none absolute right-[12%] top-[6%] font-mono font-bold text-brand-400 transition-opacity duration-500 ${
+          className={`cat-zzz pointer-events-none absolute right-[4%] top-[-10%] z-10 font-mono font-bold text-white/70 transition-opacity duration-500 ${
             awake ? 'opacity-0' : 'opacity-100'
           }`}
         >
@@ -136,11 +77,35 @@ export function PixelCat({className = ''}: {className?: string}) {
           <span className="cat-z cat-z3">z</span>
         </span>
 
+        <span
+          key={pulse}
+          className={`block h-[140px] sm:h-[170px] md:h-[190px] ${awake ? 'cat-perk' : 'cat-breathe'}`}
+        >
+          <img
+            src="/cat/cat-dark.png"
+            alt=""
+            aria-hidden
+            width={259}
+            height={190}
+            draggable={false}
+            className="cat-image cat-image-dark absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2 select-none"
+          />
+          <img
+            src="/cat/cat-light.png"
+            alt=""
+            aria-hidden
+            width={387}
+            height={264}
+            draggable={false}
+            className="cat-image cat-image-light absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2 select-none"
+          />
+        </span>
+
         {hearts.map((heart) => (
           <span
             key={heart}
             aria-hidden
-            className="cat-heart pointer-events-none absolute left-1/2 top-[8%] text-sm text-brand-400"
+            className="cat-heart pointer-events-none absolute left-[62%] top-[12%] text-sm text-brand-400"
           >
             ♥
           </span>
