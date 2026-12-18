@@ -1,19 +1,35 @@
 {
   "username": "xyecoder-debug",
   "profileUrl": "https://github.com/xyecoder-debug",
-  "fetchedAt": "2026-12-18T02:12:50.832Z",
+  "fetchedAt": "2026-12-18T03:47:17.715Z",
   "user": {
     "name": null,
     "bio": null,
     "blog": null,
     "location": null,
     "company": null,
-    "publicRepos": 0,
+    "publicRepos": 1,
     "followers": 0,
     "following": 0,
     "createdAt": "2026-12-03T22:29:37Z"
   },
-  "repos": [],
+  "repos": [
+    {
+      "name": "xyecoder.ru",
+      "description": "?????? ????-????????? xyecoder.ru ?? Next.js",
+      "url": "https://github.com/xyecoder-debug/xyecoder.ru",
+      "homepage": "https://xyecoder.ru",
+      "language": "TypeScript",
+      "topics": [],
+      "stars": 0,
+      "forks": 0,
+      "archived": false,
+      "fork": false,
+      "createdAt": "2026-12-18T02:44:30Z",
+      "updatedAt": "2026-12-18T02:45:12Z",
+      "pushedAt": "2026-12-18T02:45:07Z"
+    }
+  ],
   "mergedPRs": {
     "total": 0,
     "recent": []
@@ -494,7 +510,7 @@
         0,
         0,
         0,
-        0,
+        2,
         0
       ]
     ],
@@ -1977,15 +1993,21 @@
       },
       {
         "date": "2026-12-18",
-        "count": 0
+        "count": 2
       }
     ],
-    "totalLastYear": 1,
-    "currentStreak": 0,
+    "totalLastYear": 3,
+    "currentStreak": 1,
     "busiestDay": {
-      "date": "2026-12-03",
-      "count": 1
+      "date": "2026-12-18",
+      "count": 2
     }
   },
-  "languages": []
+  "languages": [
+    {
+      "name": "TypeScript",
+      "percentage": 100,
+      "color": "#3178c6"
+    }
+  ]
 }

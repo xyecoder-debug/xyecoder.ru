@@ -128,11 +128,15 @@ function aggregateLanguages(repos) {
 }
 
 async function main() {
+  const previous = fs.existsSync(OUT_FILE)
+    ? JSON.parse(fs.readFileSync(OUT_FILE, 'utf8'))
+    : null;
+
   const data = {
     username: USERNAME,
     profileUrl: `https://github.com/${USERNAME}`,
     fetchedAt: new Date().toISOString(),
-    user: {
+    user: previous?.user ?? {
       name: null,
       bio: null,
       blog: null,
@@ -143,28 +147,31 @@ async function main() {
       following: 0,
       createdAt: null,
     },
-    repos: [],
-    mergedPRs: {total: 0, recent: []},
-    contributions: {
+    repos: previous?.repos ?? [],
+    mergedPRs: previous?.mergedPRs ?? {total: 0, recent: []},
+    contributions: previous?.contributions ?? {
       weeks: [],
       days: [],
       totalLastYear: 0,
       currentStreak: 0,
       busiestDay: {date: '', count: 0},
     },
-    languages: [],
+    languages: previous?.languages ?? [],
   };
 
-  try {
-    const [user, repos, prs, contributionsHtml] = await Promise.all([
-      getJson(`https://api.github.com/users/${USERNAME}`),
-      getJson(`https://api.github.com/users/${USERNAME}/repos?per_page=100&sort=pushed`),
-      getJson(
-        `https://api.github.com/search/issues?q=${encodeURIComponent(`author:${USERNAME} is:pr is:merged`)}&sort=updated&order=desc&per_page=10`,
-      ).catch(() => null),
-      getText(`https://github.com/users/${USERNAME}/contributions`),
-    ]);
+  const [userRes, reposRes, prsRes, contributionsRes] = await Promise.allSettled([
+    getJson(`https://api.github.com/users/${USERNAME}`),
+    getJson(`https://api.github.com/users/${USERNAME}/repos?per_page=100&sort=pushed`),
+    getJson(
+      `https://api.github.com/search/issues?q=${encodeURIComponent(`author:${USERNAME} is:pr is:merged`)}&sort=updated&order=desc&per_page=10`,
+    ),
+    getText(`https://github.com/users/${USERNAME}/contributions`),
+  ]);
 
+  let updated = false;
+
+  if (userRes.status === 'fulfilled') {
+    const user = userRes.value;
     data.user = {
       name: user.name ?? null,
       bio: user.bio ?? null,
@@ -176,8 +183,13 @@ async function main() {
       following: user.following ?? 0,
       createdAt: user.created_at ?? null,
     };
+    updated = true;
+  } else {
+    console.error(`[fetch-github] user: ${userRes.reason}`);
+  }
 
-    data.repos = (Array.isArray(repos) ? repos : []).map((repo) => ({
+  if (reposRes.status === 'fulfilled') {
+    data.repos = (Array.isArray(reposRes.value) ? reposRes.value : []).map((repo) => ({
       name: repo.name,
       description: repo.description ?? null,
       url: repo.html_url,
@@ -192,27 +204,36 @@ async function main() {
       updatedAt: repo.updated_at,
       pushedAt: repo.pushed_at,
     }));
-
-    if (prs && typeof prs.total_count === 'number') {
-      data.mergedPRs = {
-        total: prs.total_count,
-        recent: (prs.items ?? []).map((item) => ({
-          title: item.title,
-          url: item.html_url,
-          mergedAt: item.closed_at,
-        })),
-      };
-    }
-
-    data.contributions = parseContributions(contributionsHtml);
     data.languages = aggregateLanguages(data.repos);
-  } catch (error) {
-    console.error(`[fetch-github] ${error instanceof Error ? error.message : error}`);
-    if (fs.existsSync(OUT_FILE)) {
-      console.error('[fetch-github] Keeping the existing data file.');
-      return;
-    }
-    console.error('[fetch-github] Writing an empty data file.');
+    updated = true;
+  } else {
+    console.error(`[fetch-github] repos: ${reposRes.reason}`);
+  }
+
+  if (prsRes.status === 'fulfilled' && typeof prsRes.value.total_count === 'number') {
+    data.mergedPRs = {
+      total: prsRes.value.total_count,
+      recent: (prsRes.value.items ?? []).map((item) => ({
+        title: item.title,
+        url: item.html_url,
+        mergedAt: item.closed_at,
+      })),
+    };
+    updated = true;
+  } else if (prsRes.status === 'rejected') {
+    console.error(`[fetch-github] pull requests: ${prsRes.reason}`);
+  }
+
+  if (contributionsRes.status === 'fulfilled') {
+    data.contributions = parseContributions(contributionsRes.value);
+    updated = true;
+  } else {
+    console.error(`[fetch-github] contributions: ${contributionsRes.reason}`);
+  }
+
+  if (!updated && previous) {
+    console.error('[fetch-github] Nothing was fetched. Keeping the existing data file.');
+    return;
   }
 
   fs.mkdirSync(path.dirname(OUT_FILE), {recursive: true});
