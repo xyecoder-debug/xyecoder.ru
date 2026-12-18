@@ -6,6 +6,8 @@ import {GitHubHeatmap} from '@/components/stats/github-heatmap';
 import {GitHubStreak} from '@/components/stats/github-streak';
 import {GitHubLanguages} from '@/components/stats/github-languages';
 import {GitHubProfile} from '@/components/stats/github-profile';
+import {ContributionChart} from '@/components/stats/contribution-chart';
+import {WeekdayActivity} from '@/components/stats/weekday-activity';
 import {SectionHeading} from '@/components/ui/section-heading';
 
 export function Stats() {
@@ -39,9 +41,13 @@ export function Stats() {
 
           <GitHubStreak streak={contributions.currentStreak} contributions={contributions.weeks} />
 
-          <div className="md:col-span-3">
-            <GitHubLanguages languages={languages} />
+          <WeekdayActivity days={contributions.days} />
+
+          <div className="md:col-span-2">
+            <ContributionChart days={contributions.days} total={contributions.totalLastYear} />
           </div>
+
+          <GitHubLanguages languages={languages} />
         </div>
 
         <div className="glow-divider mt-16" />

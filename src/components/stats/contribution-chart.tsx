@@ -1,0 +1,169 @@
+'use client';
+
+import {useState, useRef, type MouseEvent} from 'react';
+import {useLocale, useTranslations} from 'next-intl';
+import {useCountUp} from '@/hooks/use-count-up';
+import {AnimatedReveal} from '@/components/ui/animated-reveal';
+import {StatCard} from '@/components/ui/stat-card';
+import {ChartTooltip} from '@/components/ui/chart-tooltip';
+import {formatCompact, formatShortDate, formatWeekdayDate} from '@/lib/format';
+
+const BAR_WIDTH = 8;
+const BAR_GAP = 2;
+const CHART_HEIGHT = 64;
+const WINDOW_DAYS = 90;
+const BAR_COLORS = ['rgba(255,255,255,0.06)', '#064e3b', '#047857', '#10B981', '#34d399'];
+
+type Day = {date: string; count: number};
+
+type TooltipData = {
+  date: string;
+  count: number;
+  x: number;
+  y: number;
+};
+
+function valueToLevel(value: number, max: number): number {
+  if (value === 0) return 0;
+  const ratio = value / max;
+  if (ratio <= 0.25) return 1;
+  if (ratio <= 0.5) return 2;
+  if (ratio <= 0.75) return 3;
+  return 4;
+}
+
+export function ContributionChart({days, total}: {days: Day[]; total: number}) {
+  const t = useTranslations('stats');
+  const locale = useLocale();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [tooltip, setTooltip] = useState<TooltipData | null>(null);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const {count, ref: countRef} = useCountUp(total);
+
+  const recent = days.slice(-WINDOW_DAYS);
+  const maxCount = Math.max(...recent.map((d) => d.count), 1);
+  const avgCount = recent.reduce((sum, d) => sum + d.count, 0) / Math.max(recent.length, 1);
+  const activeDays = recent.filter((d) => d.count > 0).length;
+  const bestDay = recent.reduce((best, d) => (d.count > best.count ? d : best), {date: '', count: 0});
+
+  const svgWidth = recent.length * (BAR_WIDTH + BAR_GAP) - BAR_GAP;
+  const avgY = CHART_HEIGHT - (avgCount / maxCount) * CHART_HEIGHT;
+
+  function handleBarEnter(e: MouseEvent<SVGGElement>, day: Day, index: number) {
+    const container = containerRef.current;
+    if (!container) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
+    setHoveredIndex(index);
+    setTooltip({
+      date: day.date,
+      count: day.count,
+      x: rect.left + rect.width / 2 - containerRect.left,
+      y: rect.top - containerRect.top,
+    });
+  }
+
+  const stats = [
+    {label: t('activityDailyAvg'), value: formatCompact(Math.round(avgCount * 10) / 10)},
+    {label: t('activityActiveDays'), value: `${activeDays}/${recent.length}`},
+    {label: t('activityBestDay'), value: String(bestDay.count)},
+  ];
+
+  return (
+    <AnimatedReveal ref={countRef} className="h-full">
+      <StatCard ref={containerRef} className="relative">
+        <div className="mb-4 flex items-baseline gap-2">
+          <span className="text-sm text-white/60">{t('activityLabel')}</span>
+          <span className="text-xs text-white/55">
+            {t('last365Short')} · {t('avgLine')}
+          </span>
+        </div>
+
+        <div className="mb-3 flex items-baseline gap-1">
+          <span className="text-4xl font-bold text-brand-400 font-mono tabular-nums">
+            {count.toLocaleString(locale)}
+          </span>
+          <span className="text-sm text-white/60">{t('activityTotal')}</span>
+        </div>
+
+        <div className="flex-1 flex flex-col justify-center">
+          <svg
+            viewBox={`0 0 ${svgWidth} ${CHART_HEIGHT}`}
+            className="w-full h-auto"
+            preserveAspectRatio="none"
+            data-no-follower
+            onMouseLeave={() => {
+              setTooltip(null);
+              setHoveredIndex(null);
+            }}
+          >
+            {avgCount > 0 && (
+              <line
+                x1={0}
+                x2={svgWidth}
+                y1={avgY}
+                y2={avgY}
+                stroke="rgba(255,255,255,0.25)"
+                strokeWidth={1}
+                strokeDasharray="3 3"
+                vectorEffect="non-scaling-stroke"
+                pointerEvents="none"
+              />
+            )}
+            {recent.map((day, i) => {
+              const barHeight = day.count > 0 ? Math.max((day.count / maxCount) * CHART_HEIGHT, 3) : 0;
+              const level = valueToLevel(day.count, maxCount);
+              const colX = i * (BAR_WIDTH + BAR_GAP);
+              const isHovered = hoveredIndex === i;
+              return (
+                <g key={day.date} onMouseEnter={(e) => handleBarEnter(e, day, i)}>
+                  <rect x={colX} y={0} width={BAR_WIDTH} height={CHART_HEIGHT} fill="transparent" />
+                  <rect
+                    x={colX}
+                    y={CHART_HEIGHT - barHeight}
+                    width={BAR_WIDTH}
+                    height={barHeight || CHART_HEIGHT}
+                    rx={2}
+                    fill={day.count > 0 ? BAR_COLORS[level] : BAR_COLORS[0]}
+                    style={{
+                      filter: isHovered ? 'brightness(1.4)' : undefined,
+                      transition: 'filter 0.15s ease',
+                    }}
+                  />
+                </g>
+              );
+            })}
+          </svg>
+          {recent.length > 0 && (
+            <div className="flex justify-between mt-1.5 text-xs font-mono text-white/50" dir="ltr">
+              <span>{formatShortDate(recent[0].date, locale)}</span>
+              <span className="flex items-center gap-1.5">
+                <span className="inline-block w-3 border-t border-dashed border-white/30" />
+                {t('avgLine')}
+              </span>
+              <span>{formatShortDate(recent[recent.length - 1].date, locale)}</span>
+            </div>
+          )}
+        </div>
+
+        <div className="flex gap-3 pt-3 mt-3 border-t border-white/[0.06]">
+          {stats.map((s) => (
+            <div key={s.label} className="flex-1 text-center">
+              <p className="text-sm font-mono font-semibold text-white/80">{s.value}</p>
+              <p className="text-xs text-white/55 mt-0.5">{s.label}</p>
+            </div>
+          ))}
+        </div>
+
+        <ChartTooltip x={tooltip?.x ?? 0} y={tooltip?.y ?? 0} visible={!!tooltip}>
+          <div className="flex items-center gap-1.5">
+            <span className="text-white/90 font-medium">
+              {tooltip ? t('contributionCount', {count: tooltip.count}) : ''}
+            </span>
+            <span className="text-white/60">{tooltip ? formatWeekdayDate(tooltip.date, locale) : ''}</span>
+          </div>
+        </ChartTooltip>
+      </StatCard>
+    </AnimatedReveal>
+  );
+}

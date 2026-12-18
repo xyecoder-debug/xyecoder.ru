@@ -3,11 +3,28 @@
 import {useEffect, useRef, useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {AnimatePresence, motion, useReducedMotion} from 'framer-motion';
+import {SiSharp, SiDotnet, SiGit, SiGithub, SiLinux, SiJetbrains} from 'react-icons/si';
+import {FaWindows} from 'react-icons/fa';
+import {VscVscode} from 'react-icons/vsc';
+import {Network, Workflow} from 'lucide-react';
 import {techStack, type TechItem} from '@/config/tech-stack';
 import {cn} from '@/lib/utils';
 
 const SLOTS = 8;
 const SWAP_INTERVAL = 2200;
+
+const icons: Record<string, React.ComponentType<{className?: string}>> = {
+  csharp: SiSharp,
+  dotnet: SiDotnet,
+  git: SiGit,
+  github: SiGithub,
+  windows: FaWindows,
+  linux: SiLinux,
+  rider: SiJetbrains,
+  vscode: VscVscode,
+  networking: Network,
+  automation: Workflow,
+};
 
 function visibleSlots() {
   if (window.matchMedia('(min-width: 1024px)').matches) return SLOTS;
@@ -17,8 +34,15 @@ function visibleSlots() {
 
 function TechLabel({item}: {item: TechItem}) {
   const t = useTranslations('tech');
+  const Icon = icons[item.icon];
+  const content = (
+    <>
+      {Icon && <Icon className="h-4 w-4" />}
+      <span>{t(item.key)}</span>
+    </>
+  );
   const className =
-    'font-mono text-sm text-white/55 transition-colors duration-300 group-hover:text-brand-400';
+    'inline-flex items-center gap-2 font-mono text-sm text-white/55 transition-colors duration-300 group-hover:text-brand-400';
 
   return (
     <motion.div
@@ -30,10 +54,10 @@ function TechLabel({item}: {item: TechItem}) {
     >
       {item.url ? (
         <a href={item.url} target="_blank" rel="noopener noreferrer" className={className}>
-          {t(item.key)}
+          {content}
         </a>
       ) : (
-        <span className={className}>{t(item.key)}</span>
+        <span className={className}>{content}</span>
       )}
     </motion.div>
   );

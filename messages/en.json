@@ -100,7 +100,21 @@
     "streakDays": "consecutive days",
     "streakExplanation": "Daily contributions over the last {days} days.",
     "languagesLabel": "Languages",
-    "languagesEmpty": "No public repositories with code yet."
+    "languagesEmpty": "No public repositories with code yet.",
+    "activityLabel": "Activity",
+    "last365Short": "90 days",
+    "avgLine": "average",
+    "activityTotal": "contributions this year",
+    "activityDailyAvg": "daily average",
+    "activityActiveDays": "active days",
+    "activityBestDay": "best day",
+    "weekdayLabel": "By weekday",
+    "weekdayAvg": "contributions on average",
+    "weekdayExplanation": "Average contributions per weekday over the last year."
+  },
+  "worldClock": {
+    "utc": "UTC",
+    "you": "You"
   },
   "footer": {
     "cta": "Let's connect",

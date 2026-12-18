@@ -100,7 +100,21 @@
     "streakDays": "дней подряд",
     "streakExplanation": "Вклады по дням за последние {days} дней.",
     "languagesLabel": "Языки",
-    "languagesEmpty": "Пока нет публичных репозиториев с кодом."
+    "languagesEmpty": "Пока нет публичных репозиториев с кодом.",
+    "activityLabel": "Активность",
+    "last365Short": "90 дней",
+    "avgLine": "среднее",
+    "activityTotal": "вкладов за год",
+    "activityDailyAvg": "в среднем в день",
+    "activityActiveDays": "активных дней",
+    "activityBestDay": "лучший день",
+    "weekdayLabel": "По дням недели",
+    "weekdayAvg": "вкладов в среднем",
+    "weekdayExplanation": "Среднее число вкладов по дням недели за последний год."
+  },
+  "worldClock": {
+    "utc": "UTC",
+    "you": "Вы"
   },
   "footer": {
     "cta": "Давайте на связи",

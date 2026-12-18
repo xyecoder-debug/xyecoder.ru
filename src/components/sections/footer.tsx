@@ -5,6 +5,7 @@ import {motion} from 'framer-motion';
 import {FaGithub} from 'react-icons/fa';
 import {ArrowUpRight, Globe} from 'lucide-react';
 import {siteConfig} from '@/config/site';
+import {WorldClock} from '@/components/world-clock';
 import {trackEvent} from '@/lib/analytics';
 
 const linkClass = 'text-xs font-mono text-white/60 hover:text-brand-400 transition-colors';
@@ -67,6 +68,10 @@ export function Footer() {
               </a>
             </div>
           </div>
+        </div>
+
+        <div className="mt-12 pt-8 border-t border-white/5">
+          <WorldClock />
         </div>
 
         <div className="mt-12 pt-8 border-t border-white/5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between text-xs font-mono text-white/45">

@@ -1,0 +1,91 @@
+'use client';
+
+import {useMemo} from 'react';
+import {useLocale, useTranslations} from 'next-intl';
+import {AnimatedReveal} from '@/components/ui/animated-reveal';
+import {StatCard} from '@/components/ui/stat-card';
+
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+type Day = {date: string; count: number};
+
+export function WeekdayActivity({days}: {days: Day[]}) {
+  const t = useTranslations('stats');
+  const locale = useLocale();
+
+  const {averages, peakDow, peakAvg} = useMemo(() => {
+    const totals = Array.from({length: 7}, () => ({sum: 0, days: 0}));
+    for (const day of days) {
+      const dow = new Date(`${day.date}T00:00:00Z`).getUTCDay();
+      totals[dow].sum += day.count;
+      totals[dow].days += 1;
+    }
+    const values = totals.map((entry) => (entry.days > 0 ? entry.sum / entry.days : 0));
+    let peak = 0;
+    for (let i = 1; i < 7; i++) {
+      if (values[i] > values[peak]) peak = i;
+    }
+    return {averages: values, peakDow: peak, peakAvg: values[peak]};
+  }, [days]);
+
+  const longNames = useMemo(
+    () => Array.from({length: 7}, (_, i) =>
+      new Intl.DateTimeFormat(locale, {weekday: 'long', timeZone: 'UTC'}).format(new Date(Date.UTC(2024, 0, 7 + i))),
+    ),
+    [locale],
+  );
+  const shortNames = useMemo(
+    () => Array.from({length: 7}, (_, i) =>
+      new Intl.DateTimeFormat(locale, {weekday: 'short', timeZone: 'UTC'}).format(new Date(Date.UTC(2024, 0, 7 + i))),
+    ),
+    [locale],
+  );
+
+  const peak = Math.max(...averages, 1);
+  const numberFormat = new Intl.NumberFormat(locale, {maximumFractionDigits: 1});
+  const hasActivity = peakAvg > 0;
+
+  return (
+    <AnimatedReveal className="h-full">
+      <StatCard>
+        <span className="text-sm text-white/60 mb-3">{t('weekdayLabel')}</span>
+
+        <p className="text-3xl font-bold text-brand-400 capitalize">
+          {hasActivity ? longNames[peakDow] : '—'}
+        </p>
+        <p className="text-xs text-white/60 mt-1">
+          {numberFormat.format(peakAvg)} {t('weekdayAvg')}
+        </p>
+
+        <div className="mt-auto pt-4" dir="ltr">
+          <div className="flex items-end gap-1.5 h-14">
+            {WEEK_ORDER.map((dow) => (
+              <div
+                key={dow}
+                className="flex-1 rounded-t-sm"
+                style={{
+                  height: `${Math.max((averages[dow] / peak) * 100, 4)}%`,
+                  backgroundColor: dow === peakDow && hasActivity ? '#10B981' : 'rgba(255,255,255,0.12)',
+                }}
+              />
+            ))}
+          </div>
+          <div className="flex gap-1.5 mt-1.5">
+            {WEEK_ORDER.map((dow) => (
+              <span
+                key={dow}
+                className={`flex-1 text-center text-[11px] font-mono leading-none ${
+                  dow === peakDow && hasActivity ? 'text-brand-400' : 'text-white/50'
+                }`}
+              >
+                {shortNames[dow].slice(0, 1)}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <p className="text-xs text-white/45 mt-3 leading-relaxed">{t('weekdayExplanation')}</p>
+      </StatCard>
+    </AnimatedReveal>
+  );
+}
