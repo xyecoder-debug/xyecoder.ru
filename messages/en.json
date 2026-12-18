@@ -1,54 +1,61 @@
 {
   "meta": {
-    "title": "Nikolai (xyecoder) · Developer · C# · Cybersecurity",
-    "description": "Portfolio of Nikolai (xyecoder): programming, automation and cybersecurity. C#, .NET, Windows utilities, systems software and networking.",
+    "title": "xyecoder · Developer · C# · Cybersecurity",
+    "description": "xyecoder's personal site: systems programming, operating systems, networking and information security.",
     "skipToContent": "Skip to content"
   },
   "nav": {
     "about": "About",
     "projects": "Projects",
     "stats": "Stats",
-    "path": "Journey",
+    "path": "Research",
     "thoughts": "Notes",
     "openSource": "Open Source"
   },
   "hero": {
     "command1": "whoami",
-    "response1": "xyecoder / Nikolai",
+    "response1": "xyecoder",
     "command2": "interests",
-    "response2": "Software Development, Cybersecurity, Networking",
+    "response2": "systems programming · OS internals · networking · security",
     "command3": "stack",
-    "response3": "C#, .NET, Git, Windows, Linux",
+    "response3": "C#, C++, .NET, PowerShell, Windows, Linux",
     "command4": "status",
     "response4": "Learning. Building. Improving.",
     "headline": "I understand systems. I build tools.",
-    "offer": "I work with programming, automation and cybersecurity. I'm interested in systems software, networking and building applications in C#.",
+    "offer": "I'm interested in systems programming, operating system internals, networking and information security. I experiment with code and build my own tools.",
     "cta": "View projects"
   },
   "tech": {
     "heading": "Technologies & tools",
+    "subtitle": "areas of interest and study",
     "csharp": "C#",
+    "cpp": "C++",
     "dotnet": ".NET",
-    "git": "Git",
-    "github": "GitHub",
     "windows": "Windows",
     "linux": "Linux",
-    "rider": "JetBrains Rider",
-    "vscode": "VS Code",
+    "git": "Git",
+    "github": "GitHub",
+    "powershell": "PowerShell",
     "networking": "Networking",
-    "automation": "Automation"
+    "web": "Web development"
   },
   "about": {
     "heading": "About me",
-    "p1": "I'm Nikolai, also known as xyecoder. I'm interested not only in using technology, but in understanding how it works inside.",
-    "p2": "I'm growing as a programmer, studying operating systems, computer networks and the principles of information security.",
-    "p3": "My main focus is C#: building Windows utilities and automating everyday tasks.",
-    "cta": "GitHub profile"
+    "p1": "I'm xyecoder. I'm interested in systems programming, operating system internals, networking and information security.",
+    "p2": "I experiment with code and build my own tools, from small utilities to this site.",
+    "p3": "I publish open code on GitHub and my observations in a Telegram channel.",
+    "cta": "GitHub profile",
+    "interests": "Directions",
+    "interestSystems": "systems programming",
+    "interestOs": "OS internals",
+    "interestNetworks": "networking",
+    "interestSecurity": "information security",
+    "interestWeb": "web development"
   },
   "projects": {
     "heading": "Projects",
-    "subtitle": "real public GitHub repositories",
-    "viewProject": "Open repository",
+    "subtitle": "public projects and GitHub repositories",
+    "viewProject": "Open project",
     "noDescription": "No description yet.",
     "fork": "fork",
     "archived": "archived",
@@ -60,7 +67,9 @@
     "ctaDescription": "Projects, experiments and utilities are published on GitHub.",
     "ctaCta": "GitHub profile",
     "showAll": "Show all",
-    "showLess": "Show less"
+    "showLess": "Show less",
+    "tgratDescription": "A trojan in the RAT category. Research project: code, download links and usage instructions are not distributed.",
+    "siteDescription": "Personal portfolio site built with Next.js, statically exported and published on GitHub Pages."
   },
   "openSource": {
     "heading": "Open Source",
@@ -75,12 +84,17 @@
     "empty": "No merged pull requests yet."
   },
   "journey": {
-    "heading": "My journey in programming",
+    "heading": "Research directions and interests",
     "readMore": "Read more",
     "showLess": "Show less",
-    "path0Role": "Developer",
-    "path0Period": "Now",
-    "path0Description": "I'm interested not only in using technology, but in understanding how it works inside. That's why I study operating systems, computer networks and the principles of information security.\n\nMy main focus is C#: building Windows utilities and automating everyday tasks. This site is part of the practice too: it's built with Next.js, React and Tailwind CSS.\n\nI publish open code, notes and experiments on GitHub."
+    "systemsTitle": "Systems programming",
+    "systemsDescription": "C#, C++, .NET and PowerShell on Windows and Linux: my own utilities, automation and understanding how the system works inside.",
+    "securityTitle": "Information security",
+    "securityDescription": "I study system protection, program behaviour and diagnostics. No malware distribution or instructions.",
+    "networksTitle": "Networking",
+    "networksDescription": "Protocols, connection diagnostics and how networks work, from the local machine to web publishing.",
+    "webTitle": "Web development",
+    "webDescription": "Next.js, React, TypeScript and Tailwind CSS: this site, its locales and the static export to GitHub Pages."
   },
   "stats": {
     "heading": "GitHub in numbers",
@@ -118,12 +132,17 @@
   },
   "footer": {
     "cta": "Let's connect",
-    "ctaDescription": "Open to questions, collaboration and interesting problems.",
-    "ctaButton": "Reach me on GitHub",
+    "ctaDescription": "Questions, collaboration and interesting problems: I'm open to talking.",
+    "ctaButton": "Message me on Telegram",
     "elsewhere": "Links",
-    "copyright": "© {year} Nikolai (xyecoder)",
+    "copyright": "© {year} xyecoder",
     "builtWith": "Built with Next.js, Tailwind CSS and Framer Motion. Design inspired by stosiu.dev, MIT licensed.",
-    "shortcutHint": "psst... press <kbd>Ctrl ,</kbd>"
+    "shortcutHint": "psst... press <kbd>Ctrl ,</kbd>",
+    "channelTitle": "Telegram channel",
+    "channelDescription": "Notes, findings and code experiments.",
+    "channelCta": "Subscribe",
+    "dmLabel": "Direct messages",
+    "emailLabel": "Email"
   },
   "cursorComments": {
     "hero1": "// welcome to my corner of the internet",
@@ -149,7 +168,7 @@
   },
   "thoughts": {
     "title": "Notes",
-    "metaDescription": "Technical notes and experiments by Nikolai (xyecoder): web development, Next.js static export, GitHub Pages, C# and automation.",
+    "metaDescription": "Technical notes by xyecoder: web development, Next.js static export, GitHub Pages, C# and automation.",
     "searchPlaceholder": "Search notes...",
     "allTags": "All",
     "noResults": "No notes match your search.",
@@ -161,5 +180,48 @@
     "share": "Share",
     "copyLink": "Copy link",
     "linkCopied": "Link copied"
+  },
+  "terminal": {
+    "hint": "Type a command or help. Tab completes, ↑↓ history.",
+    "helpTitle": "Commands:",
+    "helpLine": "help    list commands",
+    "helpLine2": "whoami  about me",
+    "helpLine3": "stack   technologies",
+    "helpLine4": "projects  projects",
+    "helpLine5": "contact contacts",
+    "helpLine6": "uptime  session time",
+    "helpLine7": "theme   light/dark theme",
+    "helpLine8": "matrix  visual effect",
+    "helpLine9": "clear   clear the terminal",
+    "helpLine10": "secret  hidden easter egg",
+    "helpHint": "Hidden commands are not listed. Try cat, snake or crt.",
+    "whoami": "xyecoder · developer",
+    "whoamiDetail": "Systems programming, OS internals, networking and information security.",
+    "stackTitle": "Technologies:",
+    "projectsTitle": "Projects:",
+    "contactTitle": "Contacts:",
+    "uptimePrefix": "session:",
+    "unknown": "command not found: {cmd}. Type help.",
+    "themeLight": "theme: light",
+    "themeDark": "theme: dark",
+    "matrixDone": "matrix: done",
+    "secretCaption": "easter egg: xyecoder",
+    "catAwake": "cat: mrrow. the cat woke up.",
+    "catSleep": "cat: zZz... the cat is asleep.",
+    "catMeow": "cat: meow.",
+    "catUnknown": "cat: try cat, cat sleep, cat feed.",
+    "snakeHint": "snake: arrows or WASD, Esc to quit, Enter to restart.",
+    "snakeScore": "score: {score}",
+    "snakeOver": "game over · score {score}",
+    "snakeRestart": "Enter to restart · Esc to quit",
+    "crtOn": "crt: mode on",
+    "crtOff": "crt: mode off",
+    "konami": "Konami code: CRT mode",
+    "tabComplete": "Tab: completion",
+    "clearHint": "cleared",
+    "catLabel": "Pixel cat",
+    "catAwakeLabel": "Cat woke up",
+    "snakePaused": "paused",
+    "snakeExit": "snake: exit"
   }
 }

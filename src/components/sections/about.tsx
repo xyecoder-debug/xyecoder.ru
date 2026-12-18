@@ -6,6 +6,7 @@ import {useRef} from 'react';
 import {Button} from '@/components/ui/button';
 import {ArrowUpRight} from 'lucide-react';
 import {SectionHeading} from '@/components/ui/section-heading';
+import {PixelCat} from '@/components/pixel-cat';
 import {siteConfig} from '@/config/site';
 
 function Portrait() {
@@ -49,16 +50,10 @@ function Portrait() {
     >
       <div className="absolute -inset-10 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(var(--accent-rgb),0.18),transparent_70%)] blur-2xl" />
 
-      <div data-comment="" className="relative w-full h-full rounded-2xl overflow-hidden border border-white/10 bg-[#080808]">
-        <img
-          src={siteConfig.avatar}
-          alt={siteConfig.name}
-          className="h-full w-full object-cover"
-          width={300}
-          height={375}
-        />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_30%,transparent_30%,rgba(0,0,0,0.55)_100%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black via-black/60 to-transparent" />
+      <div data-comment="" className="relative w-full h-full rounded-2xl overflow-hidden border border-white/10 bg-[#080808] flex items-center justify-center p-8">
+        <div aria-hidden className="absolute inset-0 dot-grid opacity-50" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(16,185,129,0.14),transparent_65%)]" />
+        <PixelCat className="relative w-full max-w-[230px]" />
       </div>
     </motion.div>
   );
@@ -90,6 +85,25 @@ export function About() {
                 {t(key)}
               </motion.p>
             ))}
+
+            <motion.div
+              className="flex flex-wrap gap-2 pt-1"
+              initial={{opacity: 0, y: 10}}
+              whileInView={{opacity: 1, y: 0}}
+              viewport={{once: true}}
+              transition={{delay: 0.3}}
+            >
+              {(['interestSystems', 'interestOs', 'interestNetworks', 'interestSecurity', 'interestWeb'] as const).map(
+                (key) => (
+                  <span
+                    key={key}
+                    className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-[11px] text-white/55"
+                  >
+                    {t(key)}
+                  </span>
+                ),
+              )}
+            </motion.div>
 
             <motion.div
               className="pt-2"

@@ -1,14 +1,11 @@
 export type JourneyEntry = {
   key: string;
-  title: string;
-  url?: string;
-  icon?: 'terminal' | 'rocket' | 'shield' | 'code';
+  icon?: 'terminal' | 'rocket' | 'shield' | 'code' | 'network';
 };
 
 export const journeyEntries: JourneyEntry[] = [
-  {
-    key: 'path0',
-    title: 'xyecoder',
-    icon: 'terminal',
-  },
+  {key: 'systems', icon: 'terminal'},
+  {key: 'security', icon: 'shield'},
+  {key: 'networks', icon: 'network'},
+  {key: 'web', icon: 'code'},
 ];

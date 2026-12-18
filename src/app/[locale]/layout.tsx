@@ -10,6 +10,7 @@ import {Geist, Geist_Mono} from 'next/font/google';
 import {NuqsAdapter} from 'nuqs/adapters/next/app';
 import {ContextMenu} from '@/components/context-menu';
 import {EasterEggSettings} from '@/components/easter-egg-settings';
+import {SiteEffects} from '@/components/site-effects';
 import NextTopLoader from 'nextjs-toploader';
 import {siteConfig} from '@/config/site';
 import '@/app/globals.css';
@@ -104,8 +105,13 @@ export default async function LocaleLayout({children, params}: Props) {
   const t = await getTranslations({locale, namespace: 'meta'});
 
   return (
-    <html lang={locale} dir="ltr" className="dark">
+    <html lang={locale} dir="ltr" className="dark" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var d=document.documentElement;if(localStorage.getItem('xyecoder-theme')==='light')d.dataset.theme='light';if(localStorage.getItem('xyecoder-crt')==='on')d.dataset.crt='on';}catch(e){}})();`,
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{__html: `console.log("%c xyecoder.ru %c\\n\\nДизайн и структура вдохновлены открытым портфолио stosiu.dev (Stosiu/nextjs-developer-portfolio).\\nИсходная лицензия: MIT.\\n\\nСобрано на Next.js, Tailwind CSS и Framer Motion.\\n\\n%cv${process.env.NEXT_PUBLIC_COMMIT_SHA}", "color:#10B981;font-size:20px;font-weight:bold", "color:#a1a1aa;font-size:12px", "color:#555;font-size:10px")`}}
         />
@@ -118,6 +124,7 @@ export default async function LocaleLayout({children, params}: Props) {
             {children}
             <ContextMenu />
             <EasterEggSettings />
+            <SiteEffects />
           </NextIntlClientProvider>
         </NuqsAdapter>
       </body>

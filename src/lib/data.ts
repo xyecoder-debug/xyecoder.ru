@@ -3,7 +3,8 @@ import {githubData} from '@/data/github';
 export type Project = {
   title: string;
   description: string | null;
-  url: string;
+  descriptionKey?: 'tgratDescription' | 'siteDescription';
+  url: string | null;
   homepage: string | null;
   language: string | null;
   tech: string[];
@@ -12,22 +13,64 @@ export type Project = {
   forks: number;
   fork: boolean;
   archived: boolean;
+  github?: boolean;
 };
 
 export const githubUsername: string = githubData.username;
 export const githubProfileUrl: string = githubData.profileUrl;
 export const githubUser = githubData.user;
 
-export const projects: Project[] = githubData.repos.map((repo) => ({
-  title: repo.name,
-  description: repo.description,
-  url: repo.url,
-  homepage: repo.homepage,
-  language: repo.language,
-  tech: [...new Set([repo.language, ...repo.topics].filter((v): v is string => Boolean(v)))],
-  date: repo.pushedAt ? repo.pushedAt.slice(0, 7) : repo.updatedAt.slice(0, 7),
-  stars: repo.stars,
-  forks: repo.forks,
-  fork: repo.fork,
-  archived: repo.archived,
-}));
+// Projects that are not (or not only) represented by a GitHub repository.
+// Descriptions live in messages/*.json as `projects.<descriptionKey>`.
+const manualProjects: Project[] = [
+  {
+    title: 'TGRAT',
+    description: null,
+    descriptionKey: 'tgratDescription',
+    url: null,
+    homepage: null,
+    language: 'C#',
+    tech: ['C#', 'Windows'],
+    date: '',
+    stars: 0,
+    forks: 0,
+    fork: false,
+    archived: false,
+  },
+  {
+    title: 'xyecoder.ru',
+    description: null,
+    descriptionKey: 'siteDescription',
+    url: 'https://xyecoder.ru',
+    homepage: 'https://xyecoder.ru',
+    language: 'TypeScript',
+    tech: ['Next.js', 'TypeScript', 'Tailwind CSS'],
+    date: '',
+    stars: 0,
+    forks: 0,
+    fork: false,
+    archived: false,
+  },
+];
+
+const manualTitles = new Set(manualProjects.map((project) => project.title.toLowerCase()));
+
+export const projects: Project[] = [
+  ...manualProjects,
+  ...githubData.repos
+    .filter((repo) => !manualTitles.has(repo.name.toLowerCase()))
+    .map((repo) => ({
+      title: repo.name,
+      description: repo.description,
+      url: repo.url,
+      homepage: repo.homepage,
+      language: repo.language,
+      tech: [...new Set([repo.language, ...repo.topics].filter((v): v is string => Boolean(v)))],
+      date: repo.pushedAt ? repo.pushedAt.slice(0, 7) : repo.updatedAt.slice(0, 7),
+      stars: repo.stars,
+      forks: repo.forks,
+      fork: repo.fork,
+      archived: repo.archived,
+      github: true,
+    })),
+];

@@ -1,8 +1,13 @@
 'use client';
 
-import {useState, useEffect, useRef, useCallback} from 'react';
-import {motion, AnimatePresence, useReducedMotion} from 'framer-motion';
+import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
+import {AnimatePresence, motion, useReducedMotion} from 'framer-motion';
+import {useTranslations} from 'next-intl';
 import {siteConfig} from '@/config/site';
+import {techStack} from '@/config/tech-stack';
+import {projects} from '@/lib/data';
+import {dispatchCat, toggleCrt, toggleTheme} from '@/lib/effects';
+import {SnakeGame} from '@/components/terminal-snake';
 
 type TerminalLine = {
   type: 'command' | 'response';
@@ -13,29 +18,86 @@ type Props = {
   lines: TerminalLine[];
 };
 
-type DisplayLine = {
-  type: string;
-  text: string;
-  tokens?: Array<{text: string; isNew: boolean}>;
-  complete: boolean;
+type Entry = {
+  id: number;
+  kind: 'command' | 'output' | 'muted' | 'error' | 'node';
+  text?: string;
+  node?: ReactNode;
 };
 
-type CursorMode = 'idle' | 'typing' | 'streaming' | 'none';
+const COMMANDS = [
+  'help',
+  'whoami',
+  'stack',
+  'projects',
+  'contact',
+  'uptime',
+  'matrix',
+  'theme',
+  'clear',
+  'secret',
+  'cat',
+  'snake',
+  'crt',
+] as const;
+
+const SECRET_ART = `██╗  ██╗██╗   ██╗███████╗ ██████╗ ██████╗ ██████╗ ███████╗██████╗
+╚██╗██╔╝╚██╗ ██╔╝██╔════╝██╔════╝██╔═══██╗██╔══██╗██╔════╝██╔══██╗
+ ╚███╔╝  ╚████╔╝ █████╗  ██║     ██║   ██║██║  ██║█████╗  ██████╔╝
+ ██╔██╗   ╚██╔╝  ██╔══╝  ██║     ██║   ██║██║  ██║██╔══╝  ██╔══██╗
+██╔╝ ██╗   ██║   ███████╗╚██████╗╚██████╔╝██████╔╝███████╗██║  ██║
+╚═╝  ╚═╝   ╚═╝   ╚══════╝ ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝╚═╝  ╚═╝`;
+
+const CAT_ART = ` /\\_/\\
+( -.- ) zZ
+ > ^ <`;
+
+const MATRIX_GLYPHS = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEF$#@%&*'.split('');
+
+function makeMatrixRows() {
+  return Array.from({length: 8}, () =>
+    Array.from({length: 64}, () => (Math.random() < 0.18 ? ' ' : MATRIX_GLYPHS[Math.floor(Math.random() * MATRIX_GLYPHS.length)])).join(''),
+  );
+}
+
+function MatrixRain({onDone}: {onDone: () => void}) {
+  const [rows, setRows] = useState(makeMatrixRows);
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
+
+  useEffect(() => {
+    const timer = setInterval(() => setRows(makeMatrixRows()), 100);
+    const stop = setTimeout(() => {
+      clearInterval(timer);
+      onDoneRef.current();
+    }, 2600);
+    return () => {
+      clearInterval(timer);
+      clearTimeout(stop);
+    };
+  }, []);
+
+  return (
+    <pre aria-hidden className="my-2 max-h-40 select-none overflow-hidden font-mono text-[10px] leading-tight text-brand-400/80">
+      {rows.join('\n')}
+    </pre>
+  );
+}
 
 function TerminalShell({
   children,
   containerRef,
-  showSkip,
-  isComplete,
+  skipVisible,
+  resetVisible,
   onSkip,
-  onReplay,
+  onReset,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   containerRef: React.RefObject<HTMLDivElement | null>;
-  showSkip: boolean;
-  isComplete: boolean;
+  skipVisible: boolean;
+  resetVisible: boolean;
   onSkip: () => void;
-  onReplay: () => void;
+  onReset: () => void;
 }) {
   return (
     <div data-comment="hero" className="rounded-lg border border-white/10 bg-black/60 backdrop-blur-sm overflow-hidden shadow-2xl shadow-brand-500/5">
@@ -58,7 +120,7 @@ function TerminalShell({
         <span className="ml-2 text-xs text-white/60 font-mono">{siteConfig.terminal.user}@{siteConfig.terminal.host} ~ %</span>
 
         <AnimatePresence mode="wait">
-          {showSkip && !isComplete && (
+          {skipVisible && (
             <motion.button
               key="skip"
               initial={{opacity: 0, x: 5}}
@@ -72,294 +134,424 @@ function TerminalShell({
               <kbd className="px-1 py-0.5 rounded border border-white/10 text-[11px] leading-none">↵</kbd>
             </motion.button>
           )}
-          {isComplete && (
+          {resetVisible && (
             <motion.button
-              key="replay"
+              key="reset"
               initial={{opacity: 0, scale: 0.8}}
               animate={{opacity: 1, scale: 1}}
               exit={{opacity: 0, scale: 0.8}}
-              onClick={onReplay}
+              onClick={onReset}
               className="ml-auto text-xs text-white/55 hover:text-brand-400 transition-colors font-mono cursor-pointer"
             >
-              replay ↻
+              reset ↻
             </motion.button>
           )}
         </AnimatePresence>
       </div>
 
-      <div ref={containerRef} className="p-4 font-mono text-sm leading-relaxed min-h-[200px] max-h-[400px] overflow-y-auto overflow-x-hidden break-words">
+      <div
+        ref={containerRef}
+        className="p-4 font-mono text-sm leading-relaxed min-h-[200px] max-h-[400px] overflow-y-auto overflow-x-hidden break-words"
+      >
         {children}
       </div>
     </div>
   );
 }
 
-function TerminalLines({
-  displayedLines,
-  cursor,
-  isComplete,
-}: {
-  displayedLines: DisplayLine[];
-  cursor: CursorMode;
-  isComplete: boolean;
-}) {
-  const showPrompt = cursor === 'idle' && !isComplete;
+export function Terminal({lines}: Props) {
+  const t = useTranslations('terminal');
+  const tTech = useTranslations('tech');
+  const prefersReduced = useReducedMotion() ?? false;
 
-  return (
-    <>
-      {displayedLines.map((line, i) => (
-        <div key={i} className="mb-1.5">
-          {line.type === 'command' ? (
-            <span>
-              <span className="text-brand-400">$</span>{' '}
-              <span className="text-white">{line.text}</span>
-            </span>
-          ) : (
-            <span className="text-white/60">{line.text}</span>
-          )}
-        </div>
-      ))}
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [progress, setProgress] = useState(0);
+  const [booted, setBooted] = useState(false);
+  const [showBoot, setShowBoot] = useState(true);
+  const [bootRun, setBootRun] = useState(0);
+  const [input, setInput] = useState('');
+  const [commandHistory, setCommandHistory] = useState<string[]>([]);
+  const [historyIndex, setHistoryIndex] = useState<number | null>(null);
+  const [snakeActive, setSnakeActive] = useState(false);
+  const [matrix, setMatrix] = useState(0);
 
-      {cursor === 'streaming' && (
-        <motion.span
-          className="inline-block w-[7px] h-[14px] bg-brand-400/80 align-middle ms-0.5"
-          animate={{opacity: [1, 0.3, 1]}}
-          transition={{duration: 0.6, repeat: Infinity}}
-        />
-      )}
-
-      {(cursor === 'typing' || showPrompt) && (
-        <div className="mb-1.5">
-          {showPrompt && <span className="text-brand-400">$ </span>}
-          <motion.span
-            className="inline-block w-[7px] h-[14px] bg-brand-400 align-middle"
-            animate={{opacity: [1, 0, 1]}}
-            transition={{duration: 1, repeat: Infinity}}
-          />
-        </div>
-      )}
-
-      <AnimatePresence>
-        {isComplete && (
-          <motion.div
-            initial={{opacity: 0, y: 5}}
-            animate={{opacity: 1, y: 0}}
-            transition={{delay: 0.3, duration: 0.4}}
-            className="mt-3 pt-3 border-t border-white/5"
-          >
-            <span className="text-brand-400">$</span>{' '}
-            <motion.span
-              className="inline-block w-[7px] h-[14px] bg-brand-400/40 align-middle"
-              animate={{opacity: [0.4, 0.8, 0.4]}}
-              transition={{duration: 2, repeat: Infinity}}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
-  );
-}
-
-function AnimatedTerminal({lines}: Props) {
-  const prefersReduced = useReducedMotion();
-  const [displayedLines, setDisplayedLines] = useState<DisplayLine[]>([]);
-  const [cursor, setCursor] = useState<CursorMode>('idle');
-  const [isComplete, setIsComplete] = useState(false);
-  const [showSkip, setShowSkip] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const linesRef = useRef(lines);
-  linesRef.current = lines;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const idRef = useRef(0);
+  const tabState = useRef<{base: string; index: number} | null>(null);
+  const draftRef = useRef('');
+  const startRef = useRef(Date.now());
 
-  const animRef = useRef({
-    lineIdx: 0,
-    charIdx: 0,
-    built: [] as DisplayLine[],
-    timeout: null as ReturnType<typeof setTimeout> | null,
-  });
+  const totalChars = useMemo(() => lines.reduce((sum, line) => sum + line.text.length, 0), [lines]);
 
-  const stop = useCallback(() => {
-    if (animRef.current.timeout) {
-      clearTimeout(animRef.current.timeout);
-      animRef.current.timeout = null;
-    }
+  const nextId = useCallback(() => {
+    idRef.current += 1;
+    return idRef.current;
   }, []);
 
-  const skip = useCallback(() => {
-    stop();
-    setDisplayedLines(
-      linesRef.current.map((l) => ({
-        type: l.type,
-        text: l.text,
-        complete: true,
-      }))
-    );
-    setIsComplete(true);
-    setCursor('none');
-    setShowSkip(false);
-  }, [stop]);
-
-  const run = useCallback(() => {
-    stop();
-    const a = animRef.current;
-    a.lineIdx = 0;
-    a.charIdx = 0;
-    a.built = [];
-    setDisplayedLines([]);
-    setIsComplete(false);
-    setShowSkip(false);
-    setCursor('idle');
-
-    function flush() {
-      setDisplayedLines([...a.built]);
-    }
-
-    function schedule(fn: () => void, ms: number) {
-      a.timeout = setTimeout(fn, ms);
-    }
-
-    function advance() {
-      a.lineIdx++;
-      a.charIdx = 0;
-    }
-
-    function next() {
-      const allLines = linesRef.current;
-      if (a.lineIdx >= allLines.length) {
-        setIsComplete(true);
-        setCursor('none');
-        return;
-      }
-
-      const line = allLines[a.lineIdx];
-
-      if (line.type === 'command') {
-        typeCommand(line);
-      } else {
-        streamResponse(line);
-      }
-    }
-
-    function typeCommand(line: TerminalLine) {
-      setCursor('typing');
-
-      function typeChar() {
-        if (a.charIdx >= line.text.length) {
-          a.built[a.lineIdx] = {...a.built[a.lineIdx], complete: true};
-          flush();
-          schedule(() => {
-            advance();
-            setCursor('idle');
-            schedule(next, 100);
-          }, 300);
-          return;
-        }
-
-        if (!a.built[a.lineIdx]) {
-          a.built[a.lineIdx] = {type: 'command', text: '', complete: false};
-        }
-        a.built[a.lineIdx] = {
-          type: 'command',
-          text: line.text.slice(0, a.charIdx + 1),
-          complete: false,
-        };
-        flush();
-        a.charIdx++;
-
-        const char = line.text[a.charIdx - 1];
-        const delay = char === ' ' ? 25 : 35 + Math.random() * 30;
-        schedule(typeChar, delay);
-      }
-
-      typeChar();
-    }
-
-    function streamResponse(line: TerminalLine) {
-      setCursor('streaming');
-
-      function streamChar() {
-        if (a.charIdx >= line.text.length) {
-          a.built[a.lineIdx] = {...a.built[a.lineIdx], complete: true};
-          flush();
-          schedule(() => {
-            advance();
-            setCursor('idle');
-            schedule(next, 100);
-          }, 500);
-          return;
-        }
-
-        if (!a.built[a.lineIdx]) {
-          a.built[a.lineIdx] = {type: 'response', text: '', complete: false};
-        }
-        a.built[a.lineIdx] = {
-          type: 'response',
-          text: line.text.slice(0, a.charIdx + 1),
-          complete: false,
-        };
-        flush();
-        a.charIdx++;
-
-        const char = line.text[a.charIdx - 1];
-        const delay = char === ' ' ? 15 : 20 + Math.random() * 25;
-        schedule(streamChar, delay);
-      }
-
-      streamChar();
-    }
-
-    schedule(next, 100);
-  }, [stop]);
-
+  // Boot: type the hero lines once, then unlock the prompt.
   useEffect(() => {
     if (prefersReduced) {
-      setDisplayedLines(
-        lines.map((l) => ({type: l.type, text: l.text, complete: true}))
-      );
-      setIsComplete(true);
-      setCursor('none');
+      setProgress(totalChars);
+      setBooted(true);
       return;
     }
-    run();
-    return stop;
-  }, [prefersReduced, run, stop, lines]);
-
-  useEffect(() => {
-    if (prefersReduced || isComplete) return;
-    const timer = setTimeout(() => setShowSkip(true), 1500);
-    return () => clearTimeout(timer);
-  }, [prefersReduced, isComplete]);
-
-  useEffect(() => {
-    if (!showSkip) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      skip();
-    };
-    window.addEventListener('keydown', handler, {once: true});
-    return () => window.removeEventListener('keydown', handler);
-  }, [showSkip, skip]);
-
-  useEffect(() => {
-    if (containerRef.current) {
-      containerRef.current.scrollTop = containerRef.current.scrollHeight;
+    if (progress >= totalChars) {
+      const timer = setTimeout(() => setBooted(true), 350);
+      return () => clearTimeout(timer);
     }
-  }, [displayedLines]);
+    const timer = setTimeout(() => setProgress((value) => Math.min(value + 1, totalChars)), 16);
+    return () => clearTimeout(timer);
+  }, [progress, totalChars, prefersReduced, bootRun]);
+
+  const skipBoot = useCallback(() => {
+    setProgress(totalChars);
+    setBooted(true);
+  }, [totalChars]);
+
+  const reset = useCallback(() => {
+    setEntries([]);
+    setInput('');
+    setCommandHistory([]);
+    setHistoryIndex(null);
+    setSnakeActive(false);
+    setMatrix(0);
+    setProgress(0);
+    setBooted(false);
+    setShowBoot(true);
+    setBootRun((value) => value + 1);
+    startRef.current = Date.now();
+    tabState.current = null;
+  }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [entries, input, progress, snakeActive, matrix]);
+
+  const push = useCallback(
+    (target: Entry[], kind: Entry['kind'], text?: string, node?: ReactNode) => {
+      target.push({id: nextId(), kind, text, node});
+    },
+    [nextId],
+  );
+
+  const execute = useCallback(
+    (raw: string) => {
+      const value = raw.trim();
+      if (!value) return;
+      const [name, ...args] = value.split(/\s+/);
+      const command = name.toLowerCase();
+      const out: Entry[] = [];
+
+      if (command !== 'clear') push(out, 'command', value);
+
+      switch (command) {
+        case 'help': {
+          push(out, 'output', t('helpTitle'));
+          for (const key of [
+            'helpLine',
+            'helpLine2',
+            'helpLine3',
+            'helpLine4',
+            'helpLine5',
+            'helpLine6',
+            'helpLine7',
+            'helpLine8',
+            'helpLine9',
+            'helpLine10',
+          ] as const) {
+            push(out, 'muted', t(key));
+          }
+          push(out, 'muted', t('helpHint'));
+          break;
+        }
+        case 'whoami': {
+          push(out, 'output', t('whoami'));
+          push(out, 'muted', t('whoamiDetail'));
+          break;
+        }
+        case 'stack': {
+          push(out, 'output', t('stackTitle'));
+          push(out, 'muted', techStack.map((item) => tTech(item.key)).join(' · '));
+          break;
+        }
+        case 'projects': {
+          push(out, 'output', t('projectsTitle'));
+          for (const project of projects.slice(0, 8)) {
+            push(out, 'muted', `- ${project.title}${project.language ? ` (${project.language})` : ''}`);
+          }
+          break;
+        }
+        case 'contact': {
+          push(out, 'output', t('contactTitle'));
+          push(
+            out,
+            'node',
+            undefined,
+            <div className="space-y-0.5">
+              <p>
+                Telegram:{' '}
+                <a className="text-brand-400 underline decoration-brand-400/30 underline-offset-4 hover:text-brand-300" href={siteConfig.social.telegramChannel} target="_blank" rel="noopener noreferrer">
+                  @xyecoderaexe
+                </a>
+              </p>
+              <p>
+                DM:{' '}
+                <a className="text-brand-400 underline decoration-brand-400/30 underline-offset-4 hover:text-brand-300" href={siteConfig.social.telegram} target="_blank" rel="noopener noreferrer">
+                  @xyecoderexe
+                </a>
+              </p>
+              <p>
+                Email:{' '}
+                <a className="text-brand-400 underline decoration-brand-400/30 underline-offset-4 hover:text-brand-300" href={`mailto:${siteConfig.email}`}>
+                  {siteConfig.email}
+                </a>
+              </p>
+              <p>
+                GitHub:{' '}
+                <a className="text-brand-400 underline decoration-brand-400/30 underline-offset-4 hover:text-brand-300" href={siteConfig.social.github} target="_blank" rel="noopener noreferrer">
+                  xyecoder-debug
+                </a>
+              </p>
+              <p>
+                Web:{' '}
+                <a className="text-brand-400 underline decoration-brand-400/30 underline-offset-4 hover:text-brand-300" href={siteConfig.url}>
+                  xyecoder.ru
+                </a>
+              </p>
+            </div>,
+          );
+          break;
+        }
+        case 'uptime': {
+          const seconds = Math.floor((Date.now() - startRef.current) / 1000);
+          const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+          const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+          const s = String(seconds % 60).padStart(2, '0');
+          push(out, 'output', `${t('uptimePrefix')} ${h}:${m}:${s}`);
+          break;
+        }
+        case 'matrix': {
+          setMatrix((value) => value + 1);
+          break;
+        }
+        case 'theme': {
+          const theme = toggleTheme();
+          push(out, 'output', theme === 'light' ? t('themeLight') : t('themeDark'));
+          break;
+        }
+        case 'clear': {
+          setEntries([]);
+          setShowBoot(false);
+          break;
+        }
+        case 'secret': {
+          push(
+            out,
+            'node',
+            undefined,
+            <pre className="my-2 overflow-x-auto text-[9px] leading-tight text-brand-400/90 sm:text-[11px]">{SECRET_ART}</pre>,
+          );
+          push(out, 'muted', t('secretCaption'));
+          break;
+        }
+        case 'cat': {
+          const sub = args[0];
+          if (!sub) {
+            dispatchCat('wake');
+            push(out, 'node', undefined, <pre className="my-1 text-brand-400/80">{CAT_ART}</pre>);
+            push(out, 'muted', t('catAwake'));
+          } else if (sub === 'sleep') {
+            dispatchCat('sleep');
+            push(out, 'muted', t('catSleep'));
+          } else if (sub === 'feed') {
+            dispatchCat('feed');
+            push(out, 'muted', t('catMeow'));
+          } else {
+            push(out, 'error', t('catUnknown'));
+          }
+          break;
+        }
+        case 'snake': {
+          setSnakeActive(true);
+          break;
+        }
+        case 'crt': {
+          const on = toggleCrt();
+          push(out, 'output', on ? t('crtOn') : t('crtOff'));
+          break;
+        }
+        default: {
+          push(out, 'error', t('unknown', {cmd: name}));
+        }
+      }
+
+      if (out.length > 0) setEntries((current) => [...current, ...out]);
+      setCommandHistory((current) => [...current, value]);
+    },
+    [push, t, tTech],
+  );
+
+  const submit = useCallback(() => {
+    execute(input);
+    setInput('');
+    setHistoryIndex(null);
+    tabState.current = null;
+  }, [execute, input]);
+
+  const navigateHistory = useCallback(
+    (delta: number) => {
+      if (commandHistory.length === 0) return;
+      if (historyIndex === null) {
+        draftRef.current = input;
+        const index = commandHistory.length - 1;
+        setHistoryIndex(index);
+        setInput(commandHistory[index]);
+        return;
+      }
+      const next = historyIndex + delta;
+      if (next < 0) {
+        setHistoryIndex(null);
+        setInput(draftRef.current);
+      } else if (next >= commandHistory.length) {
+        setHistoryIndex(null);
+        setInput('');
+      } else {
+        setHistoryIndex(next);
+        setInput(commandHistory[next]);
+      }
+    },
+    [commandHistory, historyIndex, input],
+  );
+
+  function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      submit();
+      return;
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      navigateHistory(-1);
+      return;
+    }
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      navigateHistory(1);
+      return;
+    }
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      const base = tabState.current?.base ?? input.trim();
+      const matches = COMMANDS.filter((command) => command.startsWith(base));
+      if (matches.length === 0) return;
+      const index = tabState.current ? (tabState.current.index + 1) % matches.length : 0;
+      tabState.current = {base, index};
+      setInput(matches[index]);
+    }
+  }
+
+  const matrixNode = matrix > 0 && (
+    <MatrixRain
+      key={matrix}
+      onDone={() => {
+        setMatrix(0);
+        setEntries((current) => [...current, {id: nextId(), kind: 'muted', text: t('matrixDone')}]);
+      }}
+    />
+  );
 
   return (
     <div className="w-full max-w-2xl mx-auto">
       <TerminalShell
         containerRef={containerRef}
-        showSkip={showSkip}
-        isComplete={isComplete}
-        onSkip={skip}
-        onReplay={run}
+        skipVisible={!booted}
+        resetVisible={booted}
+        onSkip={skipBoot}
+        onReset={reset}
       >
-        <TerminalLines displayedLines={displayedLines} cursor={cursor} isComplete={isComplete} />
+        {showBoot &&
+          (() => {
+            let remaining = progress;
+            return lines.map((line, index) => {
+              const visible = line.text.slice(0, Math.max(0, remaining));
+              remaining -= line.text.length;
+              return (
+                <div key={index} className="mb-1.5">
+                  {line.type === 'command' ? (
+                    <span>
+                      <span className="text-brand-400">$</span> <span className="text-white">{visible}</span>
+                    </span>
+                  ) : (
+                    <span className="text-white/60">{visible}</span>
+                  )}
+                </div>
+              );
+            });
+          })()}
+
+        {!booted && (
+          <motion.span
+            className="inline-block h-[14px] w-[7px] bg-brand-400 align-middle"
+            animate={{opacity: [1, 0, 1]}}
+            transition={{duration: 1, repeat: Infinity}}
+          />
+        )}
+
+        {entries.map((entry) => (
+          <motion.div
+            key={entry.id}
+            initial={{opacity: 0, y: 4}}
+            animate={{opacity: 1, y: 0}}
+            transition={{duration: 0.2}}
+            className="mb-1.5 whitespace-pre-wrap"
+          >
+            {entry.kind === 'command' && (
+              <span>
+                <span className="text-brand-400">$</span> <span className="text-white">{entry.text}</span>
+              </span>
+            )}
+            {entry.kind === 'output' && <span className="text-white/70">{entry.text}</span>}
+            {entry.kind === 'muted' && <span className="text-white/45">{entry.text}</span>}
+            {entry.kind === 'error' && <span className="text-red-400/80">{entry.text}</span>}
+            {entry.kind === 'node' && entry.node}
+          </motion.div>
+        ))}
+
+        {matrixNode}
+
+        {snakeActive && (
+          <SnakeGame
+            onExit={() => {
+              setSnakeActive(false);
+              setEntries((current) => [...current, {id: nextId(), kind: 'muted', text: t('snakeExit')}]);
+            }}
+          />
+        )}
+
+        {booted && !snakeActive && (
+          <div className="flex items-center gap-2">
+            <span className="text-brand-400">$</span>
+            <input
+              ref={inputRef}
+              value={input}
+              onChange={(event) => {
+                setInput(event.target.value);
+                setHistoryIndex(null);
+                tabState.current = null;
+              }}
+              onKeyDown={onKeyDown}
+              aria-label={t('hint')}
+              placeholder={t('hint')}
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              className="min-w-0 flex-1 bg-transparent font-mono text-sm text-white caret-brand-400 outline-none placeholder:text-white/20"
+            />
+          </div>
+        )}
       </TerminalShell>
     </div>
   );
-}
-
-export function Terminal({lines}: Props) {
-  return <AnimatedTerminal lines={lines} />;
 }

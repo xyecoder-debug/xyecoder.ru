@@ -3,10 +3,10 @@
 import {useEffect, useRef, useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {AnimatePresence, motion, useReducedMotion} from 'framer-motion';
-import {SiSharp, SiDotnet, SiGit, SiGithub, SiLinux, SiJetbrains} from 'react-icons/si';
+import {SiSharp, SiCplusplus, SiDotnet, SiGit, SiGithub, SiLinux, SiHtml5} from 'react-icons/si';
 import {FaWindows} from 'react-icons/fa';
-import {VscVscode} from 'react-icons/vsc';
-import {Network, Workflow} from 'lucide-react';
+import {TbBrandPowershell} from 'react-icons/tb';
+import {Network} from 'lucide-react';
 import {techStack, type TechItem} from '@/config/tech-stack';
 import {cn} from '@/lib/utils';
 
@@ -15,15 +15,15 @@ const SWAP_INTERVAL = 2200;
 
 const icons: Record<string, React.ComponentType<{className?: string}>> = {
   csharp: SiSharp,
+  cpp: SiCplusplus,
   dotnet: SiDotnet,
-  git: SiGit,
-  github: SiGithub,
   windows: FaWindows,
   linux: SiLinux,
-  rider: SiJetbrains,
-  vscode: VscVscode,
+  git: SiGit,
+  github: SiGithub,
+  powershell: TbBrandPowershell,
   networking: Network,
-  automation: Workflow,
+  web: SiHtml5,
 };
 
 function visibleSlots() {
@@ -109,9 +109,12 @@ export function TechStack() {
       onPointerEnter={() => (paused.current = true)}
       onPointerLeave={() => (paused.current = false)}
     >
-      <h2 className="text-center text-sm text-white/60 uppercase tracking-widest mb-8">
-        {t('heading')}
-      </h2>
+      <div className="mb-8 text-center">
+        <h2 className="text-sm text-white/60 uppercase tracking-widest">
+          {t('heading')}
+        </h2>
+        <p className="mt-1.5 font-mono text-[11px] text-white/35">{t('subtitle')}</p>
+      </div>
       <div className="mx-auto grid max-w-5xl grid-cols-2 gap-x-6 gap-y-8 px-4 sm:grid-cols-3 lg:grid-cols-4">
         {shown.map((item, slot) => (
           <div

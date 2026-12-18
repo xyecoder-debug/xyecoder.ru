@@ -136,9 +136,9 @@ function ProjectCard({project, index, isRevealed}: {project: Project; index: num
   return (
     <motion.a
       layout
-      href={project.url}
-      target="_blank"
-      rel="noopener noreferrer"
+      {...(project.url
+        ? {href: project.url, target: '_blank', rel: 'noopener noreferrer'}
+        : {'aria-label': project.title})}
       initial={{opacity: 0, y: 20}}
       {...(isRevealed
         ? {animate: {opacity: 1, y: 0}, exit: {opacity: 0, y: -10, transition: {duration: 0.2}}}
@@ -159,10 +159,12 @@ function ProjectCard({project, index, isRevealed}: {project: Project; index: num
         </div>
 
         <div className="absolute bottom-0 inset-x-0 flex items-center justify-center py-2 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          <span className="flex items-center gap-1.5 text-sm font-medium text-white/90">
-            {t('viewProject')}
-            <ArrowUpRight className="w-4 h-4" />
-          </span>
+          {project.url && (
+            <span className="flex items-center gap-1.5 text-sm font-medium text-white/90">
+              {t('viewProject')}
+              <ArrowUpRight className="w-4 h-4" />
+            </span>
+          )}
         </div>
       </div>
 
@@ -171,23 +173,29 @@ function ProjectCard({project, index, isRevealed}: {project: Project; index: num
           <h3 className="text-lg font-semibold group-hover:text-brand-400 transition-colors">
             {project.title}
           </h3>
-          <span className="text-xs font-mono tabular-nums text-white/50 shrink-0">
-            {project.date}
-          </span>
+          {project.date && (
+            <span className="text-xs font-mono tabular-nums text-white/50 shrink-0">
+              {project.date}
+            </span>
+          )}
         </div>
 
         <div className="mb-2.5 flex items-center gap-3 text-[11px] font-mono text-white/45">
           {project.language && <span className="text-brand-400/70">{project.language}</span>}
-          <span className="inline-flex items-center gap-1"><Star className="h-3 w-3" />{project.stars}</span>
-          <span className="inline-flex items-center gap-1"><GitFork className="h-3 w-3" />{project.forks}</span>
-          {project.fork && <span>{t('fork')}</span>}
-          {project.archived && <span>{t('archived')}</span>}
+          {project.github && (
+            <>
+              <span className="inline-flex items-center gap-1"><Star className="h-3 w-3" />{project.stars}</span>
+              <span className="inline-flex items-center gap-1"><GitFork className="h-3 w-3" />{project.forks}</span>
+              {project.fork && <span>{t('fork')}</span>}
+              {project.archived && <span>{t('archived')}</span>}
+            </>
+          )}
         </div>
 
         <TechTags tech={project.tech} />
 
         <p className="text-sm text-white/65 leading-relaxed line-clamp-4">
-          {project.description ?? t('noDescription')}
+          {project.descriptionKey ? t(project.descriptionKey) : project.description ?? t('noDescription')}
         </p>
       </div>
     </motion.a>

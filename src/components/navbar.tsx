@@ -6,7 +6,9 @@ import {LanguageSwitcher} from './language-switcher';
 import {Sheet, SheetContent, SheetTrigger} from '@/components/ui/sheet';
 import {Button} from '@/components/ui/button';
 import {FaGithub} from 'react-icons/fa';
+import {Send} from 'lucide-react';
 import {Link, usePathname, useRouter} from '@/i18n/navigation';
+import {InteractiveLogo} from '@/components/interactive-logo';
 import {siteConfig} from '@/config/site';
 
 const sections = siteConfig.sections;
@@ -77,10 +79,7 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
       <div className="hidden lg:grid grid-cols-[1fr_auto_1fr] items-center max-w-6xl mx-auto px-4 h-16">
         {/* Left: home */}
         <div>
-          <Link href="/" className="inline-flex items-center gap-2 font-mono text-sm text-white/60 hover:text-white transition-colors duration-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand-400" />
-            xyecoder.ru
-          </Link>
+          <InteractiveLogo />
         </div>
 
         {/* Center: nav links in a pill */}
@@ -149,6 +148,9 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
 
         {/* Right: socials + language */}
         <div className="flex items-center gap-1 justify-end">
+          <a href={siteConfig.social.telegramChannel} target="_blank" rel="noopener noreferrer" className="p-1.5 text-white/55 hover:text-brand-400 transition-colors duration-200" aria-label="Telegram">
+            <Send size={14} />
+          </a>
           <a href={siteConfig.social.github} target="_blank" rel="noopener noreferrer" className="p-1.5 text-white/55 hover:text-white transition-colors duration-200" aria-label="GitHub">
             <FaGithub size={15} />
           </a>
@@ -208,6 +210,9 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
               )}
             </div>
             <div className="flex items-center gap-3 mt-8 pt-6 border-t border-white/10">
+              <a href={siteConfig.social.telegramChannel} target="_blank" rel="noopener noreferrer" className="p-2 text-white/60 hover:text-brand-400 transition-colors" aria-label="Telegram">
+                <Send size={17} />
+              </a>
               <a href={siteConfig.social.github} target="_blank" rel="noopener noreferrer" className="p-2 text-white/60 hover:text-white transition-colors" aria-label="GitHub">
                 <FaGithub size={18} />
               </a>
