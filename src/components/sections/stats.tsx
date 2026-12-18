@@ -2,6 +2,7 @@
 
 import {useTranslations} from 'next-intl';
 import {githubData} from '@/data/github';
+import {publicRepoCount} from '@/lib/data';
 import {GitHubHeatmap} from '@/components/stats/github-heatmap';
 import {GitHubStreak} from '@/components/stats/github-streak';
 import {GitHubLanguages} from '@/components/stats/github-languages';
@@ -33,10 +34,9 @@ export function Stats() {
           </div>
 
           <GitHubProfile
-            publicRepos={user.publicRepos}
+            publicRepos={publicRepoCount}
             followers={user.followers}
             following={user.following}
-            memberSince={user.createdAt}
           />
 
           <GitHubStreak streak={contributions.currentStreak} contributions={contributions.weeks} />

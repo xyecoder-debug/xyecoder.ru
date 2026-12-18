@@ -1,27 +1,33 @@
 'use client';
 
-import {useEffect, useState, useCallback} from 'react';
+import {useEffect, useRef, useState, useCallback} from 'react';
 import {motion, AnimatePresence} from 'framer-motion';
 import {MessageSquareCode} from 'lucide-react';
-
-const STORAGE_KEY = 'cursor-annotations';
+import {areAnnotationsEnabled, setAnnotationsEnabled} from '@/lib/effects';
 
 export function useAnnotationsEnabled() {
   const [enabled, setEnabled] = useState(true);
+  const enabledRef = useRef(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored !== null && stored !== '1') {
-      setEnabled(false);
+    const initial = areAnnotationsEnabled();
+    enabledRef.current = initial;
+    setEnabled(initial);
+
+    function onChange(event: Event) {
+      const next = (event as CustomEvent<boolean>).detail;
+      enabledRef.current = next;
+      setEnabled(next);
     }
+    window.addEventListener('xyecoder:annotations', onChange);
+    return () => window.removeEventListener('xyecoder:annotations', onChange);
   }, []);
 
   const toggle = useCallback(() => {
-    setEnabled((prev) => {
-      const next = !prev;
-      localStorage.setItem(STORAGE_KEY, next ? '1' : '0');
-      return next;
-    });
+    const next = !enabledRef.current;
+    enabledRef.current = next;
+    setEnabled(next);
+    setAnnotationsEnabled(next);
   }, []);
 
   useEffect(() => {

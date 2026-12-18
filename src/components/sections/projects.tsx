@@ -1,11 +1,11 @@
-'use client';
+﻿'use client';
 
 import {useState, useRef, useEffect} from 'react';
 import {createPortal} from 'react-dom';
 import {useTranslations} from 'next-intl';
 import {motion, AnimatePresence, LayoutGroup} from 'framer-motion';
 import {ArrowUpRight, ArrowRight, ChevronDown, ChevronUp, Star, GitFork, Terminal} from 'lucide-react';
-import {projects, githubProfileUrl, githubUsername} from '@/lib/data';
+import {projects, githubProfileUrl, githubUsername, publicRepoCount} from '@/lib/data';
 import type {Project} from '@/lib/data';
 import {useCountUp} from '@/hooks/use-count-up';
 import {Badge} from '@/components/ui/badge';
@@ -120,7 +120,7 @@ function TechTags({tech}: {tech: string[]}) {
           className="pointer-events-none fixed z-[9999] px-2.5 py-1.5 rounded-md bg-zinc-900 border border-white/10 shadow-lg text-[10px] font-mono text-white/60 whitespace-nowrap"
           style={{left: tooltip.x, top: tooltip.y, transform: 'translate(-50%, -100%)'}}
         >
-          {hiddenTech.join(' · ')}
+          {hiddenTech.join(' В· ')}
         </div>,
         document.body
       )}
@@ -142,11 +142,11 @@ function ProjectCard({project, index, isRevealed}: {project: Project; index: num
       initial={{opacity: 0, y: 20}}
       {...(isRevealed
         ? {animate: {opacity: 1, y: 0}, exit: {opacity: 0, y: -10, transition: {duration: 0.2}}}
-        : {whileInView: {opacity: 1, y: 0}, viewport: {once: true, margin: '-80px'}}
+        : {whileInView: {opacity: 1, y: 0}, viewport: {once: true, margin: '0px 0px 80px 0px'}}
       )}
       transition={isRevealed
         ? {duration: 0.3, delay: (index - featuredProjects.length) * 0.06, ease: EASE, ...LAYOUT_TRANSITION}
-        : {duration: 0.5, delay: index * 0.1, ease: EASE, ...LAYOUT_TRANSITION}
+        : {duration: 0.35, delay: index * 0.05, ease: EASE, ...LAYOUT_TRANSITION}
       }
       className="animated-border group block border border-white/[0.08] bg-gradient-to-b from-white/[0.06] to-transparent hover:from-white/[0.1] hover:border-transparent transition-[background,border-color,box-shadow] duration-500 hover:shadow-lg hover:shadow-brand-500/5"
     >
@@ -204,7 +204,7 @@ function ProjectCard({project, index, isRevealed}: {project: Project; index: num
 
 function MoreProjectsCard({className}: {className?: string}) {
   const t = useTranslations('projects');
-  const {count, ref} = useCountUp(projects.length, 1200);
+  const {count, ref} = useCountUp(publicRepoCount, 1200);
 
   return (
     <motion.div
@@ -213,8 +213,8 @@ function MoreProjectsCard({className}: {className?: string}) {
       ref={ref}
       initial={{opacity: 0, y: 20}}
       whileInView={{opacity: 1, y: 0}}
-      viewport={{once: true, margin: '-80px'}}
-      transition={{duration: 0.5, ease: EASE, ...LAYOUT_TRANSITION}}
+      viewport={{once: true, margin: '0px 0px 80px 0px'}}
+      transition={{duration: 0.35, ease: EASE, ...LAYOUT_TRANSITION}}
       className={`animated-border relative flex flex-col items-center justify-center border border-white/[0.08] overflow-hidden p-10 ${className ?? ''}`}
     >
       <InteractiveDots className="absolute inset-0" />
@@ -233,8 +233,8 @@ function EmptyProjectsCard() {
     <motion.div
       initial={{opacity: 0, y: 20}}
       whileInView={{opacity: 1, y: 0}}
-      viewport={{once: true, margin: '-80px'}}
-      transition={{duration: 0.5, ease: EASE}}
+      viewport={{once: true, margin: '0px 0px 80px 0px'}}
+      transition={{duration: 0.35, ease: EASE}}
       className="animated-border relative overflow-hidden border border-white/[0.08] md:col-span-2 lg:col-span-3"
     >
       <BlueprintBackground className="absolute inset-0 opacity-50" />
@@ -312,8 +312,8 @@ export function Projects() {
               rel="noopener noreferrer"
               initial={{opacity: 0, y: 20}}
               whileInView={{opacity: 1, y: 0}}
-              viewport={{once: true, margin: '-80px'}}
-              transition={{duration: 0.5, ease: EASE, ...LAYOUT_TRANSITION}}
+              viewport={{once: true, margin: '0px 0px 80px 0px'}}
+              transition={{duration: 0.35, ease: EASE, ...LAYOUT_TRANSITION}}
               className="animated-border group relative block border border-white/[0.08] bg-gradient-to-b from-brand-500/[0.04] to-transparent hover:from-brand-500/[0.08] hover:border-transparent transition-[background,border-color] duration-500 overflow-hidden md:col-span-2 lg:col-span-3"
             >
               <BlueprintBackground className="absolute inset-0 opacity-60 group-hover:opacity-80 transition-opacity duration-500" />
@@ -337,8 +337,8 @@ export function Projects() {
           <motion.div
             initial={{opacity: 0, y: 12}}
             whileInView={{opacity: 1, y: 0}}
-            viewport={{once: true, margin: '-40px'}}
-            transition={{duration: 0.4, delay: (visibleCount + 2) * 0.1, ease: EASE}}
+            viewport={{once: true, margin: '0px 0px 40px 0px'}}
+            transition={{duration: 0.3, delay: 0.15, ease: EASE}}
             className="flex justify-center mt-8"
           >
             <button

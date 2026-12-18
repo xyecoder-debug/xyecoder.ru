@@ -11,7 +11,6 @@ type Props = {
   publicRepos: number;
   followers: number;
   following: number;
-  memberSince: string | null;
 };
 
 function Metric({icon, value, label}: {icon: React.ReactNode; value: number; label: string}) {
@@ -27,7 +26,7 @@ function Metric({icon, value, label}: {icon: React.ReactNode; value: number; lab
   );
 }
 
-export function GitHubProfile({publicRepos, followers, following, memberSince}: Props) {
+export function GitHubProfile({publicRepos, followers, following}: Props) {
   const t = useTranslations('stats');
   const ref = useRef<HTMLDivElement>(null);
 
@@ -42,11 +41,6 @@ export function GitHubProfile({publicRepos, followers, following, memberSince}: 
           <Metric icon={<UserPlus className="h-4 w-4" />} value={following} label={t('followingMetric')} />
         </div>
 
-        {memberSince && (
-          <p className="text-xs text-white/45">
-            {t('memberSince', {year: new Date(memberSince).getFullYear()})}
-          </p>
-        )}
       </StatCard>
     </AnimatedReveal>
   );

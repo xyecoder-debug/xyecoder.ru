@@ -4,6 +4,7 @@ import {useEffect, useRef, useState, useCallback} from 'react';
 import {motion, useMotionValue, useSpring, AnimatePresence} from 'framer-motion';
 import {useTranslations} from 'next-intl';
 import {siteConfig} from '@/config/site';
+import {areAnnotationsEnabled} from '@/lib/effects';
 
 const INTERACTIVE_SELECTOR =
   'a, button, [role="button"], input, select, textarea, [data-no-follower]';
@@ -52,6 +53,7 @@ export function CursorComment() {
   const typingTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const rotateTimer = useRef<ReturnType<typeof setInterval>>(undefined);
   const prefersReducedMotion = useRef(false);
+  const annotationsOn = useRef(true);
 
   const cursorX = useMotionValue(-200);
   const cursorY = useMotionValue(-200);
@@ -168,6 +170,10 @@ export function CursorComment() {
     if (!mediaQuery.matches) return;
 
     function handleMouseMove(e: MouseEvent) {
+      if (!annotationsOn.current) {
+        hide();
+        return;
+      }
       cursorX.set(e.clientX + 16);
       cursorY.set(e.clientY + 16);
 
@@ -222,12 +228,20 @@ export function CursorComment() {
     window.addEventListener('resize', handleResize);
     window.addEventListener('blur', handleWindowBlur);
 
+    annotationsOn.current = areAnnotationsEnabled();
+    function handleAnnotations(event: Event) {
+      annotationsOn.current = (event as CustomEvent<boolean>).detail;
+      if (!annotationsOn.current) hide();
+    }
+    window.addEventListener('xyecoder:annotations', handleAnnotations);
+
     return () => {
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('blur', handleWindowBlur);
+      window.removeEventListener('xyecoder:annotations', handleAnnotations);
       clearTimers();
     };
   }, [cursorX, cursorY, updateComment, clearTimers]);

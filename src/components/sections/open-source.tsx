@@ -2,6 +2,7 @@ import type {ReactNode} from 'react';
 import {getTranslations} from 'next-intl/server';
 import {ArrowUpRight, GitPullRequest, Star, FolderGit2} from 'lucide-react';
 import {githubData} from '@/data/github';
+import {publicRepoCount} from '@/lib/data';
 import {formatShortDate} from '@/lib/format';
 import {SectionHeading} from '@/components/ui/section-heading';
 import {AnimatedReveal} from '@/components/ui/animated-reveal';
@@ -43,7 +44,7 @@ export async function OpenSource({locale}: {locale: string}) {
             <div className="mt-8 grid grid-cols-3 gap-3">
               <div className="rounded-lg border border-white/[0.08] bg-white/[0.03] p-3">
                 <FolderGit2 className="mb-2 h-4 w-4 text-brand-400/80" />
-                <p className="font-mono text-2xl font-semibold text-white tabular-nums">{repos.length}</p>
+                <p className="font-mono text-2xl font-semibold text-white tabular-nums">{publicRepoCount}</p>
                 <p className="text-[11px] text-white/45">{t('reposLabel')}</p>
               </div>
               <div className="rounded-lg border border-white/[0.08] bg-white/[0.03] p-3">
@@ -61,7 +62,7 @@ export async function OpenSource({locale}: {locale: string}) {
             <p className="mt-6 max-w-md text-lg leading-relaxed text-white/75 text-pretty">
               {t.rich('summary', {
                 merged: merged.total,
-                repos: repos.length,
+                repos: publicRepoCount,
                 b: strong,
               })}
             </p>

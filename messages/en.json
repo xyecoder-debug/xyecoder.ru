@@ -10,7 +10,8 @@
     "stats": "Stats",
     "path": "Research",
     "thoughts": "Notes",
-    "openSource": "Open Source"
+    "openSource": "Open Source",
+    "toggleTheme": "Toggle theme"
   },
   "hero": {
     "command1": "whoami",
@@ -22,7 +23,7 @@
     "command4": "status",
     "response4": "Learning. Building. Improving.",
     "headline": "I understand systems. I build tools.",
-    "offer": "I'm interested in systems programming, operating system internals, networking and information security. I experiment with code and build my own tools.",
+    "offer": "I build small tools and dig into how things work under the hood. My projects, notes and this terminal live here.",
     "cta": "View projects"
   },
   "tech": {
@@ -41,9 +42,9 @@
   },
   "about": {
     "heading": "About me",
-    "p1": "I'm xyecoder. I'm interested in systems programming, operating system internals, networking and information security.",
-    "p2": "I experiment with code and build my own tools, from small utilities to this site.",
-    "p3": "I publish open code on GitHub and my observations in a Telegram channel.",
+    "p1": "I'm xyecoder. I like the low level and clear code: I take systems apart and test ideas in practice.",
+    "p2": "From utilities for Windows and Linux to this site: tools, automation and experiments.",
+    "p3": "I publish code on GitHub and short observations in a Telegram channel.",
     "cta": "GitHub profile",
     "interests": "Directions",
     "interestSystems": "systems programming",
@@ -63,7 +64,7 @@
     "emptyText": "There are no public repositories yet. New projects will show up here automatically once they are published on GitHub.",
     "emptyCta": "Open GitHub profile",
     "repoCountLabel": "public repositories on GitHub",
-    "ctaHeading": "Open source",
+    "ctaHeading": "Code on GitHub",
     "ctaDescription": "Projects, experiments and utilities are published on GitHub.",
     "ctaCta": "GitHub profile",
     "showAll": "Show all",
@@ -109,7 +110,6 @@
     "reposMetric": "public repositories",
     "followersMetric": "followers",
     "followingMetric": "following",
-    "memberSince": "on GitHub since {year}",
     "streakLabel": "Current streak",
     "streakDays": "consecutive days",
     "streakExplanation": "Daily contributions over the last {days} days.",
@@ -181,6 +181,17 @@
     "copyLink": "Copy link",
     "linkCopied": "Link copied"
   },
+  "preferences": {
+    "title": "Preferences",
+    "close": "Close",
+    "theme": "Theme",
+    "themeDescription": "Dark or light appearance of the site.",
+    "crt": "CRT effect",
+    "crtDescription": "Scanlines and flicker over the page.",
+    "annotations": "Cursor comments",
+    "annotationsDescription": "Hints that follow the cursor (Ctrl+.).",
+    "hint": "Easter egg: open or close with"
+  },
   "terminal": {
     "hint": "Type a command or help. Tab completes, ↑↓ history.",
     "helpTitle": "Commands:",
@@ -196,7 +207,7 @@
     "helpLine10": "secret  hidden easter egg",
     "helpHint": "Hidden commands are not listed. Try cat, snake or crt.",
     "whoami": "xyecoder · developer",
-    "whoamiDetail": "Systems programming, OS internals, networking and information security.",
+    "whoamiDetail": "I build tools and study systems from the inside.",
     "stackTitle": "Technologies:",
     "projectsTitle": "Projects:",
     "contactTitle": "Contacts:",

@@ -20,6 +20,13 @@ export const githubUsername: string = githubData.username;
 export const githubProfileUrl: string = githubData.profileUrl;
 export const githubUser = githubData.user;
 
+// Single canonical public-repository count: the repositories list when it is
+// available (it excludes forks), otherwise the profile counter from the API.
+export const publicRepoCount: number =
+  githubData.repos.length > 0
+    ? githubData.repos.filter((repo) => !repo.fork).length
+    : githubData.user.publicRepos;
+
 // Projects that are not (or not only) represented by a GitHub repository.
 // Descriptions live in messages/*.json as `projects.<descriptionKey>`.
 const manualProjects: Project[] = [

@@ -9,6 +9,7 @@ import {FaGithub} from 'react-icons/fa';
 import {Send} from 'lucide-react';
 import {Link, usePathname, useRouter} from '@/i18n/navigation';
 import {InteractiveLogo} from '@/components/interactive-logo';
+import {ThemeToggle} from '@/components/theme-toggle';
 import {siteConfig} from '@/config/site';
 
 const sections = siteConfig.sections;
@@ -154,6 +155,7 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
           <a href={siteConfig.social.github} target="_blank" rel="noopener noreferrer" className="p-1.5 text-white/55 hover:text-white transition-colors duration-200" aria-label="GitHub">
             <FaGithub size={15} />
           </a>
+          <ThemeToggle />
           <div className="w-px h-4 bg-white/10 mx-2" />
           <LanguageSwitcher />
         </div>
@@ -161,8 +163,9 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
 
       {/* Mobile */}
       <div className="lg:hidden flex items-center justify-between px-4 h-14">
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
           <LanguageSwitcher />
+          <ThemeToggle />
         </div>
         {mounted ? (
           <Sheet open={open} onOpenChange={setOpen}>
