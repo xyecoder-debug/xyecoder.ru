@@ -2,6 +2,8 @@ import type {Metadata} from 'next';
 import {Geist, Geist_Mono} from 'next/font/google';
 import {routing} from '@/i18n/routing';
 import {NotFoundTerminal} from '@/components/not-found-terminal';
+import {MotionSync} from '@/components/motion-sync';
+import {MOTION_INIT_SCRIPT} from '@/lib/motion';
 import '@/app/globals.css';
 
 const geistSans = Geist({subsets: ['latin'], variable: '--font-geist-sans'});
@@ -13,8 +15,10 @@ export const metadata: Metadata = {
 
 export default function RootNotFound() {
   return (
-    <html lang={routing.defaultLocale} className="dark">
+    <html lang={routing.defaultLocale} className="dark" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-black`}>
+        <script dangerouslySetInnerHTML={{__html: MOTION_INIT_SCRIPT}} />
+        <MotionSync />
         <NotFoundTerminal homeHref="/" />
       </body>
     </html>

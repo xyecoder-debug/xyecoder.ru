@@ -8,11 +8,13 @@ import {useCountUp} from '@/hooks/use-count-up';
 import {AnimatedReveal} from '@/components/ui/animated-reveal';
 import {StatCard} from '@/components/ui/stat-card';
 import {EmberShower, useEmberShower} from '@/components/ui/ember-shower';
+import {useMotion} from '@/hooks/use-motion';
 
 const STRIP_DAYS = 14;
 
 function FlameIcon({intensity, onHover}: {intensity: number; onHover: (rect: DOMRect) => void}) {
   const iconRef = useRef<HTMLDivElement>(null);
+  const {ambientScale} = useMotion();
 
   return (
     <div
@@ -24,7 +26,7 @@ function FlameIcon({intensity, onHover}: {intensity: number; onHover: (rect: DOM
     >
       <motion.div
         animate={{y: [0, -1.5, 0], rotate: [-2, 2, -2]}}
-        transition={{duration: 2.5, repeat: Infinity, ease: 'easeInOut'}}
+        transition={{duration: 2.5 * ambientScale, repeat: Infinity, ease: 'easeInOut'}}
       >
         <Flame
           className="w-4 h-4 text-brand-400"
@@ -44,6 +46,7 @@ type GitHubStreakProps = {
 
 export function GitHubStreak({streak, contributions}: GitHubStreakProps) {
   const t = useTranslations('stats');
+  const {durationScale} = useMotion();
   const {count, ref} = useCountUp(streak);
   const intensity = Math.min(streak / 30, 1);
   const {embers, trigger} = useEmberShower(12 + Math.round(intensity * 12));
@@ -69,7 +72,7 @@ export function GitHubStreak({streak, contributions}: GitHubStreakProps) {
             initial={{clipPath: 'inset(100% 0 0 0)'}}
             whileInView={{clipPath: 'inset(0 0 0 0)'}}
             viewport={{once: true, margin: '0px 0px -10% 0px'}}
-            transition={{duration: 0.7, ease: [0.16, 1, 0.3, 1]}}
+            transition={{duration: 0.7 * durationScale, ease: [0.16, 1, 0.3, 1]}}
           >
             <div className="flex items-end gap-1 h-14" dir="ltr">
               {recent.map((value, i) => (

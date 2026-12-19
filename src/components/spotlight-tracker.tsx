@@ -6,10 +6,7 @@ import {useEffect} from 'react';
 // card, so adding cards costs no extra listeners or React renders.
 export function SpotlightTracker() {
   useEffect(() => {
-    if (
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      window.matchMedia('(pointer: coarse)').matches
-    ) {
+    if (window.matchMedia('(pointer: coarse)').matches) {
       return;
     }
 

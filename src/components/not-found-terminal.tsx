@@ -1,9 +1,9 @@
 'use client';
 
-import {useState, useEffect} from 'react';
+import {useState, useEffect, useRef} from 'react';
 import {motion} from 'framer-motion';
 import {siteConfig} from '@/config/site';
-import {useHydratedReducedMotion} from '@/hooks/use-hydrated-reduced-motion';
+import {useMotion} from '@/hooks/use-motion';
 
 const ASCII_GHOST = `
     .-""""-.
@@ -39,33 +39,41 @@ type Props = {
 };
 
 export function NotFoundTerminal({homeHref}: Props) {
-  const prefersReduced = useHydratedReducedMotion();
+  const {durationScale, ambientScale} = useMotion();
   const [visibleCount, setVisibleCount] = useState(0);
   const [showGhost, setShowGhost] = useState(false);
   const [pid, setPid] = useState<number | null>(null);
+  // The reveal runs once; later mode changes retime only the next step, never
+  // rewind lines that are already visible.
+  const durationRef = useRef(durationScale);
+
+  useEffect(() => {
+    durationRef.current = durationScale;
+  }, [durationScale]);
 
   useEffect(() => {
     setPid(Math.floor(Math.random() * 65535));
   }, []);
 
   useEffect(() => {
-    if (prefersReduced) {
-      setVisibleCount(LINES.length);
-      setShowGhost(true);
-      return;
-    }
-
     let i = 0;
-    const interval = setInterval(() => {
+    let stepTimer: ReturnType<typeof setTimeout> | null = null;
+    let ghostTimer: ReturnType<typeof setTimeout> | null = null;
+    function step() {
       i++;
       setVisibleCount(i);
       if (i >= LINES.length) {
-        clearInterval(interval);
-        setTimeout(() => setShowGhost(true), 300);
+        ghostTimer = setTimeout(() => setShowGhost(true), 300 * durationRef.current);
+        return;
       }
-    }, 120);
-    return () => clearInterval(interval);
-  }, [prefersReduced]);
+      stepTimer = setTimeout(step, 120 * durationRef.current);
+    }
+    stepTimer = setTimeout(step, 120 * durationRef.current);
+    return () => {
+      if (stepTimer) clearTimeout(stepTimer);
+      if (ghostTimer) clearTimeout(ghostTimer);
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center px-4 py-16">
@@ -84,9 +92,9 @@ export function NotFoundTerminal({homeHref}: Props) {
             {LINES.slice(0, visibleCount).map((line, i) => (
               <motion.div
                 key={i}
-                initial={prefersReduced ? false : {opacity: 0, x: -5}}
+                initial={{opacity: 0, x: -5}}
                 animate={{opacity: 1, x: 0}}
-                transition={{duration: 0.15}}
+                transition={{duration: 0.15 * durationScale}}
                 className="mb-0.5"
               >
                 {line.type === 'cmd' && (
@@ -105,7 +113,7 @@ export function NotFoundTerminal({homeHref}: Props) {
               <motion.span
                 className="inline-block w-[7px] h-[14px] bg-brand-400"
                 animate={{opacity: [1, 0, 1]}}
-                transition={{duration: 1, repeat: Infinity}}
+                transition={{duration: 1 * ambientScale, repeat: Infinity}}
               />
             )}
 
@@ -113,7 +121,7 @@ export function NotFoundTerminal({homeHref}: Props) {
               <motion.div
                 initial={{opacity: 0}}
                 animate={{opacity: 1}}
-                transition={{duration: 0.5}}
+                transition={{duration: 0.5 * durationScale}}
               >
                 <pre className="text-white/20 text-xs mt-4 text-center select-none">
                   {ASCII_GHOST}

@@ -5,6 +5,7 @@ import {useLocale, useTranslations} from 'next-intl';
 import {motion} from 'framer-motion';
 import {AnimatedReveal} from '@/components/ui/animated-reveal';
 import {StatCard} from '@/components/ui/stat-card';
+import {useMotion} from '@/hooks/use-motion';
 
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
@@ -13,6 +14,7 @@ type Day = {date: string; count: number};
 export function WeekdayActivity({days}: {days: Day[]}) {
   const t = useTranslations('stats');
   const locale = useLocale();
+  const {durationScale} = useMotion();
 
   const {averages, peakDow, peakAvg} = useMemo(() => {
     const totals = Array.from({length: 7}, () => ({sum: 0, days: 0}));
@@ -63,7 +65,7 @@ export function WeekdayActivity({days}: {days: Day[]}) {
             initial={{clipPath: 'inset(100% 0 0 0)'}}
             whileInView={{clipPath: 'inset(0 0 0 0)'}}
             viewport={{once: true, margin: '0px 0px -10% 0px'}}
-            transition={{duration: 0.7, ease: [0.16, 1, 0.3, 1]}}
+            transition={{duration: 0.7 * durationScale, ease: [0.16, 1, 0.3, 1]}}
           >
             <div className="flex items-end gap-1.5 h-14">
               {WEEK_ORDER.map((dow) => (

@@ -2,7 +2,7 @@
 
 import {useCallback, useEffect, useRef, useState, type CSSProperties} from 'react';
 import {useTranslations} from 'next-intl';
-import {useHydratedReducedMotion} from '@/hooks/use-hydrated-reduced-motion';
+import {useMotion} from '@/hooks/use-motion';
 
 const Z_SPAWN_MS = 900;
 const Z_LIFE_MS = 2700;
@@ -35,7 +35,7 @@ function PixelHeart() {
 }
 
 function useCatMood() {
-  const reduced = useHydratedReducedMotion();
+  const {reduced} = useMotion();
   const [awake, setAwake] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [pulse, setPulse] = useState(0);

@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect, useRef} from 'react';
+import {useMotion} from '@/hooks/use-motion';
 
 const BAYER = [
   0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62,
@@ -11,8 +12,6 @@ const BAYER = [
 const SPHERE = 0;
 const RING = 1;
 const DUST = 2;
-
-const PIXEL_SIZE = 3;
 
 const TILT_X = 0.42;
 const TILT_Z = -0.32;
@@ -129,6 +128,7 @@ function readBrandColor(el: HTMLElement) {
 
 export function DitherPlanet({className}: {className?: string}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const {detailScale, dprCap, ambientScale, reduced} = useMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -136,8 +136,7 @@ export function DitherPlanet({className}: {className?: string}) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    const pixelSize = 3 * (2 / dprCap);
     const color = readBrandColor(canvas);
     const tint = (alpha: number) => (alpha << 24) | (color.b << 16) | (color.g << 8) | color.r;
 
@@ -153,7 +152,7 @@ export function DitherPlanet({className}: {className?: string}) {
     let pixels = new Uint32Array(image.data.buffer);
 
     // Adaptive detail: drops particle work when frames get expensive.
-    let detail = coarse ? 0.65 : 1;
+    let detail = Math.min(1, Math.max(0.35, detailScale));
     let frameMs = 16.7;
     let framesSeen = 0;
 
@@ -191,7 +190,7 @@ export function DitherPlanet({className}: {className?: string}) {
     let frame = 0;
     let visible = false;
     let paused = false;
-    let nextShootingStar = 4;
+    let nextShootingStar = 4 * ambientScale;
 
     function meteorShower() {
       for (let i = 0; i < 3; i++) {
@@ -229,8 +228,8 @@ export function DitherPlanet({className}: {className?: string}) {
 
     function resize() {
       const rect = canvas!.getBoundingClientRect();
-      const nextWidth = Math.max(1, Math.ceil(rect.width / PIXEL_SIZE));
-      const nextHeight = Math.max(1, Math.ceil(rect.height / PIXEL_SIZE));
+      const nextWidth = Math.max(1, Math.ceil(rect.width / pixelSize));
+      const nextHeight = Math.max(1, Math.ceil(rect.height / pixelSize));
       if (nextWidth === width && nextHeight === height) return;
       width = nextWidth;
       height = nextHeight;
@@ -260,10 +259,11 @@ export function DitherPlanet({className}: {className?: string}) {
         }
       }
       const area = width * height;
-      const sphereCount = Math.round(Math.min(7000, Math.max(1200, radius * radius * 2.1)));
+      const sphereBase = Math.round(Math.min(7000, Math.max(1200, radius * radius * 2.1)));
+      const sphereCount = Math.max(360, Math.round(sphereBase * detailScale));
       sphereParticleCount = sphereCount;
-      p = createParticles(sphereCount, Math.round(sphereCount * 0.35), Math.round(area / 110));
-      field = createStarfield(Math.round(Math.min(520, Math.max(140, area / 7))));
+      p = createParticles(sphereCount, Math.round(sphereCount * 0.35), Math.max(40, Math.round((area / 110) * detailScale)));
+      field = createStarfield(Math.max(60, Math.round(Math.min(520, Math.max(140, area / 7)) * detailScale)));
       ufo.size = Math.max(7, radius * 0.4);
       if (ufo.x < 0) {
         ufo.x = width * 0.1;
@@ -355,7 +355,7 @@ export function DitherPlanet({className}: {className?: string}) {
           age: 0,
           life: 34 + Math.random() * 20,
         });
-        nextShootingStar = time + 8 + Math.random() * 10;
+        nextShootingStar = time + (8 + Math.random() * 10) * ambientScale;
       }
       for (let i = shootingStars.length - 1; i >= 0; i--) {
         const star = shootingStars[i];
@@ -745,9 +745,10 @@ export function DitherPlanet({className}: {className?: string}) {
       if (paused) return;
 
       frameMs += (raw - frameMs) * 0.05;
+      const floor = reduced ? 0.35 : 0.5;
       if (++framesSeen > 90) {
         framesSeen = 0;
-        if (frameMs > 24 && detail > 0.5) detail = Math.max(0.5, detail - 0.1);
+        if (frameMs > 24 && detail > floor) detail = Math.max(floor, detail - 0.1);
         else if (frameMs < 15 && detail < 1) detail = Math.min(1, detail + 0.05);
       }
 
@@ -757,8 +758,8 @@ export function DitherPlanet({className}: {className?: string}) {
 
     function toLocal(e: PointerEvent) {
       const rect = canvas!.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / PIXEL_SIZE;
-      const y = (e.clientY - rect.top) / PIXEL_SIZE;
+      const x = (e.clientX - rect.left) / pixelSize;
+      const y = (e.clientY - rect.top) / pixelSize;
       return {x, y, inside: x >= 0 && y >= 0 && x <= width && y <= height};
     }
 
@@ -836,19 +837,9 @@ export function DitherPlanet({className}: {className?: string}) {
 
     const resizeObserver = new ResizeObserver(() => {
       resize();
-      if (reducedMotion) {
-        step(0);
-        draw();
-      }
     });
     resizeObserver.observe(canvas);
     resize();
-
-    if (reducedMotion) {
-      step(0);
-      draw();
-      return () => resizeObserver.disconnect();
-    }
 
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);
@@ -880,7 +871,7 @@ export function DitherPlanet({className}: {className?: string}) {
       document.removeEventListener('visibilitychange', onVisibility);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
     };
-  }, []);
+  }, [detailScale, dprCap, ambientScale, reduced]);
 
   return (
     <canvas

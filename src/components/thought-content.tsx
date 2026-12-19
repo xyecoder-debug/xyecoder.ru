@@ -4,6 +4,7 @@ import {useRef, useState, useEffect, useCallback} from 'react';
 import Image from 'next/image';
 import {X} from 'lucide-react';
 import type {ThoughtImage} from '@/lib/thoughts';
+import {getMotionSnapshot, motionScrollBehavior, parseMotionSnapshot} from '@/lib/motion';
 
 type Props = {
   html: string;
@@ -61,6 +62,8 @@ export function ThoughtContent({html, coverImage, coverAlt, coverCaption}: Props
     headings.forEach((heading) => {
       const id = heading.getAttribute('id');
       if (!id) return;
+      // Idempotent: re-runs (hydration, StrictMode) must not duplicate anchors.
+      if (heading.querySelector('.thought-heading-anchor')) return;
 
       heading.classList.add('group', 'relative');
       const anchor = document.createElement('a');
@@ -90,7 +93,9 @@ export function ThoughtContent({html, coverImage, coverAlt, coverCaption}: Props
         const el = document.getElementById(id);
         if (el) {
           const top = el.getBoundingClientRect().top + window.scrollY - 100;
-          window.scrollTo({top, behavior: 'smooth'});
+          // Resolve at click time so a mode change after mount is honored.
+          const level = parseMotionSnapshot(getMotionSnapshot()).level;
+          window.scrollTo({top, behavior: motionScrollBehavior(level)});
         }
         window.history.replaceState(null, '', `#${id}`);
       });

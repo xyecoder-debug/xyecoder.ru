@@ -7,6 +7,7 @@ import type {GitHubLanguage} from '@/data/stats-types';
 import {AnimatedReveal} from '@/components/ui/animated-reveal';
 import {StatCard} from '@/components/ui/stat-card';
 import {ChartTooltip} from '@/components/ui/chart-tooltip';
+import {useMotion} from '@/hooks/use-motion';
 
 type TooltipData = {
   name: string;
@@ -25,6 +26,7 @@ export function GitHubLanguages({languages}: {languages: GitHubLanguage[]}) {
   const t = useTranslations('stats');
   const containerRef = useRef<HTMLDivElement>(null);
   const [tooltip, setTooltip] = useState<TooltipData | null>(null);
+  const {durationScale} = useMotion();
 
   function handleSegmentHover(e: MouseEvent<HTMLDivElement>, lang: GitHubLanguage, color: string) {
     const container = containerRef.current;
@@ -56,7 +58,7 @@ export function GitHubLanguages({languages}: {languages: GitHubLanguage[]}) {
               initial={{scaleX: 0}}
               whileInView={{scaleX: 1}}
               viewport={{once: true, margin: '0px 0px -10% 0px'}}
-              transition={{duration: 0.8, ease: [0.16, 1, 0.3, 1]}}
+              transition={{duration: 0.8 * durationScale, ease: [0.16, 1, 0.3, 1]}}
             >
               {languages.map((lang, i) => (
                 <div

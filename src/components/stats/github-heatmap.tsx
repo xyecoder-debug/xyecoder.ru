@@ -9,6 +9,7 @@ import {StatCard} from '@/components/ui/stat-card';
 import {ChartTooltip} from '@/components/ui/chart-tooltip';
 import {EmberShower, useEmberShower} from '@/components/ui/ember-shower';
 import {formatDate, formatWeekdayDate} from '@/lib/format';
+import {useMotion} from '@/hooks/use-motion';
 
 type GitHubHeatmapProps = {
   contributions: number[][];
@@ -63,6 +64,7 @@ export function GitHubHeatmap({contributions, totalContributions, busiestDay, me
   const locale = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
   const [tooltip, setTooltip] = useState<TooltipData | null>(null);
+  const {durationScale} = useMotion();
   const {embers, trigger: triggerEmbers} = useEmberShower(20);
 
   const grid = useMemo(() => {
@@ -149,7 +151,7 @@ export function GitHubHeatmap({contributions, totalContributions, busiestDay, me
           initial={{clipPath: 'inset(0 100% 0 0)'}}
           whileInView={{clipPath: 'inset(0 0 0 0)'}}
           viewport={{once: true, margin: '0px 0px -10% 0px'}}
-          transition={{duration: 1, ease: [0.16, 1, 0.3, 1]}}
+          transition={{duration: 1 * durationScale, ease: [0.16, 1, 0.3, 1]}}
         >
           <svg
             viewBox={`0 0 ${svgWidth} ${svgHeight}`}

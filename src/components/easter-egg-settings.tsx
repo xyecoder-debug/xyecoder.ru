@@ -3,8 +3,16 @@
 import {useCallback, useEffect, useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {motion, AnimatePresence} from 'framer-motion';
-import {Moon, ScanLine, Sun, X} from 'lucide-react';
+import {Moon, ScanLine, Sparkles, Sun, X} from 'lucide-react';
 import {getTheme, isCrtOn, toggleCrt, toggleTheme, type Theme} from '@/lib/effects';
+import {setMotionMode, type MotionMode} from '@/lib/motion';
+import {useMotion} from '@/hooks/use-motion';
+
+const MOTION_OPTIONS: {value: MotionMode; label: 'motionFull' | 'motionMinimal' | 'motionSystem'}[] = [
+  {value: 'full', label: 'motionFull'},
+  {value: 'minimal', label: 'motionMinimal'},
+  {value: 'system', label: 'motionSystem'},
+];
 
 function Toggle({checked}: {checked: boolean}) {
   return (
@@ -25,6 +33,7 @@ function Toggle({checked}: {checked: boolean}) {
 
 export function EasterEggSettings() {
   const t = useTranslations('preferences');
+  const {mode, durationScale} = useMotion();
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>('dark');
   const [crt, setCrt] = useState(false);
@@ -83,7 +92,7 @@ export function EasterEggSettings() {
             initial={{opacity: 0}}
             animate={{opacity: 1}}
             exit={{opacity: 0}}
-            transition={{duration: 0.2}}
+            transition={{duration: 0.2 * durationScale}}
             className="fixed inset-0 z-[99998] bg-black/60 backdrop-blur-sm"
             onClick={close}
           />
@@ -91,7 +100,7 @@ export function EasterEggSettings() {
             initial={{opacity: 0, scale: 0.95, y: 20}}
             animate={{opacity: 1, scale: 1, y: 0}}
             exit={{opacity: 0, scale: 0.95, y: 20}}
-            transition={{duration: 0.2, ease: [0.16, 1, 0.3, 1]}}
+            transition={{duration: 0.2 * durationScale, ease: [0.16, 1, 0.3, 1]}}
             className="pointer-events-none fixed inset-0 z-[99999] flex items-center justify-center p-4"
           >
             <div
@@ -132,6 +141,36 @@ export function EasterEggSettings() {
                     <Toggle checked={row.checked} />
                   </button>
                 ))}
+
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg px-3 py-2.5">
+                  <span className="flex min-w-0 items-center gap-3">
+                    <span className="text-brand-400/80">
+                      <Sparkles size={15} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm text-white/70">{t('motion')}</span>
+                      <span className="mt-0.5 block text-xs text-white/30">{t('motionDescription')}</span>
+                    </span>
+                  </span>
+                  <div role="radiogroup" aria-label={t('motion')} className="flex shrink-0 items-center gap-1">
+                    {MOTION_OPTIONS.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={mode === option.value}
+                        onClick={() => setMotionMode(option.value)}
+                        className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs transition-colors ${
+                          mode === option.value
+                            ? 'bg-brand-500/20 border-brand-400/40 text-brand-300'
+                            : 'border-white/10 text-white/50 hover:text-white/80'
+                        }`}
+                      >
+                        {t(option.label)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div className="border-t border-white/[0.06] bg-white/[0.01] px-5 py-3">

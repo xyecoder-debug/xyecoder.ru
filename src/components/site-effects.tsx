@@ -4,6 +4,7 @@ import {useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'framer-motion';
 import {useTranslations} from 'next-intl';
 import {dispatchCat, isCrtOn, setCrt} from '@/lib/effects';
+import {useMotion} from '@/hooks/use-motion';
 
 const KONAMI = [
   'ArrowUp',
@@ -20,6 +21,7 @@ const KONAMI = [
 
 export function SiteEffects() {
   const t = useTranslations('terminal');
+  const {durationScale} = useMotion();
   const [toast, setToast] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -67,7 +69,7 @@ export function SiteEffects() {
               initial={{opacity: 0, y: 12, scale: 0.96}}
               animate={{opacity: 1, y: 0, scale: 1}}
               exit={{opacity: 0, y: 12, scale: 0.96}}
-              transition={{duration: 0.25}}
+              transition={{duration: 0.25 * durationScale}}
               className="rounded-lg border border-brand-400/30 bg-black/90 px-4 py-2 font-mono text-xs text-brand-300 shadow-lg shadow-brand-500/10"
             >
               {t('konami')}

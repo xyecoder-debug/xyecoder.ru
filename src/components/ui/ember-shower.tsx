@@ -2,6 +2,7 @@
 
 import {useState, useCallback, useRef} from 'react';
 import {motion, AnimatePresence} from 'framer-motion';
+import {useMotion} from '@/hooks/use-motion';
 
 const EMBERS = ['\uD83D\uDD25', '\u2728', '\uD83C\uDF1F', '\u26A1', '\uD83D\uDCAB'];
 
@@ -20,6 +21,8 @@ let emberId = 0;
 export function useEmberShower(count = 18) {
   const [embers, setEmbers] = useState<Ember[]>([]);
   const cooldown = useRef(false);
+  const {detailScale, durationScale} = useMotion();
+  const emitted = Math.max(4, Math.round(count * detailScale));
 
   const trigger = useCallback((rect: DOMRect) => {
     if (cooldown.current) return;
@@ -29,19 +32,19 @@ export function useEmberShower(count = 18) {
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
 
-    const batch: Ember[] = Array.from({length: count}, () => ({
+    const batch: Ember[] = Array.from({length: emitted}, () => ({
       id: emberId++,
       emoji: EMBERS[Math.floor(Math.random() * EMBERS.length)],
       x: cx + (Math.random() - 0.5) * 40,
       y: cy + (Math.random() - 0.5) * 20,
       dx: (Math.random() - 0.5) * 160,
       size: 12 + Math.random() * 16,
-      duration: 1 + Math.random() * 1.2,
+      duration: Math.max(0.4, (1 + Math.random() * 1.2) * durationScale),
     }));
 
     setEmbers(batch);
     setTimeout(() => setEmbers([]), 2500);
-  }, [count]);
+  }, [emitted, durationScale]);
 
   return {embers, trigger};
 }
