@@ -20,6 +20,8 @@ import {FaGithub} from 'react-icons/fa';
 import {usePathname, useRouter} from '@/i18n/navigation';
 import {siteConfig} from '@/config/site';
 import {dispatchCat, toggleCrt, toggleTheme} from '@/lib/effects';
+import {motionScrollBehavior, setMotionMode} from '@/lib/motion';
+import {useMotion} from '@/hooks/use-motion';
 
 type Action = {
   id: string;
@@ -36,6 +38,7 @@ export function CommandPalette() {
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
+  const {level, durationScale} = useMotion();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
@@ -79,7 +82,7 @@ export function CommandPalette() {
       close();
       requestAnimationFrame(() => {
         const el = document.getElementById(id);
-        if (el) el.scrollIntoView({behavior: 'smooth'});
+        if (el) el.scrollIntoView({behavior: motionScrollBehavior(level)});
         else router.push(`/#${id}`);
       });
     };
@@ -121,6 +124,36 @@ export function CommandPalette() {
         keywords: 'crt scanlines effect',
         run: () => {
           toggleCrt();
+          close();
+        },
+      },
+      {
+        id: 'motion-full',
+        label: t('motionFull'),
+        icon: <Sparkles size={15} />,
+        keywords: 'motion animation reduce full minimal system',
+        run: () => {
+          setMotionMode('full');
+          close();
+        },
+      },
+      {
+        id: 'motion-minimal',
+        label: t('motionMinimal'),
+        icon: <Sparkles size={15} />,
+        keywords: 'motion animation reduce full minimal system',
+        run: () => {
+          setMotionMode('minimal');
+          close();
+        },
+      },
+      {
+        id: 'motion-system',
+        label: t('motionSystem'),
+        icon: <Sparkles size={15} />,
+        keywords: 'motion animation reduce full minimal system',
+        run: () => {
+          setMotionMode('system');
           close();
         },
       },
@@ -187,7 +220,7 @@ export function CommandPalette() {
         },
       },
     ];
-  }, [close, locale, nav, pathname, router, t]);
+  }, [close, level, locale, nav, pathname, router, t]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -218,7 +251,7 @@ export function CommandPalette() {
             initial={{opacity: 0}}
             animate={{opacity: 1}}
             exit={{opacity: 0}}
-            transition={{duration: 0.15}}
+            transition={{duration: 0.15 * durationScale}}
             className="fixed inset-0 z-[99997] bg-black/60 backdrop-blur-sm"
             onClick={close}
           />
@@ -226,7 +259,7 @@ export function CommandPalette() {
             initial={{opacity: 0, y: -8, scale: 0.98}}
             animate={{opacity: 1, y: 0, scale: 1}}
             exit={{opacity: 0, y: -8, scale: 0.98}}
-            transition={{duration: 0.16, ease: [0.16, 1, 0.3, 1]}}
+            transition={{duration: 0.16 * durationScale, ease: [0.16, 1, 0.3, 1]}}
             className="pointer-events-none fixed inset-x-0 top-[12vh] z-[99998] flex justify-center px-4"
           >
             <div

@@ -1,6 +1,7 @@
 'use client';
 
 import {useState, useEffect, useCallback} from 'react';
+import {useMotion} from '@/hooks/use-motion';
 
 const DONE_MESSAGES = [
   'EOF reached. No refunds.',
@@ -14,6 +15,7 @@ const DONE_MESSAGES = [
 ];
 
 export function ThoughtProgress() {
+  const {durationScale} = useMotion();
   const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(false);
   const [done, setDone] = useState(false);
@@ -72,14 +74,16 @@ export function ThoughtProgress() {
 
   return (
     <div
-      className={`fixed bottom-6 left-6 z-50 font-mono text-xs transition-all duration-500 hidden xl:block ${
+      style={{transitionDuration: `${500 * durationScale}ms`}}
+      className={`fixed bottom-6 left-6 z-50 font-mono text-xs transition-all hidden xl:block ${
         visible
           ? 'opacity-100 translate-y-0'
           : 'opacity-0 translate-y-2 pointer-events-none'
       }`}
     >
       <div
-        className={`mb-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] backdrop-blur-sm text-white/50 transition-all duration-300 ${
+        style={{transitionDuration: `${300 * durationScale}ms`}}
+        className={`mb-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] backdrop-blur-sm text-white/50 transition-all ${
           done ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
         }`}
       >

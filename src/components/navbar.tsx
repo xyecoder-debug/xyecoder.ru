@@ -12,6 +12,8 @@ import {Link, usePathname, useRouter} from '@/i18n/navigation';
 import {InteractiveLogo} from '@/components/interactive-logo';
 import {ThemeToggle} from '@/components/theme-toggle';
 import {siteConfig} from '@/config/site';
+import {motionScrollBehavior} from '@/lib/motion';
+import {useMotion} from '@/hooks/use-motion';
 
 const sections = siteConfig.sections;
 
@@ -23,6 +25,7 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
   const t = useTranslations('nav');
   const pathname = usePathname();
   const router = useRouter();
+  const {level, reduced} = useMotion();
   const isHome = pathname === '/';
   const isThoughts = pathname.startsWith('/thoughts');
   const [activeSection, setActiveSection] = useState<string | null>(null);
@@ -60,7 +63,7 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
   function scrollTo(id: string) {
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({behavior: 'smooth'});
+      el.scrollIntoView({behavior: motionScrollBehavior(level)});
     } else {
       router.push(`/#${id}`);
     }
@@ -73,7 +76,7 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
     <motion.span
       layoutId="nav-highlight"
       className="absolute inset-0 rounded-full bg-white/[0.08]"
-      transition={{type: 'spring', stiffness: 400, damping: 34}}
+      transition={reduced ? {duration: 0.15} : {type: 'spring', stiffness: 400, damping: 34}}
       aria-hidden
     />
   );

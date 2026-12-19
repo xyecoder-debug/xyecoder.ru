@@ -5,6 +5,8 @@ import {Link2, Check, ArrowLeft} from 'lucide-react';
 import {FaXTwitter, FaLinkedinIn, FaRedditAlien, FaHackerNews} from 'react-icons/fa6';
 import {FaRegCopy} from 'react-icons/fa';
 import type {TocEntry} from '@/lib/thoughts';
+import {motionScrollBehavior} from '@/lib/motion';
+import {useMotion} from '@/hooks/use-motion';
 
 type Props = {
   entries: TocEntry[];
@@ -15,6 +17,7 @@ type Props = {
 };
 
 export function ThoughtToc({entries, title, backHref, backLabel, desktop}: Props) {
+  const {level} = useMotion();
   const [activeId, setActiveId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -49,9 +52,9 @@ export function ThoughtToc({entries, title, backHref, backLabel, desktop}: Props
     const el = document.getElementById(id);
     if (el) {
       const top = el.getBoundingClientRect().top + window.scrollY - 100;
-      window.scrollTo({top, behavior: 'smooth'});
+      window.scrollTo({top, behavior: motionScrollBehavior(level)});
     }
-  }, []);
+  }, [level]);
 
   const copyAnchor = useCallback((e: React.MouseEvent, id: string) => {
     e.stopPropagation();

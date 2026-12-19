@@ -7,12 +7,14 @@ import {ArrowUpRight, Globe, Mail, MessageCircle, Send} from 'lucide-react';
 import {siteConfig} from '@/config/site';
 import {WorldClock} from '@/components/world-clock';
 import {trackEvent} from '@/lib/analytics';
+import {useMotion} from '@/hooks/use-motion';
 
 const linkClass =
   'group inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.02em] text-white/55 transition-colors hover:text-brand-400';
 
 export function Footer() {
   const t = useTranslations('footer');
+  const {durationScale} = useMotion();
   const host = new URL(siteConfig.url).host;
   const commit = process.env.NEXT_PUBLIC_COMMIT_SHA;
   const hasCommit = !!commit && /^[0-9a-f]{7,40}$/i.test(commit);
@@ -20,7 +22,12 @@ export function Footer() {
   return (
     <footer id="contact" className="relative border-t border-white/10 pt-20 md:pt-28">
       <div className="shell">
-        <motion.div initial={{opacity: 0}} whileInView={{opacity: 1}} viewport={{once: true, margin: '0px 0px 80px 0px'}}>
+        <motion.div
+          initial={{opacity: 0}}
+          whileInView={{opacity: 1}}
+          viewport={{once: true, margin: '0px 0px 80px 0px'}}
+          transition={{duration: 0.3 * durationScale}}
+        >
           <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             <h2 className="display max-w-3xl text-[clamp(2.4rem,7vw,5.4rem)]">{t('cta')}</h2>
             <a

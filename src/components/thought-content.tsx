@@ -4,6 +4,8 @@ import {useRef, useState, useEffect, useCallback} from 'react';
 import Image from 'next/image';
 import {X} from 'lucide-react';
 import type {ThoughtImage} from '@/lib/thoughts';
+import {motionScrollBehavior} from '@/lib/motion';
+import {useMotion} from '@/hooks/use-motion';
 
 type Props = {
   html: string;
@@ -21,6 +23,7 @@ type LightboxState = {
 
 export function ThoughtContent({html, coverImage, coverAlt, coverCaption}: Props) {
   const proseRef = useRef<HTMLDivElement>(null);
+  const {level} = useMotion();
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
   const [visible, setVisible] = useState(false);
 
@@ -90,13 +93,13 @@ export function ThoughtContent({html, coverImage, coverAlt, coverCaption}: Props
         const el = document.getElementById(id);
         if (el) {
           const top = el.getBoundingClientRect().top + window.scrollY - 100;
-          window.scrollTo({top, behavior: 'smooth'});
+          window.scrollTo({top, behavior: motionScrollBehavior(level)});
         }
         window.history.replaceState(null, '', `#${id}`);
       });
       heading.prepend(anchor);
     });
-  }, [html]);
+  }, [html, level]);
 
   useEffect(() => {
     if (!lightbox) return;

@@ -7,11 +7,13 @@ import {SectionHeading} from '@/components/ui/section-heading';
 import {PixelCat} from '@/components/pixel-cat';
 import {Parallax} from '@/components/parallax';
 import {siteConfig} from '@/config/site';
+import {useMotion} from '@/hooks/use-motion';
 
 const interests = ['interestSystems', 'interestOs', 'interestNetworks', 'interestSecurity', 'interestWeb'] as const;
 
 export function About() {
   const t = useTranslations('about');
+  const {durationScale} = useMotion();
 
   return (
     <section id="about" className="relative py-14 md:py-20">
@@ -24,7 +26,7 @@ export function About() {
               initial={{opacity: 0, y: 14}}
               whileInView={{opacity: 1, y: 0}}
               viewport={{once: true, margin: '0px 0px 80px 0px'}}
-              transition={{duration: 0.4}}
+              transition={{duration: 0.4 * durationScale}}
               className="max-w-xl text-xl leading-[1.35] tracking-[-0.01em] text-white/85 sm:text-2xl md:text-3xl"
             >
               {t('p1')}

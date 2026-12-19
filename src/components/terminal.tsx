@@ -3,7 +3,7 @@
 import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import {AnimatePresence, motion} from 'framer-motion';
 import {useTranslations} from 'next-intl';
-import {useHydratedReducedMotion} from '@/hooks/use-hydrated-reduced-motion';
+import {useMotion} from '@/hooks/use-motion';
 import {siteConfig} from '@/config/site';
 import {techStack} from '@/config/tech-stack';
 import {projects} from '@/lib/data';
@@ -118,6 +118,7 @@ function TerminalShell({
   onSkip: () => void;
   onReset: () => void;
 }) {
+  const {durationScale} = useMotion();
   return (
     <div className="rounded-lg border border-white/10 bg-black/60 backdrop-blur-sm overflow-hidden shadow-2xl shadow-brand-500/5">
       <div className="flex items-center gap-2 px-4 py-3 border-b border-white/10 bg-white/5">
@@ -145,7 +146,7 @@ function TerminalShell({
               initial={{opacity: 0, x: 5}}
               animate={{opacity: 1, x: 0}}
               exit={{opacity: 0, x: -5}}
-              transition={{duration: 0.3}}
+              transition={{duration: 0.3 * durationScale}}
               onClick={onSkip}
               className="ml-auto text-xs text-white/45 hover:text-white/90 transition-colors font-mono cursor-pointer flex items-center gap-1.5"
             >
@@ -181,7 +182,7 @@ function TerminalShell({
 export function Terminal({lines, className}: Props) {
   const t = useTranslations('terminal');
   const tTech = useTranslations('tech');
-  const prefersReduced = useHydratedReducedMotion();
+  const {reduced, mode, durationScale, ambientScale} = useMotion();
 
   const [entries, setEntries] = useState<Entry[]>([]);
   const [progress, setProgress] = useState(0);
@@ -210,18 +211,13 @@ export function Terminal({lines, className}: Props) {
 
   // Boot: type the hero lines once, then unlock the prompt.
   useEffect(() => {
-    if (prefersReduced) {
-      setProgress(totalChars);
-      setBooted(true);
-      return;
-    }
     if (progress >= totalChars) {
       const timer = setTimeout(() => setBooted(true), 350);
       return () => clearTimeout(timer);
     }
-    const timer = setTimeout(() => setProgress((value) => Math.min(value + 1, totalChars)), 16);
+    const timer = setTimeout(() => setProgress((value) => Math.min(value + 1, totalChars)), 16 * durationScale);
     return () => clearTimeout(timer);
-  }, [progress, totalChars, prefersReduced, bootRun]);
+  }, [progress, totalChars, durationScale, bootRun]);
 
   const skipBoot = useCallback(() => {
     setProgress(totalChars);
@@ -428,11 +424,10 @@ export function Terminal({lines, className}: Props) {
             const theme = toggleTheme();
             push(out, 'output', theme === 'light' ? t('themeLight') : t('themeDark'));
           } else {
-            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             push(out, 'output', t('effectsTitle'));
             push(out, 'muted', `${t('effectsTheme')}: ${t(getTheme() === 'light' ? 'themeLight' : 'themeDark')}`);
             push(out, 'muted', `CRT: ${isCrtOn() ? 'on' : 'off'}`);
-            push(out, 'muted', `${t('effectsMotion')}: ${reduced ? t('effectsReduced') : t('effectsFull')}`);
+            push(out, 'muted', `${t('effectsMotion')}: ${reduced ? t('effectsReduced') : t('effectsFull')} (${mode})`);
           }
           break;
         }
@@ -462,7 +457,7 @@ export function Terminal({lines, className}: Props) {
       if (out.length > 0) setEntries((current) => [...current, ...out]);
       setCommandHistory((current) => [...current, value]);
     },
-    [push, t, tTech],
+    [push, reduced, mode, t, tTech],
   );
 
   const submit = useCallback(() => {
@@ -569,7 +564,7 @@ export function Terminal({lines, className}: Props) {
           <motion.span
             className="inline-block h-[14px] w-[7px] bg-brand-400 align-middle"
             animate={{opacity: [1, 0, 1]}}
-            transition={{duration: 1, repeat: Infinity}}
+            transition={{duration: 1 * ambientScale, repeat: Infinity}}
           />
         )}
 
@@ -578,7 +573,7 @@ export function Terminal({lines, className}: Props) {
             key={entry.id}
             initial={{opacity: 0, y: 4}}
             animate={{opacity: 1, y: 0}}
-            transition={{duration: 0.2}}
+            transition={{duration: 0.2 * durationScale}}
             className="mb-1.5 whitespace-pre-wrap"
           >
             {entry.kind === 'command' && (

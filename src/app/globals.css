@@ -369,20 +369,20 @@ html[data-theme='light'] .cat-zzz-static {
   animation: cat-heart-pop 1.7s ease-out forwards;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cat-breathe,
-  .cat-pop,
-  .cat-z {
-    animation: none !important;
-  }
+html[data-motion-level='minimal'] .cat-breathe {
+  animation-duration: 7s;
+}
 
-  .cat-lift {
-    transition: none;
-  }
+html[data-motion-level='minimal'] .cat-pop {
+  animation: none;
+}
 
-  .cat-heart {
-    animation: cat-heart-fade 1.7s ease-out forwards;
-  }
+html[data-motion-level='minimal'] .cat-lift {
+  transition-duration: 0.15s;
+}
+
+html[data-motion-level='minimal'] .cat-heart {
+  animation: cat-heart-fade 1.7s ease-out forwards;
 }
 
 /* Blueprint wireframe drawing animation */
@@ -496,13 +496,6 @@ html[data-theme='light'] .cat-zzz-static {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .blueprint-bg svg * {
-    animation: none !important;
-    stroke-dashoffset: 0 !important;
-    opacity: 1 !important;
-  }
-}
 [dir="rtl"] .tracking-wider,
 [dir="rtl"] .tracking-widest {
   letter-spacing: normal;
@@ -554,10 +547,8 @@ html[data-crt='on'] body::after {
   98% { opacity: 1; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html[data-crt='on'] .crt-overlay {
-    animation: none;
-  }
+html[data-motion-level='minimal'][data-crt='on'] .crt-overlay {
+  animation-duration: 12s;
 }
 
 /* Light theme (terminal `theme` command). Dark utility classes are remapped so the
@@ -746,10 +737,8 @@ html[data-theme='light'] [class*='hover:border-white']:hover {
   opacity: 1;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .page-enter {
-    animation: none;
-  }
+html[data-motion-level='minimal'] .page-enter {
+  animation-duration: 0.18s;
 }
 
 /* ---- Editorial layout system ---- */
@@ -816,16 +805,12 @@ html[data-theme='light'] .outline-ink {
   animation-play-state: paused;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-    width: auto;
-    flex-wrap: wrap;
-  }
+html[data-motion-level='minimal'] .marquee-track {
+  animation-duration: 120s;
+}
 
-  .marquee-dup {
-    display: none;
-  }
+html[data-motion-quality='low'] .marquee-track {
+  animation-duration: 90s;
 }
 
 /* Large numeral used in section headers and stats */
@@ -895,17 +880,38 @@ html {
   animation: preview-info-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .motion-pre-hidden {
-    opacity: 1 !important;
-    transform: none !important;
-  }
+html[data-motion-level='minimal'] .motion-pre-hidden {
+  transform: translateY(8px);
+}
 
-  .rule-draw,
-  .preview-info-in {
-    animation: none;
-  }
-  .heat-cell:hover {
-    transform: none;
-  }
+html[data-motion-level='minimal'] .preview-info-in {
+  animation-duration: 0.18s;
+}
+
+html[data-motion-level='minimal'] .heat-cell:hover {
+  transform: scale(1.12);
+}
+
+html[data-motion-level='minimal'] {
+  scroll-behavior: auto;
+}
+
+html[data-motion-level='minimal'] .animate-pulse {
+  animation-duration: 4s;
+}
+
+html[data-motion-level='minimal'] .animate-ping {
+  animation-duration: 3s;
+}
+
+html[data-motion-level='minimal'] .logo-lift {
+  transition-duration: 0.15s;
+}
+
+html[data-motion-level='minimal'] .journey-node {
+  transition-duration: 0.15s;
+}
+
+html[data-motion-level='minimal'] [data-spotlight]::after {
+  transition-duration: 0.1s;
 }
