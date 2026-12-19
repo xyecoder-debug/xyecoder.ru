@@ -105,16 +105,6 @@ export function CommandPalette() {
         },
       },
       {
-        id: 'playground',
-        label: nav('playground'),
-        icon: <Sparkles size={15} />,
-        keywords: 'playground lab experiments sandbox',
-        run: () => {
-          close();
-          router.push('/playground');
-        },
-      },
-      {
         id: 'theme',
         label: t('theme'),
         icon: <Moon size={15} />,

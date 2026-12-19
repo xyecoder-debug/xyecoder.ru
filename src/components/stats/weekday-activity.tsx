@@ -2,6 +2,7 @@
 
 import {useMemo} from 'react';
 import {useLocale, useTranslations} from 'next-intl';
+import {motion} from 'framer-motion';
 import {AnimatedReveal} from '@/components/ui/animated-reveal';
 import {StatCard} from '@/components/ui/stat-card';
 
@@ -58,18 +59,25 @@ export function WeekdayActivity({days}: {days: Day[]}) {
         </p>
 
         <div className="mt-auto pt-4" dir="ltr">
-          <div className="flex items-end gap-1.5 h-14">
-            {WEEK_ORDER.map((dow) => (
-              <div
-                key={dow}
-                className="flex-1 rounded-t-sm"
-                style={{
-                  height: `${Math.max((averages[dow] / peak) * 100, 8)}%`,
-                  backgroundColor: dow === peakDow && hasActivity ? '#10B981' : 'rgba(255,255,255,0.18)',
-                }}
-              />
-            ))}
-          </div>
+          <motion.div
+            initial={{clipPath: 'inset(100% 0 0 0)'}}
+            whileInView={{clipPath: 'inset(0 0 0 0)'}}
+            viewport={{once: true, margin: '0px 0px -10% 0px'}}
+            transition={{duration: 0.7, ease: [0.16, 1, 0.3, 1]}}
+          >
+            <div className="flex items-end gap-1.5 h-14">
+              {WEEK_ORDER.map((dow) => (
+                <div
+                  key={dow}
+                  className="flex-1 rounded-t-sm"
+                  style={{
+                    height: `${Math.max((averages[dow] / peak) * 100, 8)}%`,
+                    backgroundColor: dow === peakDow && hasActivity ? '#10B981' : 'rgba(255,255,255,0.18)',
+                  }}
+                />
+              ))}
+            </div>
+          </motion.div>
           <div className="flex gap-1.5 mt-1.5">
             {WEEK_ORDER.map((dow) => (
               <span

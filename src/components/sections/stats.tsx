@@ -16,9 +16,9 @@ export function Stats() {
   const {user, contributions, languages} = githubData;
 
   return (
-    <section id="stats" className="py-16 md:py-24">
+    <section id="stats" className="py-14 md:py-20">
       <div className="shell">
-        <SectionHeading index="05" title={t('heading')} subtitle={t('subtitle')} />
+        <SectionHeading title={t('heading')} subtitle={t('subtitle')} />
 
         <div className="grid grid-cols-1 gap-px border border-white/10 bg-white/10 md:grid-cols-6">
           <div className="md:col-span-6">

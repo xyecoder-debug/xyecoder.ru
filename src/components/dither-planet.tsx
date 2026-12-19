@@ -159,6 +159,7 @@ export function DitherPlanet({className}: {className?: string}) {
 
     let p = createParticles(0, 0, 0);
     let field = createStarfield(0);
+    let sphereParticleCount = 0;
 
     const pointer = {x: -999, y: -999, px: -999, py: -999, inside: false, down: false, downAt: 0, holding: false};
     const parallax = {x: 0, y: 0, tx: 0, ty: 0};
@@ -260,6 +261,7 @@ export function DitherPlanet({className}: {className?: string}) {
       }
       const area = width * height;
       const sphereCount = Math.round(Math.min(7000, Math.max(1200, radius * radius * 2.1)));
+      sphereParticleCount = sphereCount;
       p = createParticles(sphereCount, Math.round(sphereCount * 0.35), Math.round(area / 110));
       field = createStarfield(Math.round(Math.min(520, Math.max(140, area / 7))));
       ufo.size = Math.max(7, radius * 0.4);
@@ -566,9 +568,9 @@ export function DitherPlanet({className}: {className?: string}) {
       }
 
       const {ox, oy, vx, vy} = p;
-      // Narrow screens keep the starfield and the UFO only, so the headline
-      // never competes with the planet.
-      const limit = wide ? Math.floor(p.total * detail) : 0;
+      // On narrow screens render a small low-cost planet (sphere only) so the
+      // space scene is visible on phones without the busy ring/dust.
+      const limit = wide ? Math.floor(p.total * detail) : Math.floor(sphereParticleCount * Math.min(detail, 0.7));
       for (let i = 0; i < limit; i++) {
         const k = p.kind[i];
         let x = 0;

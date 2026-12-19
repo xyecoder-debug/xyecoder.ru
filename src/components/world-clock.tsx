@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import {useEffect, useState} from 'react';
 import {useLocale, useTranslations} from 'next-intl';
@@ -41,7 +41,7 @@ export function WorldClock() {
 
   const entry = (label: string, time: string, variant: 'default' | 'brand' = 'default', hint?: string) => (
     <div className="group relative flex flex-col items-center gap-1">
-      <span className={`text-xs uppercase tracking-widest ${variant === 'brand' ? 'text-brand-400' : 'text-white/55'}`}>
+      <span className={`text-xs tracking-[0.04em] ${variant === 'brand' ? 'text-brand-400' : 'text-white/55'}`}>
         {label}
       </span>
       <span className={`tabular-nums ${variant === 'brand' ? 'text-brand-400/60' : ''}`}>{time}</span>

@@ -9,7 +9,7 @@ import {WorldClock} from '@/components/world-clock';
 import {trackEvent} from '@/lib/analytics';
 
 const linkClass =
-  'group inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-white/50 transition-colors hover:text-brand-400';
+  'group inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.02em] text-white/55 transition-colors hover:text-brand-400';
 
 export function Footer() {
   const t = useTranslations('footer');
@@ -21,19 +21,14 @@ export function Footer() {
     <footer id="contact" className="relative border-t border-white/10 pt-20 md:pt-28">
       <div className="shell">
         <motion.div initial={{opacity: 0}} whileInView={{opacity: 1}} viewport={{once: true, margin: '0px 0px 80px 0px'}}>
-          <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-white/30">
-            <span>contact</span>
-            <span>EOF</span>
-          </div>
-
-          <div className="mt-6 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             <h2 className="display max-w-3xl text-[clamp(2.4rem,7vw,5.4rem)]">{t('cta')}</h2>
             <a
               href={siteConfig.social.telegram}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackEvent('cta_click', {location: 'footer', type: 'telegram'})}
-              className="group inline-flex h-11 shrink-0 items-center gap-2 bg-brand-400 px-5 font-mono text-[11px] uppercase tracking-[0.18em] text-black transition-colors hover:bg-brand-300"
+              className="group inline-flex h-11 shrink-0 items-center gap-2 bg-brand-400 px-5 font-mono text-[11px] tracking-[0.04em] text-black transition-colors hover:bg-brand-300"
             >
               {t('ctaButton')}
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -49,7 +44,7 @@ export function Footer() {
             </div>
 
             <div>
-              <p className="kicker mb-4">{t('elsewhere')}</p>
+              <p className="label mb-4">{t('elsewhere')}</p>
               <div className="flex flex-col items-start gap-2.5">
                 <a
                   href={siteConfig.social.telegramChannel}
@@ -97,7 +92,7 @@ export function Footer() {
             </div>
 
             <div>
-              <p className="kicker mb-4">{t('channelTitle')}</p>
+              <p className="label mb-4">{t('channelTitle')}</p>
               <a
                 href={siteConfig.social.telegramChannel}
                 target="_blank"
@@ -112,7 +107,7 @@ export function Footer() {
                 href={siteConfig.social.telegramChannel}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.18em] text-brand-400 hover:text-brand-300"
+                className="mt-3 inline-flex items-center gap-1 font-mono text-[11px] tracking-[0.02em] text-brand-400 hover:text-brand-300"
               >
                 {t('channelCta')}
                 <ArrowUpRight className="h-3 w-3" />
@@ -120,12 +115,12 @@ export function Footer() {
             </div>
 
             <div>
-              <p className="kicker mb-4">time</p>
+              <p className="label mb-4">time</p>
               <WorldClock />
             </div>
           </div>
 
-          <div className="mt-14 flex flex-col gap-3 border-t border-white/10 py-6 font-mono text-[10px] uppercase tracking-[0.16em] text-white/30 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-14 flex flex-col gap-3 border-t border-white/10 py-6 font-mono text-[10px] tracking-[0.04em] text-white/40 sm:flex-row sm:items-center sm:justify-between">
             <p>{t('copyright', {year: new Date().getFullYear()})}</p>
             <p className="max-w-md normal-case tracking-normal text-white/40 sm:text-right">{t('builtWith')}</p>
           </div>

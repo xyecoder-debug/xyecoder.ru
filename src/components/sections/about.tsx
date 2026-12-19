@@ -14,9 +14,9 @@ export function About() {
   const t = useTranslations('about');
 
   return (
-    <section id="about" className="relative py-16 md:py-24">
+    <section id="about" className="relative py-14 md:py-20">
       <div className="shell">
-        <SectionHeading index="01" title={t('heading')} subtitle={t('subtitle')} />
+        <SectionHeading title={t('heading')} subtitle={t('subtitle')} />
 
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-7">
@@ -48,7 +48,7 @@ export function About() {
               href={siteConfig.social.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="group mt-10 inline-flex items-center gap-2 border-b border-white/20 pb-1 font-mono text-[11px] uppercase tracking-[0.18em] text-white/70 transition-colors hover:border-brand-400 hover:text-brand-400"
+              className="group mt-10 inline-flex items-center gap-2 border-b border-white/20 pb-1 font-mono text-[11px] tracking-[0.02em] text-white/70 transition-colors hover:border-brand-400 hover:text-brand-400"
             >
               {t('cta')}
               <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -58,14 +58,10 @@ export function About() {
           <div className="lg:col-span-5">
             <div className="lg:sticky lg:top-24">
               <Parallax speed={0.05}>
-                <div className="relative mx-auto w-[260px] sm:w-[300px] md:w-[340px] lg:w-[360px]">
+                <div className="relative mx-auto w-[240px] sm:w-[280px] md:w-[320px]">
                   <PixelCat />
                 </div>
               </Parallax>
-              <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-white/40">
-                <span>fig. 01</span>
-                <span>sleeping process</span>
-              </div>
             </div>
           </div>
         </div>

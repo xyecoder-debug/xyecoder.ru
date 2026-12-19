@@ -2,6 +2,7 @@
 
 import {useMemo, useState, useRef, type MouseEvent} from 'react';
 import {useLocale, useTranslations} from 'next-intl';
+import {motion} from 'framer-motion';
 import dayjs from 'dayjs';
 import {AnimatedReveal} from '@/components/ui/animated-reveal';
 import {StatCard} from '@/components/ui/stat-card';
@@ -144,14 +145,20 @@ export function GitHubHeatmap({contributions, totalContributions, busiestDay, me
           </span>
         </div>
 
-        <svg
-          viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-          className="w-full h-auto text-white/30"
-          role="img"
-          aria-label={t('heatmapAria', {count: totalContributions})}
-          data-no-follower
-          onMouseLeave={() => setTooltip(null)}
+        <motion.div
+          initial={{clipPath: 'inset(0 100% 0 0)'}}
+          whileInView={{clipPath: 'inset(0 0 0 0)'}}
+          viewport={{once: true, margin: '0px 0px -10% 0px'}}
+          transition={{duration: 1, ease: [0.16, 1, 0.3, 1]}}
         >
+          <svg
+            viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+            className="w-full h-auto text-white/30"
+            role="img"
+            aria-label={t('heatmapAria', {count: totalContributions})}
+            data-no-follower
+            onMouseLeave={() => setTooltip(null)}
+          >
           {monthLabels.map((label) => (
             <text
               key={`${label.week}-${label.name}`}
@@ -187,13 +194,18 @@ export function GitHubHeatmap({contributions, totalContributions, busiestDay, me
                 height={BLOCK}
                 rx={2}
                 fill={COLORS[cell.level]}
-                className={isBusiest ? 'animate-pulse cursor-pointer' : 'transition-opacity hover:opacity-80'}
+                className={`heat-cell ${isBusiest ? 'animate-pulse cursor-pointer' : ''}`}
                 style={isBusiest ? {filter: 'drop-shadow(0 0 4px rgba(16,185,129,0.6))'} : undefined}
                 onMouseEnter={(e) => handleMouseEnter(e, cell)}
+                onPointerDown={(e) => {
+                  handleMouseEnter(e, cell);
+                  window.setTimeout(() => setTooltip(null), 2500);
+                }}
               />
             );
           })}
         </svg>
+        </motion.div>
 
         <ChartTooltip x={tooltip?.x ?? 0} y={tooltip?.y ?? 0} visible={!!tooltip}>
           <span className="text-white/90 font-medium">{t('contributionCount', {count: tooltip?.count ?? 0})}</span>

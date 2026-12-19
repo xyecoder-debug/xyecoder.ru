@@ -23,9 +23,9 @@ export function Journey() {
   const fill = useSpring(scrollYProgress, {stiffness: 140, damping: 30, restDelta: 0.001});
 
   return (
-    <section id="path" className="py-16 md:py-24">
+    <section id="path" className="py-14 md:py-20">
       <div className="shell">
-        <SectionHeading index="04" title={t('heading')} />
+        <SectionHeading title={t('heading')} />
 
         <div ref={timelineRef} className="relative max-w-3xl">
           <div aria-hidden className="absolute start-[15px] top-4 bottom-4 w-px bg-white/10" />

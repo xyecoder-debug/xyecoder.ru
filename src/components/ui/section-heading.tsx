@@ -3,27 +3,19 @@
 type SectionHeadingProps = {
   title: string;
   subtitle?: string;
-  index?: string;
   className?: string;
 };
 
-export function SectionHeading({title, subtitle, index, className}: SectionHeadingProps) {
+export function SectionHeading({title, subtitle, className}: SectionHeadingProps) {
   return (
-    <div className={cn('mb-10 md:mb-12', className)}>
-      <div className="flex items-end justify-between gap-6 border-b border-white/10 pb-5">
-        <div className="flex min-w-0 items-baseline gap-3 md:gap-5">
-          {index && <span className="shrink-0 font-mono text-[11px] tracking-[0.2em] text-brand-400">{index}</span>}
-          <h2 className="truncate text-3xl font-semibold leading-none tracking-[-0.04em] md:text-5xl">{title}</h2>
-        </div>
+    <div className={cn('mb-8 md:mb-10', className)}>
+      <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-2 pb-4">
+        <h2 className="text-3xl font-semibold leading-none tracking-[-0.04em] md:text-4xl">{title}</h2>
         {subtitle && (
-          <p className="hidden max-w-[26ch] text-right font-mono text-[10px] uppercase leading-relaxed tracking-[0.2em] text-white/45 md:block">
-            {subtitle}
-          </p>
+          <p className="max-w-[38ch] font-mono text-[11px] leading-relaxed text-white/50 md:text-right">{subtitle}</p>
         )}
+        <span aria-hidden className="rule-draw absolute inset-x-0 bottom-0 h-px bg-white/10" />
       </div>
-      {subtitle && (
-        <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-white/45 md:hidden">{subtitle}</p>
-      )}
     </div>
   );
 }

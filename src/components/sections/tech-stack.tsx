@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import {useTranslations} from 'next-intl';
 import {SiSharp, SiCplusplus, SiDotnet, SiGit, SiGithub, SiLinux, SiHtml5} from 'react-icons/si';
@@ -25,7 +25,7 @@ function TechItemLabel({item}: {item: TechItem}) {
   const Icon = icons[item.icon];
   const content = (
     <>
-      {Icon && <Icon className="h-3.5 w-3.5 shrink-0" />}
+      {Icon && <Icon className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:scale-110" />}
       <span className="whitespace-nowrap">{t(item.key)}</span>
     </>
   );
@@ -61,7 +61,7 @@ export function TechStack() {
     <section className="border-y border-white/10 py-5">
       <div className="shell flex flex-col gap-4 md:flex-row md:items-center">
         <div className="flex shrink-0 items-center gap-3 md:w-52">
-          <span className="kicker">{t('heading')}</span>
+          <span className="label">{t('heading')}</span>
           <span className="h-px flex-1 bg-white/10 md:hidden" />
         </div>
 
@@ -74,9 +74,6 @@ export function TechStack() {
           </div>
         </div>
 
-        <span className="hidden shrink-0 font-mono text-[10px] uppercase tracking-[0.2em] text-white/25 md:block">
-          {String(techStack.length).padStart(2, '0')} items
-        </span>
       </div>
     </section>
   );

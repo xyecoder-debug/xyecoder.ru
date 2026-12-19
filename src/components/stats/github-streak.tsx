@@ -65,19 +65,26 @@ export function GitHubStreak({streak, contributions}: GitHubStreakProps) {
         <p className="text-xs text-white/60 mt-1">{t('streakDays')}</p>
 
         <div className="mt-auto pt-4">
-          <div className="flex items-end gap-1 h-14" dir="ltr">
-            {recent.map((value, i) => (
-              <div
-                key={i}
-                className="flex-1 rounded-t-sm"
-                style={{
-                  height: `${Math.max((value / peak) * 100, 4)}%`,
-                  backgroundColor: value > 0 ? '#10B981' : 'rgba(255,255,255,0.12)',
-                  opacity: value > 0 ? 0.35 + (value / peak) * 0.65 : 1,
-                }}
-              />
-            ))}
-          </div>
+          <motion.div
+            initial={{clipPath: 'inset(100% 0 0 0)'}}
+            whileInView={{clipPath: 'inset(0 0 0 0)'}}
+            viewport={{once: true, margin: '0px 0px -10% 0px'}}
+            transition={{duration: 0.7, ease: [0.16, 1, 0.3, 1]}}
+          >
+            <div className="flex items-end gap-1 h-14" dir="ltr">
+              {recent.map((value, i) => (
+                <div
+                  key={i}
+                  className="flex-1 rounded-t-sm"
+                  style={{
+                    height: `${Math.max((value / peak) * 100, 4)}%`,
+                    backgroundColor: value > 0 ? '#10B981' : 'rgba(255,255,255,0.12)',
+                    opacity: value > 0 ? 0.35 + (value / peak) * 0.65 : 1,
+                  }}
+                />
+              ))}
+            </div>
+          </motion.div>
         </div>
 
         <p className="text-xs text-white/45 mt-3 leading-relaxed">

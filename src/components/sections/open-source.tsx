@@ -20,9 +20,9 @@ export async function OpenSource({locale}: {locale: string}) {
   ];
 
   return (
-    <section id="openSource" className="py-16 md:py-24">
+    <section id="openSource" className="py-14 md:py-20">
       <div className="shell">
-        <SectionHeading index="03" title={t('heading')} subtitle={t('subtitle')} />
+        <SectionHeading title={t('heading')} subtitle={t('subtitle')} />
 
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
@@ -44,7 +44,7 @@ export async function OpenSource({locale}: {locale: string}) {
                   <p className="numeral text-4xl leading-none text-white md:text-5xl">
                     {String(figure.value).padStart(2, '0')}
                   </p>
-                  <p className="mt-2 font-mono text-[9px] uppercase leading-relaxed tracking-[0.18em] text-white/35">
+                  <p className="mt-2 font-mono text-[10px] leading-relaxed tracking-[0.04em] text-white/40">
                     {figure.label}
                   </p>
                 </div>
@@ -54,12 +54,12 @@ export async function OpenSource({locale}: {locale: string}) {
 
           <div className="lg:col-span-7">
             <div className="flex items-baseline justify-between gap-4 border-b border-white/10 pb-3">
-              <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/40">{t('recent')}</h3>
+              <h3 className="font-mono text-[10px] tracking-[0.02em] text-white/40">{t('recent')}</h3>
               <a
                 href={prSearchUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.18em] text-brand-400 transition-colors hover:text-brand-300"
+                className="inline-flex items-center gap-1 font-mono text-[10px] tracking-[0.02em] text-brand-400 transition-colors hover:text-brand-300"
               >
                 {t('allPrs', {count: merged.total})}
                 <ArrowUpRight className="h-3 w-3" />

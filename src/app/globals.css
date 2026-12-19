@@ -746,18 +746,6 @@ html[data-theme='light'] [class*='hover:border-white']:hover {
   opacity: 1;
 }
 
-/* Playground canvas */
-.playground-canvas {
-  image-rendering: pixelated;
-  cursor: crosshair;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-  background-size: 12px 12px;
-}
-
-html[data-theme='light'] .playground-canvas {
-  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .page-enter {
     animation: none;
@@ -845,4 +833,79 @@ html[data-theme='light'] .outline-ink {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.06em;
+}
+
+.label {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+@keyframes project-cover-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+.project-cover-in {
+  animation: project-cover-in 0.35s ease-out;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Section rule draws itself as it enters the viewport (progressive
+   enhancement: without scroll timelines it is simply a static hairline). */
+@keyframes rule-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.rule-draw {
+  transform-origin: left;
+}
+
+@supports (animation-timeline: view()) {
+  .rule-draw {
+    animation: rule-draw linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+  }
+}
+
+/* Heatmap cells lift slightly under the pointer. */
+.heat-cell {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.heat-cell:hover {
+  transform: scale(1.3);
+}
+
+@keyframes preview-info-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.preview-info-in {
+  animation: preview-info-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-pre-hidden {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .rule-draw,
+  .preview-info-in {
+    animation: none;
+  }
+  .heat-cell:hover {
+    transform: none;
+  }
 }

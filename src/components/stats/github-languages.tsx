@@ -2,6 +2,7 @@
 
 import {useState, useRef, type MouseEvent} from 'react';
 import {useTranslations} from 'next-intl';
+import {motion} from 'framer-motion';
 import type {GitHubLanguage} from '@/data/stats-types';
 import {AnimatedReveal} from '@/components/ui/animated-reveal';
 import {StatCard} from '@/components/ui/stat-card';
@@ -48,10 +49,14 @@ export function GitHubLanguages({languages}: {languages: GitHubLanguage[]}) {
           <p className="text-xs text-white/40">{t('languagesEmpty')}</p>
         ) : (
           <>
-            <div
-              className="h-2.5 rounded-full overflow-hidden flex mb-4"
+            <motion.div
+              className="h-2.5 rounded-full overflow-hidden flex mb-4 origin-left"
               data-no-follower
               onMouseLeave={() => setTooltip(null)}
+              initial={{scaleX: 0}}
+              whileInView={{scaleX: 1}}
+              viewport={{once: true, margin: '0px 0px -10% 0px'}}
+              transition={{duration: 0.8, ease: [0.16, 1, 0.3, 1]}}
             >
               {languages.map((lang, i) => (
                 <div
@@ -59,9 +64,13 @@ export function GitHubLanguages({languages}: {languages: GitHubLanguage[]}) {
                   className="h-full first:rounded-l-full last:rounded-r-full transition-opacity hover:opacity-80 cursor-default"
                   style={{width: `${lang.percentage}%`, backgroundColor: swatch(i)}}
                   onMouseEnter={(e) => handleSegmentHover(e, lang, swatch(i))}
+                  onPointerDown={(e) => {
+                    handleSegmentHover(e, lang, swatch(i));
+                    window.setTimeout(() => setTooltip(null), 2500);
+                  }}
                 />
               ))}
-            </div>
+            </motion.div>
 
             <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
               {languages.map((lang, i) => (

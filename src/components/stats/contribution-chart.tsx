@@ -1,7 +1,8 @@
 'use client';
 
-import {useState, useRef, type MouseEvent} from 'react';
+import {useEffect, useRef, useState, type MouseEvent} from 'react';
 import {useLocale, useTranslations} from 'next-intl';
+import {motion} from 'framer-motion';
 import {useCountUp} from '@/hooks/use-count-up';
 import {AnimatedReveal} from '@/components/ui/animated-reveal';
 import {StatCard} from '@/components/ui/stat-card';
@@ -38,6 +39,29 @@ export function ContributionChart({days}: {days: Day[]}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [tooltip, setTooltip] = useState<TooltipData | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function clearHideTimeout() {
+    if (hideTimeoutRef.current) {
+      clearTimeout(hideTimeoutRef.current);
+      hideTimeoutRef.current = null;
+    }
+  }
+
+  function scheduleHide() {
+    clearHideTimeout();
+    hideTimeoutRef.current = setTimeout(() => {
+      setTooltip(null);
+      setHoveredIndex(null);
+      hideTimeoutRef.current = null;
+    }, 2500);
+  }
+
+  useEffect(() => {
+    return () => {
+      clearHideTimeout();
+    };
+  }, []);
 
   const recent = days.slice(-WINDOW_DAYS);
   const recentTotal = recent.reduce((sum, day) => sum + day.count, 0);
@@ -62,6 +86,12 @@ export function ContributionChart({days}: {days: Day[]}) {
       x: rect.left + rect.width / 2 - containerRect.left,
       y: rect.top - containerRect.top,
     });
+    // On touch there is no reliable mouseleave, so auto-hide after a delay.
+    if (e.type === 'pointerdown') {
+      scheduleHide();
+    } else {
+      clearHideTimeout();
+    }
   }
 
   const stats = [
@@ -88,12 +118,19 @@ export function ContributionChart({days}: {days: Day[]}) {
         </div>
 
         <div className="flex-1 flex flex-col justify-center">
+          <motion.div
+            initial={{clipPath: 'inset(0 100% 0 0)'}}
+            whileInView={{clipPath: 'inset(0 0 0 0)'}}
+            viewport={{once: true, margin: '0px 0px -10% 0px'}}
+            transition={{duration: 0.9, ease: [0.16, 1, 0.3, 1]}}
+          >
           <svg
             viewBox={`0 0 ${svgWidth} ${CHART_HEIGHT}`}
             className="w-full h-auto"
             preserveAspectRatio="none"
             data-no-follower
             onMouseLeave={() => {
+              clearHideTimeout();
               setTooltip(null);
               setHoveredIndex(null);
             }}
@@ -117,7 +154,7 @@ export function ContributionChart({days}: {days: Day[]}) {
               const colX = i * (BAR_WIDTH + BAR_GAP);
               const isHovered = hoveredIndex === i;
               return (
-                <g key={day.date} onMouseEnter={(e) => handleBarEnter(e, day, i)}>
+                <g key={day.date} onMouseEnter={(e) => handleBarEnter(e, day, i)} onPointerDown={(e) => handleBarEnter(e, day, i)}>
                   <rect x={colX} y={0} width={BAR_WIDTH} height={CHART_HEIGHT} fill="transparent" />
                   <rect
                     x={colX}
@@ -135,6 +172,7 @@ export function ContributionChart({days}: {days: Day[]}) {
               );
             })}
           </svg>
+          </motion.div>
           {recent.length > 0 && (
             <div className="flex justify-between mt-1.5 text-xs font-mono text-white/50" dir="ltr">
               <span>{formatShortDate(recent[0].date, locale)}</span>
