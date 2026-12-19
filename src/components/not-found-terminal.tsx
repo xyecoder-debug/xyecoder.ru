@@ -1,6 +1,6 @@
 'use client';
 
-import {useState, useEffect} from 'react';
+import {useState, useEffect, useRef} from 'react';
 import {motion} from 'framer-motion';
 import {siteConfig} from '@/config/site';
 import {useMotion} from '@/hooks/use-motion';
@@ -43,6 +43,13 @@ export function NotFoundTerminal({homeHref}: Props) {
   const [visibleCount, setVisibleCount] = useState(0);
   const [showGhost, setShowGhost] = useState(false);
   const [pid, setPid] = useState<number | null>(null);
+  // The reveal runs once; later mode changes retime only the next step, never
+  // rewind lines that are already visible.
+  const durationRef = useRef(durationScale);
+
+  useEffect(() => {
+    durationRef.current = durationScale;
+  }, [durationScale]);
 
   useEffect(() => {
     setPid(Math.floor(Math.random() * 65535));
@@ -50,20 +57,23 @@ export function NotFoundTerminal({homeHref}: Props) {
 
   useEffect(() => {
     let i = 0;
+    let stepTimer: ReturnType<typeof setTimeout> | null = null;
     let ghostTimer: ReturnType<typeof setTimeout> | null = null;
-    const interval = setInterval(() => {
+    function step() {
       i++;
       setVisibleCount(i);
       if (i >= LINES.length) {
-        clearInterval(interval);
-        ghostTimer = setTimeout(() => setShowGhost(true), 300 * durationScale);
+        ghostTimer = setTimeout(() => setShowGhost(true), 300 * durationRef.current);
+        return;
       }
-    }, 120 * durationScale);
+      stepTimer = setTimeout(step, 120 * durationRef.current);
+    }
+    stepTimer = setTimeout(step, 120 * durationRef.current);
     return () => {
-      clearInterval(interval);
+      if (stepTimer) clearTimeout(stepTimer);
       if (ghostTimer) clearTimeout(ghostTimer);
     };
-  }, [durationScale]);
+  }, []);
 
   return (
     <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center px-4 py-16">

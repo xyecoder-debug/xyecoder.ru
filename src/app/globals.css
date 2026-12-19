@@ -373,6 +373,10 @@ html[data-motion-level='minimal'] .cat-breathe {
   animation-duration: 7s;
 }
 
+html[data-motion-level='minimal'] .cat-z {
+  animation-duration: 4s;
+}
+
 html[data-motion-level='minimal'] .cat-pop {
   animation: none;
 }
@@ -494,6 +498,11 @@ html[data-motion-level='minimal'] .cat-heart {
   50% {
     opacity: 0.4;
   }
+}
+
+html[data-motion-level='minimal'] .blueprint-bg svg * {
+  animation-duration: 12s;
+  opacity: 1;
 }
 
 [dir="rtl"] .tracking-wider,
