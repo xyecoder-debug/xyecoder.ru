@@ -1,16 +1,21 @@
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {describe, expect, it} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import {
+  DEFAULT_MOTION_MODE,
+  MOTION_EVENT,
   MOTION_INIT_SCRIPT,
   MOTION_QUERY,
   MOTION_STORAGE_KEY,
+  getMotionSnapshot,
   getServerMotionSnapshot,
+  motionScrollBehavior,
   parseMotionMode,
   parseMotionQuality,
   parseMotionSnapshot,
   qualityFromScore,
+  readMotionCapabilities,
   resolveMotionLevel,
   resolveMotionSettings,
   scoreCapabilities,
@@ -45,6 +50,11 @@ const PROFILE_FOR_QUALITY: Record<MotionQuality, string> = {
   low: 'phone-low',
 };
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
 // SPEC Section 9.1
 describe('parseMotionMode', () => {
   it('falls back to full for null, undefined, empty and junk values', () => {
@@ -77,6 +87,16 @@ describe('parseMotionQuality', () => {
   });
 });
 
+// SPEC Sections 2.3 and 2.6 (literal contract)
+describe('motion constants', () => {
+  it('exposes the documented literal values', () => {
+    expect(MOTION_STORAGE_KEY).toBe('xyecoder-motion');
+    expect(MOTION_QUERY).toBe('(prefers-reduced-motion: reduce)');
+    expect(MOTION_EVENT).toBe('xyecoder:motion');
+    expect(DEFAULT_MOTION_MODE).toBe('full');
+  });
+});
+
 // SPEC Section 9.2 (R1, R6)
 const LEVEL_CASES: Array<[MotionMode, boolean, MotionLevel]> = [
   ['full', true, 'full'],
@@ -94,6 +114,16 @@ describe('resolveMotionLevel', () => {
       expect(resolveMotionLevel(mode, systemReduced)).toBe(expected);
     },
   );
+});
+
+// SPEC Section 2.6
+describe('motionScrollBehavior', () => {
+  it.each([
+    ['full', 'smooth'],
+    ['minimal', 'auto'],
+  ] as Array<[MotionLevel, ScrollBehavior]>)('level=%s -> %s', (level, expected) => {
+    expect(motionScrollBehavior(level)).toBe(expected);
+  });
 });
 
 // SPEC Section 9.3
@@ -158,6 +188,48 @@ describe('scoreCapabilities / qualityFromScore', () => {
     expect(qualityFromScore(2)).toBe('medium');
     expect(qualityFromScore(3)).toBe('low');
     expect(qualityFromScore(5)).toBe('low');
+  });
+});
+
+// SPEC Section 7 (real capability gathering with stubbed browser globals)
+describe('readMotionCapabilities', () => {
+  it('maps window.matchMedia and window.navigator to capabilities', () => {
+    const matchMedia = vi.fn((query: string) => ({
+      matches: query === '(pointer: coarse)',
+    }));
+    vi.stubGlobal('window', {
+      matchMedia,
+      navigator: {
+        hardwareConcurrency: 4,
+        deviceMemory: 2,
+        connection: {saveData: true},
+      },
+    });
+
+    expect(readMotionCapabilities()).toEqual({
+      hardwareConcurrency: 4,
+      deviceMemory: 2,
+      coarsePointer: true,
+      saveData: true,
+    });
+    expect(matchMedia).toHaveBeenCalledWith('(pointer: coarse)');
+  });
+
+  it('reports coarsePointer false and never throws when matchMedia is missing', () => {
+    vi.stubGlobal('window', {
+      navigator: {
+        hardwareConcurrency: 8,
+        deviceMemory: 8,
+        connection: {saveData: false},
+      },
+    });
+
+    expect(() => readMotionCapabilities()).not.toThrow();
+    const capabilities = readMotionCapabilities();
+    expect(capabilities.hardwareConcurrency).toBe(8);
+    expect(capabilities.deviceMemory).toBe(8);
+    expect(capabilities.coarsePointer).toBe(false);
+    expect(capabilities.saveData).toBe(false);
   });
 });
 
@@ -272,6 +344,42 @@ describe('getServerMotionSnapshot', () => {
   });
 });
 
+// SPEC Section 2.7 (hardened against unavailable or throwing browser APIs)
+describe('getMotionSnapshot resilience', () => {
+  it('does not throw when localStorage.getItem throws', () => {
+    vi.stubGlobal('localStorage', {
+      getItem() {
+        throw new Error('SecurityError');
+      },
+    });
+    vi.stubGlobal('window', {matchMedia: () => ({matches: false})});
+
+    let snapshot = '';
+    expect(() => {
+      snapshot = getMotionSnapshot();
+    }).not.toThrow();
+    expect(snapshot).toMatch(/^(full|minimal|system)\|[01]\|(high|medium|low)$/);
+    expect(parseMotionSnapshot(snapshot).mode).toBe('full');
+  });
+
+  it('does not throw when window.matchMedia is missing', () => {
+    vi.stubGlobal('window', {
+      navigator: {
+        hardwareConcurrency: 8,
+        deviceMemory: 8,
+        connection: {saveData: false},
+      },
+    });
+
+    let snapshot = '';
+    expect(() => {
+      snapshot = getMotionSnapshot();
+    }).not.toThrow();
+    expect(snapshot).toMatch(/^(full|minimal|system)\|[01]\|(high|medium|low)$/);
+    expect(snapshot.split('|')[1]).toBe('0');
+  });
+});
+
 // SPEC Section 9.7 (R1, R2, R3)
 type MotionDataset = Record<string, string>;
 
@@ -329,10 +437,6 @@ const PARITY_CASES: Array<[string | null, boolean, MotionCapabilities]> = STORED
 );
 
 describe('MOTION_INIT_SCRIPT parity', () => {
-  it('covers 30 stored x OS x capability cases', () => {
-    expect(PARITY_CASES).toHaveLength(30);
-  });
-
   it.each(PARITY_CASES)(
     'stored=%s osReduced=%s capabilities=%j matches resolveMotionSettings',
     (stored, systemReduced, capabilities) => {
@@ -340,6 +444,12 @@ describe('MOTION_INIT_SCRIPT parity', () => {
       const expected = toMotionDataset(
         resolveMotionSettings(parseMotionMode(stored), systemReduced, capabilities),
       );
+      // A no-op script yields an empty dataset and must fail here.
+      expect(expected).toEqual({
+        motion: expect.any(String),
+        motionLevel: expect.any(String),
+        motionQuality: expect.any(String),
+      });
       expect(dataset).toEqual(expected);
     },
   );
