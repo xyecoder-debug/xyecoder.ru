@@ -3,7 +3,7 @@
 import {useState, useEffect} from 'react';
 import {motion} from 'framer-motion';
 import {useLocale} from 'next-intl';
-import {useHydratedReducedMotion} from '@/hooks/use-hydrated-reduced-motion';
+import {useMotion} from '@/hooks/use-motion';
 
 const FAKE_STACK = [
   'at mass_produce_bugs (webpack:///src/lib/oops.ts:1337:0)',
@@ -34,23 +34,18 @@ type Props = {
 
 export default function ErrorPage({error, reset}: Props) {
   const locale = useLocale();
-  const prefersReduced = useHydratedReducedMotion();
+  const {reduced, durationScale} = useMotion();
   const [glitching, setGlitching] = useState(false);
   const [showContent, setShowContent] = useState(false);
 
   useEffect(() => {
-    if (prefersReduced) {
-      setShowContent(true);
-      return;
-    }
-
     setGlitching(true);
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       setGlitching(false);
       setShowContent(true);
-    }, 1500);
-    return () => clearTimeout(t);
-  }, [prefersReduced]);
+    }, 1500 * durationScale);
+    return () => clearTimeout(timer);
+  }, [durationScale]);
 
   const [digest, setDigest] = useState(error.digest ?? null);
 
@@ -67,19 +62,19 @@ export default function ErrorPage({error, reset}: Props) {
           className="absolute inset-0 z-50 pointer-events-none"
           initial={{opacity: 1}}
           animate={{opacity: 0}}
-          transition={{duration: 1.5}}
+          transition={{duration: 1.5 * durationScale}}
         >
-          {Array.from({length: 12}).map((_, i) => (
+          {Array.from({length: reduced ? 4 : 12}).map((_, i) => (
             <motion.div
               key={i}
               className="absolute h-[2px] bg-red-500/60 w-full"
-              style={{top: `${(i / 12) * 100}%`}}
+              style={{top: `${(i / (reduced ? 4 : 12)) * 100}%`}}
               animate={{
                 x: [0, Math.random() * 40 - 20, 0, Math.random() * -30, 0],
                 opacity: [0.8, 0.3, 0.9, 0.1, 0],
                 scaleX: [1, 1.3, 0.8, 1.1, 1],
               }}
-              transition={{duration: 1.5, ease: 'easeInOut'}}
+              transition={{duration: 1.5 * durationScale, ease: 'easeInOut'}}
             />
           ))}
         </motion.div>
@@ -88,9 +83,9 @@ export default function ErrorPage({error, reset}: Props) {
       <div className="w-full max-w-2xl">
         {showContent && (
           <motion.div
-            initial={prefersReduced ? false : {opacity: 0, scale: 0.98}}
+            initial={{opacity: 0, scale: 0.98}}
             animate={{opacity: 1, scale: 1}}
-            transition={{duration: 0.4}}
+            transition={{duration: 0.4 * durationScale}}
           >
             <div className="rounded-lg border border-red-500/20 bg-black/60 backdrop-blur-sm overflow-hidden shadow-2xl shadow-red-500/10">
               <div className="flex items-center gap-2 px-4 py-3 border-b border-red-500/20 bg-red-500/5">

@@ -175,6 +175,11 @@
     "themeDescription": "Dark or light appearance of the site.",
     "crt": "CRT effect",
     "crtDescription": "Scanlines and flicker over the page.",
+    "motion": "Animations",
+    "motionDescription": "Full, minimal or system motion mode.",
+    "motionFull": "Full",
+    "motionMinimal": "Minimal",
+    "motionSystem": "System",
     "hint": "Easter egg: open or close with"
   },
   "palette": {
@@ -184,6 +189,9 @@
     "sectionHint": "section",
     "theme": "Toggle theme",
     "crt": "CRT effect",
+    "motionFull": "Animations: full mode",
+    "motionMinimal": "Animations: minimal mode",
+    "motionSystem": "Animations: system mode",
     "warp": "Space: UFO warp",
     "cat": "Feed the cat",
     "language": "Switch language",

@@ -1,26 +1,8 @@
 'use client';
 
-import {useSyncExternalStore} from 'react';
+import {useMotion} from '@/hooks/use-motion';
 
-const QUERY = '(prefers-reduced-motion: reduce)';
-
-function subscribe(onChange: () => void) {
-  const query = window.matchMedia(QUERY);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
-function getSnapshot() {
-  return window.matchMedia(QUERY).matches;
-}
-
-// SSR and the first client render must agree; the real value is applied after
-// hydration via useSyncExternalStore, so reduced-motion users never trigger a
-// hydration mismatch.
-function getServerSnapshot() {
-  return false;
-}
-
+// Deprecated wrapper kept for compatibility: new code uses useMotion() directly.
 export function useHydratedReducedMotion() {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  return useMotion().reduced;
 }

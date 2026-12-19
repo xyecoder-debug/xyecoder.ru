@@ -1,27 +1,24 @@
 'use client';
 
 import {useState, useEffect, useRef, useCallback} from 'react';
+import {useMotion} from '@/hooks/use-motion';
 
 export function useCountUp(target: number, duration = 2000) {
   const [count, setCount] = useState(0);
   const [hasAnimated, setHasAnimated] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const {durationScale} = useMotion();
+  const effectiveDuration = duration * durationScale;
 
   const animate = useCallback(() => {
     if (hasAnimated) return;
     setHasAnimated(true);
 
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      setCount(target);
-      return;
-    }
-
     const startTime = performance.now();
 
     function step(currentTime: number) {
       const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
+      const progress = Math.min(elapsed / effectiveDuration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
       setCount(Math.round(eased * target));
 
@@ -33,7 +30,7 @@ export function useCountUp(target: number, duration = 2000) {
     }
 
     requestAnimationFrame(step);
-  }, [target, duration, hasAnimated]);
+  }, [target, effectiveDuration, hasAnimated]);
 
   useEffect(() => {
     const el = ref.current;

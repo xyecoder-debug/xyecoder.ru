@@ -6,7 +6,7 @@ import {motion, useInView, useScroll, useSpring} from 'framer-motion';
 import {Terminal, Code2, ShieldCheck, Network} from 'lucide-react';
 import {journeyEntries, type JourneyEntry} from '@/config/journey';
 import {SectionHeading} from '@/components/ui/section-heading';
-import {useHydratedReducedMotion} from '@/hooks/use-hydrated-reduced-motion';
+import {useMotion} from '@/hooks/use-motion';
 
 const icons = {
   terminal: Terminal,
@@ -19,9 +19,12 @@ const icons = {
 export function Journey() {
   const t = useTranslations('journey');
   const timelineRef = useRef<HTMLDivElement>(null);
-  const reducedMotion = useHydratedReducedMotion();
+  const {reduced} = useMotion();
   const {scrollYProgress} = useScroll({target: timelineRef, offset: ['start 55%', 'end 55%']});
-  const fill = useSpring(scrollYProgress, {stiffness: 140, damping: 30, restDelta: 0.001});
+  const fill = useSpring(
+    scrollYProgress,
+    reduced ? {stiffness: 400, damping: 40, restDelta: 0.001} : {stiffness: 140, damping: 30, restDelta: 0.001},
+  );
 
   return (
     <section id="path" className="py-14 md:py-20">
@@ -33,7 +36,7 @@ export function Journey() {
           <motion.div
             aria-hidden
             className="absolute start-[15px] top-4 bottom-4 w-px origin-top bg-gradient-to-b from-brand-400 via-brand-500 to-brand-500/40"
-            style={{scaleY: reducedMotion ? 1 : fill}}
+            style={{scaleY: fill}}
           />
           {journeyEntries.map((entry, i) => (
             <JourneyItem key={entry.key} entry={entry} index={i} />
@@ -46,6 +49,7 @@ export function Journey() {
 
 function JourneyItem({entry, index}: {entry: JourneyEntry; index: number}) {
   const t = useTranslations('journey');
+  const {durationScale} = useMotion();
   const ref = useRef<HTMLDivElement>(null);
   const active = useInView(ref, {margin: '-45% 0px -45% 0px'});
   const Icon = icons[entry.icon ?? 'code'];
@@ -56,11 +60,11 @@ function JourneyItem({entry, index}: {entry: JourneyEntry; index: number}) {
       initial={{opacity: 0, x: -20}}
       whileInView={{opacity: 1, x: 0}}
       viewport={{once: true, margin: '0px 0px 80px 0px'}}
-      transition={{duration: 0.4, delay: index * 0.1}}
+      transition={{duration: 0.4 * durationScale, delay: index * 0.1 * durationScale}}
       className="relative ps-12 pb-14 last:pb-0"
     >
       <div
-        className={`absolute start-0 top-0 flex h-8 w-8 items-center justify-center border transition-all duration-300 motion-reduce:transition-none ${
+        className={`journey-node absolute start-0 top-0 flex h-8 w-8 items-center justify-center border transition-all duration-300 ${
           active
             ? 'border-brand-400 bg-brand-400 shadow-[0_0_18px_rgba(16,185,129,0.28)]'
             : 'border-white/15 bg-black'

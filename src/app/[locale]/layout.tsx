@@ -14,6 +14,8 @@ import {SiteEffects} from '@/components/site-effects';
 import {SpotlightTracker} from '@/components/spotlight-tracker';
 import {PageTransition} from '@/components/page-transition';
 import {CommandPalette} from '@/components/command-palette';
+import {MotionSync} from '@/components/motion-sync';
+import {MOTION_INIT_SCRIPT} from '@/lib/motion';
 import NextTopLoader from 'nextjs-toploader';
 import {siteConfig} from '@/config/site';
 import '@/app/globals.css';
@@ -115,6 +117,7 @@ export default async function LocaleLayout({children, params}: Props) {
             __html: `(function(){try{var d=document.documentElement;if(localStorage.getItem('xyecoder-theme')==='light')d.dataset.theme='light';if(localStorage.getItem('xyecoder-crt')==='on')d.dataset.crt='on';}catch(e){}})();`,
           }}
         />
+        <script dangerouslySetInnerHTML={{__html: MOTION_INIT_SCRIPT}} />
         <script
           dangerouslySetInnerHTML={{__html: `console.log("%c xyecoder.ru %c\\n\\nДизайн и структура вдохновлены открытым портфолио stosiu.dev (Stosiu/nextjs-developer-portfolio).\\nИсходная лицензия: MIT.\\n\\nСобрано на Next.js, Tailwind CSS и Framer Motion.\\n\\n%cv${process.env.NEXT_PUBLIC_COMMIT_SHA}", "color:#10B981;font-size:20px;font-weight:bold", "color:#a1a1aa;font-size:12px", "color:#555;font-size:10px")`}}
         />
@@ -124,6 +127,7 @@ export default async function LocaleLayout({children, params}: Props) {
         <NextTopLoader color="#10B981" height={2} showSpinner={false} shadow={false} />
         <NuqsAdapter>
           <NextIntlClientProvider messages={messages}>
+            <MotionSync />
             <PageTransition>{children}</PageTransition>
             <ContextMenu />
             <EasterEggSettings />

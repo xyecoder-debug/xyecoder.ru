@@ -2,6 +2,7 @@
 
 import type {ReactNode} from 'react';
 import {motion, AnimatePresence} from 'framer-motion';
+import {useMotion} from '@/hooks/use-motion';
 
 type ChartTooltipProps = {
   children: ReactNode;
@@ -11,6 +12,7 @@ type ChartTooltipProps = {
 };
 
 export function ChartTooltip({children, x, y, visible}: ChartTooltipProps) {
+  const {durationScale} = useMotion();
   return (
     <AnimatePresence>
       {visible && (
@@ -18,7 +20,7 @@ export function ChartTooltip({children, x, y, visible}: ChartTooltipProps) {
           initial={{opacity: 0, y: 2}}
           animate={{opacity: 1, y: 0}}
           exit={{opacity: 0}}
-          transition={{duration: 0.15}}
+          transition={{duration: 0.15 * durationScale}}
           className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full px-2.5 py-1.5 rounded-md bg-zinc-900 border border-white/10 shadow-lg text-xs whitespace-nowrap"
           style={{left: x, top: y - 6}}
         >

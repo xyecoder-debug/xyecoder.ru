@@ -8,6 +8,7 @@ import {AnimatedReveal} from '@/components/ui/animated-reveal';
 import {StatCard} from '@/components/ui/stat-card';
 import {ChartTooltip} from '@/components/ui/chart-tooltip';
 import {formatCompact, formatShortDate, formatWeekdayDate} from '@/lib/format';
+import {useMotion} from '@/hooks/use-motion';
 
 const BAR_WIDTH = 8;
 const BAR_GAP = 2;
@@ -40,6 +41,7 @@ export function ContributionChart({days}: {days: Day[]}) {
   const [tooltip, setTooltip] = useState<TooltipData | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const {durationScale} = useMotion();
 
   function clearHideTimeout() {
     if (hideTimeoutRef.current) {
@@ -122,7 +124,7 @@ export function ContributionChart({days}: {days: Day[]}) {
             initial={{clipPath: 'inset(0 100% 0 0)'}}
             whileInView={{clipPath: 'inset(0 0 0 0)'}}
             viewport={{once: true, margin: '0px 0px -10% 0px'}}
-            transition={{duration: 0.9, ease: [0.16, 1, 0.3, 1]}}
+            transition={{duration: 0.9 * durationScale, ease: [0.16, 1, 0.3, 1]}}
           >
           <svg
             viewBox={`0 0 ${svgWidth} ${CHART_HEIGHT}`}

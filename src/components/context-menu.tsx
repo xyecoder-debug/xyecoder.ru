@@ -2,6 +2,7 @@
 
 import {useState, useEffect, useCallback, useRef} from 'react';
 import {motion, AnimatePresence} from 'framer-motion';
+import {useMotion} from '@/hooks/use-motion';
 
 const messages = [
   {cmd: 'sudo inspect --source', out: 'Permission denied. Nice try though.'},
@@ -17,6 +18,7 @@ const messages = [
 export function ContextMenu() {
   const [menu, setMenu] = useState<{x: number; y: number; msg: typeof messages[0]} | null>(null);
   const indexRef = useRef(0);
+  const {durationScale} = useMotion();
 
   const close = useCallback(() => setMenu(null), []);
 
@@ -58,7 +60,7 @@ export function ContextMenu() {
           initial={{opacity: 0, scale: 0.9, y: -4}}
           animate={{opacity: 1, scale: 1, y: 0}}
           exit={{opacity: 0, scale: 0.95, y: -2}}
-          transition={{duration: 0.15}}
+          transition={{duration: 0.15 * durationScale}}
           className="fixed z-[99999] pointer-events-none"
           style={{left: menu.x, top: menu.y}}
         >

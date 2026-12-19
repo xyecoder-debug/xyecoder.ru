@@ -9,6 +9,7 @@ import {useQueryState, parseAsArrayOf, parseAsString, parseAsInteger} from 'nuqs
 import {Search, X, Clock, ChevronLeft, ChevronRight} from 'lucide-react';
 import {Badge} from '@/components/ui/badge';
 import type {ThoughtMeta} from '@/lib/thoughts';
+import {useMotion} from '@/hooks/use-motion';
 
 const PAGE_SIZE = 12;
 const MotionLink = motion.create(Link);
@@ -19,6 +20,7 @@ type Props = {
 
 export function ThoughtsList({thoughts}: Props) {
   const t = useTranslations('thoughts');
+  const {durationScale} = useMotion();
   const [query, setQuery] = useQueryState('q', parseAsString.withDefault(''));
   const [activeTags, setActiveTags] = useQueryState('tag', parseAsArrayOf(parseAsString, ',').withDefault([]));
   const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
@@ -135,7 +137,7 @@ export function ThoughtsList({thoughts}: Props) {
               initial={{opacity: 0, y: 20}}
               animate={{opacity: 1, y: 0}}
               exit={{opacity: 0, y: -10}}
-              transition={{delay: i * 0.05, duration: 0.2}}
+              transition={{delay: i * 0.05 * durationScale, duration: 0.2 * durationScale}}
               className="group block p-5 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/[0.12] transition-all cursor-pointer overflow-hidden"
             >
               <div className="flex gap-5">
