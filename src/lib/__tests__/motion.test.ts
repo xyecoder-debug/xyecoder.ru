@@ -347,12 +347,26 @@ describe('getServerMotionSnapshot', () => {
 // SPEC Section 2.7 (hardened against unavailable or throwing browser APIs)
 describe('getMotionSnapshot resilience', () => {
   it('does not throw when localStorage.getItem throws', () => {
-    vi.stubGlobal('localStorage', {
+    const throwingStorage = {
       getItem() {
         throw new Error('SecurityError');
       },
+    };
+    vi.stubGlobal('localStorage', throwingStorage);
+    vi.stubGlobal('window', {
+      matchMedia: () => ({
+        matches: false,
+        addEventListener() {},
+        removeEventListener() {},
+      }),
+      navigator: {
+        hardwareConcurrency: 8,
+        deviceMemory: 8,
+        connection: {saveData: false},
+      },
+      localStorage: throwingStorage,
+      document: {documentElement: {dataset: {}}},
     });
-    vi.stubGlobal('window', {matchMedia: () => ({matches: false})});
 
     let snapshot = '';
     expect(() => {
@@ -369,6 +383,7 @@ describe('getMotionSnapshot resilience', () => {
         deviceMemory: 8,
         connection: {saveData: false},
       },
+      localStorage: {getItem: () => null},
     });
 
     let snapshot = '';
