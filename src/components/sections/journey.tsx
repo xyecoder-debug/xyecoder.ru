@@ -2,10 +2,11 @@
 
 import {useRef} from 'react';
 import {useTranslations} from 'next-intl';
-import {motion, useInView, useReducedMotion, useScroll, useSpring} from 'framer-motion';
+import {motion, useInView, useScroll, useSpring} from 'framer-motion';
 import {Terminal, Code2, ShieldCheck, Network} from 'lucide-react';
 import {journeyEntries, type JourneyEntry} from '@/config/journey';
 import {SectionHeading} from '@/components/ui/section-heading';
+import {useHydratedReducedMotion} from '@/hooks/use-hydrated-reduced-motion';
 
 const icons = {
   terminal: Terminal,
@@ -18,7 +19,7 @@ const icons = {
 export function Journey() {
   const t = useTranslations('journey');
   const timelineRef = useRef<HTMLDivElement>(null);
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useHydratedReducedMotion();
   const {scrollYProgress} = useScroll({target: timelineRef, offset: ['start 55%', 'end 55%']});
   const fill = useSpring(scrollYProgress, {stiffness: 140, damping: 30, restDelta: 0.001});
 

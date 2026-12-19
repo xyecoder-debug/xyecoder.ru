@@ -1,8 +1,9 @@
 'use client';
 
 import {useState, useEffect} from 'react';
-import {motion, useReducedMotion} from 'framer-motion';
+import {motion} from 'framer-motion';
 import {siteConfig} from '@/config/site';
+import {useHydratedReducedMotion} from '@/hooks/use-hydrated-reduced-motion';
 
 const ASCII_GHOST = `
     .-""""-.
@@ -38,9 +39,9 @@ type Props = {
 };
 
 export function NotFoundTerminal({homeHref}: Props) {
-  const prefersReduced = useReducedMotion();
-  const [visibleCount, setVisibleCount] = useState(prefersReduced ? LINES.length : 0);
-  const [showGhost, setShowGhost] = useState(!!prefersReduced);
+  const prefersReduced = useHydratedReducedMotion();
+  const [visibleCount, setVisibleCount] = useState(0);
+  const [showGhost, setShowGhost] = useState(false);
   const [pid, setPid] = useState<number | null>(null);
 
   useEffect(() => {
@@ -48,7 +49,11 @@ export function NotFoundTerminal({homeHref}: Props) {
   }, []);
 
   useEffect(() => {
-    if (prefersReduced) return;
+    if (prefersReduced) {
+      setVisibleCount(LINES.length);
+      setShowGhost(true);
+      return;
+    }
 
     let i = 0;
     const interval = setInterval(() => {

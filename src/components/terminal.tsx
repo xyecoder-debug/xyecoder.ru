@@ -1,8 +1,9 @@
 ﻿'use client';
 
 import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
-import {AnimatePresence, motion, useReducedMotion} from 'framer-motion';
+import {AnimatePresence, motion} from 'framer-motion';
 import {useTranslations} from 'next-intl';
+import {useHydratedReducedMotion} from '@/hooks/use-hydrated-reduced-motion';
 import {siteConfig} from '@/config/site';
 import {techStack} from '@/config/tech-stack';
 import {projects} from '@/lib/data';
@@ -180,7 +181,7 @@ function TerminalShell({
 export function Terminal({lines, className}: Props) {
   const t = useTranslations('terminal');
   const tTech = useTranslations('tech');
-  const prefersReduced = useReducedMotion() ?? false;
+  const prefersReduced = useHydratedReducedMotion();
 
   const [entries, setEntries] = useState<Entry[]>([]);
   const [progress, setProgress] = useState(0);

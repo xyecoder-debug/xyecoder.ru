@@ -1,8 +1,9 @@
 'use client';
 
 import {useState, useEffect} from 'react';
-import {motion, useReducedMotion} from 'framer-motion';
+import {motion} from 'framer-motion';
 import {useLocale} from 'next-intl';
+import {useHydratedReducedMotion} from '@/hooks/use-hydrated-reduced-motion';
 
 const FAKE_STACK = [
   'at mass_produce_bugs (webpack:///src/lib/oops.ts:1337:0)',
@@ -33,12 +34,15 @@ type Props = {
 
 export default function ErrorPage({error, reset}: Props) {
   const locale = useLocale();
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useHydratedReducedMotion();
   const [glitching, setGlitching] = useState(false);
-  const [showContent, setShowContent] = useState(!!prefersReduced);
+  const [showContent, setShowContent] = useState(false);
 
   useEffect(() => {
-    if (prefersReduced) return;
+    if (prefersReduced) {
+      setShowContent(true);
+      return;
+    }
 
     setGlitching(true);
     const t = setTimeout(() => {
@@ -48,7 +52,13 @@ export default function ErrorPage({error, reset}: Props) {
     return () => clearTimeout(t);
   }, [prefersReduced]);
 
-  const digest = error.digest ?? `0x${Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0')}`;
+  const [digest, setDigest] = useState(error.digest ?? null);
+
+  useEffect(() => {
+    if (!digest) {
+      setDigest(`0x${Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0')}`);
+    }
+  }, [digest]);
 
   return (
     <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center px-4 py-16 relative overflow-hidden">

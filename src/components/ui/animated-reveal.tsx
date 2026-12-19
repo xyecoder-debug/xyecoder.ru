@@ -1,7 +1,8 @@
 'use client';
 
 import {forwardRef} from 'react';
-import {motion, useReducedMotion, type HTMLMotionProps} from 'framer-motion';
+import {motion, type HTMLMotionProps} from 'framer-motion';
+import {useHydratedReducedMotion} from '@/hooks/use-hydrated-reduced-motion';
 import {cn} from '@/lib/utils';
 
 type RevealVariant = 'up' | 'left' | 'right' | 'scale';
@@ -22,7 +23,7 @@ const OFFSETS: Record<RevealVariant, {x: number; y: number; scale: number}> = {
 export const AnimatedReveal = forwardRef<HTMLDivElement, AnimatedRevealProps>(
   function AnimatedReveal({delay, margin = '0px 0px 80px 0px', variant = 'up', className, children, ...props}, ref) {
     const offset = OFFSETS[variant];
-    const reducedMotion = useReducedMotion();
+    const reducedMotion = useHydratedReducedMotion();
 
     if (reducedMotion) {
       return (
