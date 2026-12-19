@@ -1,6 +1,6 @@
 'use client';
 
-import {useState, useEffect} from 'react';
+import {useState, useEffect, useRef} from 'react';
 import {motion} from 'framer-motion';
 import {useLocale} from 'next-intl';
 import {useMotion} from '@/hooks/use-motion';
@@ -37,15 +37,21 @@ export default function ErrorPage({error, reset}: Props) {
   const {reduced, durationScale} = useMotion();
   const [glitching, setGlitching] = useState(false);
   const [showContent, setShowContent] = useState(false);
+  // The glitch runs once per mount; mode changes must not restart it.
+  const durationRef = useRef(durationScale);
+
+  useEffect(() => {
+    durationRef.current = durationScale;
+  }, [durationScale]);
 
   useEffect(() => {
     setGlitching(true);
     const timer = setTimeout(() => {
       setGlitching(false);
       setShowContent(true);
-    }, 1500 * durationScale);
+    }, 1500 * durationRef.current);
     return () => clearTimeout(timer);
-  }, [durationScale]);
+  }, []);
 
   const [digest, setDigest] = useState(error.digest ?? null);
 

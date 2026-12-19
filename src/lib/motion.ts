@@ -143,10 +143,12 @@ export function readStoredMotionMode(): MotionMode {
 export function readMotionCapabilities(): MotionCapabilities {
   if (typeof window === 'undefined') return {coarsePointer: false};
   const nav = window.navigator as NavigatorWithHints;
+  const coarsePointer =
+    typeof window.matchMedia === 'function' ? window.matchMedia('(pointer: coarse)').matches : false;
   return {
     hardwareConcurrency: nav.hardwareConcurrency ?? undefined,
     deviceMemory: nav.deviceMemory ?? undefined,
-    coarsePointer: window.matchMedia('(pointer: coarse)').matches,
+    coarsePointer,
     saveData: Boolean(nav.connection?.saveData),
   };
 }
@@ -174,15 +176,15 @@ export function getServerMotionSnapshot(): string {
 
 export function subscribeMotion(onChange: () => void): () => void {
   if (typeof window === 'undefined') return () => {};
-  const media = window.matchMedia(MOTION_QUERY);
+  const media = typeof window.matchMedia === 'function' ? window.matchMedia(MOTION_QUERY) : null;
   const onStorage = (event: StorageEvent) => {
     if (event.key === MOTION_STORAGE_KEY || event.key === null) onChange();
   };
-  media.addEventListener('change', onChange);
+  media?.addEventListener('change', onChange);
   window.addEventListener(MOTION_EVENT, onChange);
   window.addEventListener('storage', onStorage);
   return () => {
-    media.removeEventListener('change', onChange);
+    media?.removeEventListener('change', onChange);
     window.removeEventListener(MOTION_EVENT, onChange);
     window.removeEventListener('storage', onStorage);
   };
@@ -205,5 +207,6 @@ export function motionScrollBehavior(level: MotionLevel): ScrollBehavior {
 }
 
 // Runs before first paint. Must stay in sync with the functions above:
-// data-motion keeps the raw choice, data-motion-level is resolved.
-export const MOTION_INIT_SCRIPT = `(function(){try{var d=document.documentElement;var m=localStorage.getItem('xyecoder-motion');if(m!=='full'&&m!=='minimal'&&m!=='system')m='full';var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');var s=rm&&rm.matches?1:0;var l=m==='system'?(s?'minimal':'full'):m;var score=0;var n=navigator;var c=n.hardwareConcurrency||0;if(c>0){if(c<=2)score+=2;else if(c<=4)score+=1;}var mem=n.deviceMemory||0;if(mem>0){if(mem<=2)score+=2;else if(mem<=4)score+=1;}if(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)score+=1;var conn=n.connection;if(conn&&conn.saveData)score+=1;d.dataset.motion=m;d.dataset.motionLevel=l;d.dataset.motionQuality=score>=3?'low':score>=1?'medium':'high';}catch(e){}})();`;
+// data-motion keeps the raw choice, data-motion-level is resolved. The inner
+// try only covers storage so a blocked localStorage cannot skip the attributes.
+export const MOTION_INIT_SCRIPT = `(function(){var d=document.documentElement;var m='full';try{m=localStorage.getItem('xyecoder-motion')}catch(e){m=d.dataset.motion}if(m!=='full'&&m!=='minimal'&&m!=='system')m='full';var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');var s=rm&&rm.matches?1:0;var l=m==='system'?(s?'minimal':'full'):m;var score=0;var n=navigator;var c=n.hardwareConcurrency||0;if(c>0){if(c<=2)score+=2;else if(c<=4)score+=1;}var mem=n.deviceMemory||0;if(mem>0){if(mem<=2)score+=2;else if(mem<=4)score+=1;}if(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)score+=1;var conn=n.connection;if(conn&&conn.saveData)score+=1;d.dataset.motion=m;d.dataset.motionLevel=l;d.dataset.motionQuality=score>=3?'low':score>=1?'medium':'high';})();`;
