@@ -97,7 +97,7 @@ export function Setup() {
                     className="pointer-events-none absolute inset-x-1 inset-y-0 rounded-[50%] opacity-70 transition-opacity duration-500 group-hover:opacity-100"
                     style={{
                       background:
-                        'radial-gradient(closest-side, var(--signal-soft), transparent 78%)',
+                        'radial-gradient(closest-side, color-mix(in oklab, var(--signal) 14%, transparent), transparent 78%)',
                     }}
                   />
                   <span
