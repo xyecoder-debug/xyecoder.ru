@@ -111,7 +111,7 @@ export default async function LocaleLayout({children, params}: Props) {
 
   return (
     <html lang={locale} dir="ltr" className="dark" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen font-sans antialiased`}>
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var d=document.documentElement;if(localStorage.getItem('xyecoder-theme')==='light')d.dataset.theme='light';if(localStorage.getItem('xyecoder-crt')==='on')d.dataset.crt='on';}catch(e){}})();`,
@@ -121,7 +121,10 @@ export default async function LocaleLayout({children, params}: Props) {
         <script
           dangerouslySetInnerHTML={{__html: `console.log("%c xyecoder.ru %c\\n\\nДизайн и структура вдохновлены открытым портфолио stosiu.dev (Stosiu/nextjs-developer-portfolio).\\nИсходная лицензия: MIT.\\n\\nСобрано на Next.js, Tailwind CSS и Framer Motion.\\n\\n%cv${process.env.NEXT_PUBLIC_COMMIT_SHA}", "color:#10B981;font-size:20px;font-weight:bold", "color:#a1a1aa;font-size:12px", "color:#555;font-size:10px")`}}
         />
-        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[99999] focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:rounded focus:text-sm focus:font-medium">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[99999] focus:rounded-full focus:border focus:border-hairline-strong focus:bg-signal focus:px-5 focus:py-2.5 focus:font-mono focus:text-[11px] focus:uppercase focus:tracking-[0.14em] focus:text-black"
+        >
           {t('skipToContent')}
         </a>
         <NextTopLoader color="#10B981" height={2} showSpinner={false} shadow={false} />

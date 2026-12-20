@@ -9,6 +9,7 @@ import {techStack} from '@/config/tech-stack';
 import {projects} from '@/lib/data';
 import {dispatchCat, getTheme, isCrtOn, toggleCrt, toggleTheme} from '@/lib/effects';
 import {SnakeGame} from '@/components/terminal-snake';
+import {DataStream, MatrixRain} from '@/components/fx';
 
 type TerminalLine = {
   type: 'command' | 'response';
@@ -41,7 +42,7 @@ const COMMANDS = [
   'cat',
   'snake',
   'crt',
-  'space',
+  'fx',
   'effects',
   'reset',
 ] as const;
@@ -57,8 +58,6 @@ const CAT_ART = ` /\\_/\\
 ( -.- ) zZ
  > ^ <`;
 
-const MATRIX_GLYPHS = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEF$#@%&*'.split('');
-
 const COW_ART = String.raw`        \   ^__^
          \  (oo)\_______
             (__)\       )\/\
@@ -72,36 +71,6 @@ const TRAIN_ART = String.raw`      ====        ________
   |      |  |    H  |__|     |___|_|_|_|_|_|
   |______|__|____H__________|
         (O)   (O)   (O)   (O)`;
-
-function makeMatrixRows() {
-  return Array.from({length: 8}, () =>
-    Array.from({length: 64}, () => (Math.random() < 0.18 ? ' ' : MATRIX_GLYPHS[Math.floor(Math.random() * MATRIX_GLYPHS.length)])).join(''),
-  );
-}
-
-function MatrixRain({onDone}: {onDone: () => void}) {
-  const [rows, setRows] = useState(makeMatrixRows);
-  const onDoneRef = useRef(onDone);
-  onDoneRef.current = onDone;
-
-  useEffect(() => {
-    const timer = setInterval(() => setRows(makeMatrixRows()), 100);
-    const stop = setTimeout(() => {
-      clearInterval(timer);
-      onDoneRef.current();
-    }, 2600);
-    return () => {
-      clearInterval(timer);
-      clearTimeout(stop);
-    };
-  }, []);
-
-  return (
-    <pre aria-hidden className="my-2 max-h-40 select-none overflow-hidden font-mono text-[10px] leading-tight text-brand-400/80">
-      {rows.join('\n')}
-    </pre>
-  );
-}
 
 function TerminalShell({
   children,
@@ -120,8 +89,12 @@ function TerminalShell({
 }) {
   const {durationScale} = useMotion();
   return (
-    <div className="rounded-lg border border-white/10 bg-black/60 backdrop-blur-sm overflow-hidden shadow-2xl shadow-brand-500/5">
-      <div className="flex items-center gap-2 px-4 py-3 border-b border-white/10 bg-white/5">
+    <div className="relative isolate overflow-hidden rounded-2xl border border-white/10 bg-[var(--surface-2)] shadow-2xl shadow-brand-500/5 backdrop-blur-sm">
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
+        <DataStream />
+      </div>
+
+      <div className="relative z-10 flex items-center gap-2 border-b border-white/10 bg-white/5 px-4 py-3">
         <motion.div
           className="w-3 h-3 rounded-full bg-red-500/80"
           whileHover={{scale: 1.3, backgroundColor: 'rgb(239 68 68)'}}
@@ -171,7 +144,7 @@ function TerminalShell({
 
       <div
         ref={containerRef}
-        className="p-4 font-mono text-sm leading-relaxed min-h-[200px] max-h-[400px] overflow-y-auto overflow-x-hidden break-words"
+        className="relative z-10 p-4 font-mono text-sm leading-relaxed min-h-[200px] max-h-[400px] overflow-y-auto overflow-x-hidden break-words"
       >
         {children}
       </div>
@@ -182,7 +155,7 @@ function TerminalShell({
 export function Terminal({lines, className}: Props) {
   const t = useTranslations('terminal');
   const tTech = useTranslations('tech');
-  const {reduced, mode, durationScale, ambientScale} = useMotion();
+  const {reduced, mode, durationScale, ambientScale, quality} = useMotion();
 
   const [entries, setEntries] = useState<Entry[]>([]);
   const [progress, setProgress] = useState(0);
@@ -193,11 +166,12 @@ export function Terminal({lines, className}: Props) {
   const [commandHistory, setCommandHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState<number | null>(null);
   const [snakeActive, setSnakeActive] = useState(false);
-  const [matrix, setMatrix] = useState(0);
+  const [matrixOpen, setMatrixOpen] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const idRef = useRef(0);
+  const matrixDone = useRef(false);
   const tabState = useRef<{base: string; index: number} | null>(null);
   const draftRef = useRef('');
   const startRef = useRef(Date.now());
@@ -230,7 +204,8 @@ export function Terminal({lines, className}: Props) {
     setCommandHistory([]);
     setHistoryIndex(null);
     setSnakeActive(false);
-    setMatrix(0);
+    setMatrixOpen(false);
+    matrixDone.current = false;
     setProgress(0);
     setBooted(false);
     setShowBoot(true);
@@ -242,7 +217,7 @@ export function Terminal({lines, className}: Props) {
   useEffect(() => {
     const el = containerRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [entries, input, progress, snakeActive, matrix]);
+  }, [entries, input, progress, snakeActive, matrixOpen]);
 
   const push = useCallback(
     (target: Entry[], kind: Entry['kind'], text?: string, node?: ReactNode) => {
@@ -351,7 +326,8 @@ export function Terminal({lines, className}: Props) {
           break;
         }
         case 'matrix': {
-          setMatrix((value) => value + 1);
+          matrixDone.current = false;
+          setMatrixOpen(true);
           break;
         }
         case 'theme': {
@@ -400,18 +376,29 @@ export function Terminal({lines, className}: Props) {
           push(out, 'output', on ? t('crtOn') : t('crtOff'));
           break;
         }
-        case 'space': {
+        case 'fx': {
           const sub = args[0];
           if (!sub) {
-            push(out, 'muted', t('spaceHint'));
-            break;
-          }
-          const actions = {warp: 'spaceWarp', meteor: 'spaceMeteor', pause: 'spacePause', resume: 'spaceResume'} as const;
-          if (sub in actions) {
-            window.dispatchEvent(new CustomEvent<string>('xyecoder:space', {detail: sub}));
-            push(out, 'output', t(actions[sub as keyof typeof actions]));
+            push(out, 'output', t('fxTitle'));
+            push(
+              out,
+              'muted',
+              'hero-xy · global-network · about-grid · projects-radar · terminal-stream · stats-scope · matrix-rain',
+            );
+            push(
+              out,
+              'muted',
+              `${t('fxQuality')}: ${quality} · ${t('effectsMotion')}: ${reduced ? t('effectsReduced') : t('effectsFull')} (${mode})`,
+            );
+            push(out, 'muted', t('fxHint'));
+          } else if (sub === 'pause' || sub === 'resume') {
+            window.dispatchEvent(new CustomEvent<string>('xyecoder:fx', {detail: sub}));
+            push(out, 'output', sub === 'pause' ? t('fxPaused') : t('fxResumed'));
+          } else if (sub === 'pulse') {
+            window.dispatchEvent(new CustomEvent<string>('xyecoder:fx', {detail: 'pulse'}));
+            push(out, 'output', t('fxPulse'));
           } else {
-            push(out, 'error', t('spaceUnknown'));
+            push(out, 'error', t('fxUnknown'));
           }
           break;
         }
@@ -457,7 +444,7 @@ export function Terminal({lines, className}: Props) {
       if (out.length > 0) setEntries((current) => [...current, ...out]);
       setCommandHistory((current) => [...current, value]);
     },
-    [push, reduced, mode, t, tTech],
+    [push, reduced, mode, quality, t, tTech],
   );
 
   const submit = useCallback(() => {
@@ -519,15 +506,12 @@ export function Terminal({lines, className}: Props) {
     }
   }
 
-  const matrixNode = matrix > 0 && (
-    <MatrixRain
-      key={matrix}
-      onDone={() => {
-        setMatrix(0);
-        setEntries((current) => [...current, {id: nextId(), kind: 'muted', text: t('matrixDone')}]);
-      }}
-    />
-  );
+  const closeMatrix = () => {
+    if (matrixDone.current) return;
+    matrixDone.current = true;
+    setMatrixOpen(false);
+    setEntries((current) => [...current, {id: nextId(), kind: 'muted', text: t('matrixDone')}]);
+  };
 
   return (
     <div className={`w-full max-w-2xl mx-auto ${className ?? ''}`}>
@@ -588,8 +572,6 @@ export function Terminal({lines, className}: Props) {
           </motion.div>
         ))}
 
-        {matrixNode}
-
         {snakeActive && (
           <SnakeGame
             onExit={() => {
@@ -618,11 +600,13 @@ export function Terminal({lines, className}: Props) {
               autoCorrect="off"
               enterKeyHint="send"
               spellCheck={false}
-              className="min-w-0 flex-1 bg-transparent font-mono text-base text-white caret-brand-400 outline-none placeholder:text-white/20 sm:text-sm"
+              className="min-w-0 flex-1 overflow-hidden bg-transparent font-mono text-base text-white caret-brand-400 text-ellipsis outline-none placeholder:text-white/20 sm:text-sm"
             />
           </div>
         )}
       </TerminalShell>
+
+      {matrixOpen && <MatrixRain onClose={closeMatrix} label={t('matrixOverlay')} />}
     </div>
   );
 }

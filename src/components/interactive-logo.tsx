@@ -9,11 +9,11 @@ export function InteractiveLogo() {
     <Link
       href="/"
       aria-label={LABEL}
-      className="group relative inline-flex items-center gap-2 font-mono text-sm text-white/60 transition-colors duration-200 hover:text-white"
+      className="group relative inline-flex items-center gap-2 px-1 font-mono text-[13px] tracking-[-0.01em] text-ink-2 transition-colors duration-200 hover:text-ink-1"
     >
       <span aria-hidden className="relative flex h-2 w-2">
-        <span className="absolute inset-0 rounded-full bg-brand-400/60 animate-ping" />
-        <span className="relative h-2 w-2 rounded-full bg-brand-400" />
+        <span className="absolute inset-0 rounded-full bg-signal/50 animate-ping" />
+        <span className="relative h-2 w-2 rounded-full bg-signal shadow-[0_0_10px_var(--signal-glow)]" />
       </span>
       <span className="relative inline-flex overflow-hidden pb-0.5 leading-5">
         {LABEL.split('').map((char, index) => (
@@ -27,7 +27,7 @@ export function InteractiveLogo() {
         ))}
         <span
           aria-hidden
-          className="absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 bg-brand-400/70 transition-transform duration-300 ease-out group-hover:scale-x-100"
+          className="absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 bg-signal/70 transition-transform duration-300 ease-out group-hover:scale-x-100"
         />
       </span>
     </Link>

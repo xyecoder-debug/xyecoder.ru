@@ -45,7 +45,7 @@ export function GitHubLanguages({languages}: {languages: GitHubLanguage[]}) {
   return (
     <AnimatedReveal className="h-full">
       <StatCard ref={containerRef} className="relative">
-        <span className="text-sm text-white/60 mb-4">{t('languagesLabel')}</span>
+        <span className="mb-4 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">{t('languagesLabel')}</span>
 
         {languages.length === 0 ? (
           <p className="text-xs text-white/40">{t('languagesEmpty')}</p>
@@ -82,7 +82,7 @@ export function GitHubLanguages({languages}: {languages: GitHubLanguage[]}) {
                     style={{backgroundColor: swatch(i)}}
                   />
                   <span className="text-xs text-white/60 truncate">{lang.name}</span>
-                  <span className="text-xs text-white/55 ml-auto shrink-0">{lang.percentage}%</span>
+                  <span className="ml-auto shrink-0 font-mono text-[11px] tabular-nums text-white/55">{lang.percentage}%</span>
                 </div>
               ))}
             </div>

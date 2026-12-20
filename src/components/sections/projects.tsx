@@ -8,9 +8,19 @@ import {projects, githubProfileUrl, publicRepoCount} from '@/lib/data';
 import type {Project} from '@/lib/data';
 import {SectionHeading} from '@/components/ui/section-heading';
 import {ProjectCover} from '@/components/project-cover';
+import {RadarScanner} from '@/components/fx';
 
 function projectDescription(project: Project, t: (key: string) => string) {
   return project.descriptionKey ? t(project.descriptionKey) : project.description ?? t('noDescription');
+}
+
+function LanguageChip({language}: {language: string | null}) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] leading-none text-white/50">
+      <span aria-hidden className="h-1 w-1 rounded-full bg-brand-400/70" />
+      {language ?? 'code'}
+    </span>
+  );
 }
 
 export function Projects() {
@@ -36,12 +46,16 @@ export function Projects() {
   }
 
   return (
-    <section id="projects" className="py-14 md:py-20">
-      <div className="shell">
+    <section id="projects" className="relative isolate py-14 md:py-20">
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
+        <RadarScanner active={active} />
+      </div>
+
+      <div className="shell relative z-10">
         <SectionHeading title={t('heading')} subtitle={t('subtitle')} />
 
         {projects.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 border-y border-white/10 py-16 text-center">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.02] py-16 text-center">
             <p className="font-mono text-sm text-white/50">
               <span className="text-brand-400">$</span> gh repo list
             </p>
@@ -60,11 +74,12 @@ export function Projects() {
         ) : (
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-7">
-              <ol className="border-y border-white/10">
+              <ol className="space-y-2.5">
                 {projects.map((project, i) => {
                   const isExpanded = expanded === i;
+                  const isActive = active === i;
                   return (
-                    <li key={project.title} className="border-b border-white/10 last:border-b-0">
+                    <li key={project.title}>
                       <a
                         href={project.url ?? undefined}
                         target={project.url ? '_blank' : undefined}
@@ -73,27 +88,46 @@ export function Projects() {
                         onMouseEnter={() => setActive(i)}
                         onFocus={() => setActive(i)}
                         onPointerDown={() => setActive(i)}
-                        className="group block py-5 transition-transform duration-200 active:scale-[0.995] md:py-6"
+                        className={`group relative block overflow-hidden rounded-xl border px-4 py-4 transition-all duration-300 active:scale-[0.995] md:px-5 md:py-5 ${
+                          isActive
+                            ? 'border-brand-400/25 bg-white/[0.05] shadow-[0_0_48px_-24px_rgba(16,185,129,0.55)]'
+                            : 'border-white/10 bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.04]'
+                        }`}
                       >
-                        <div className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-3 md:grid-cols-[2.5rem_1fr_5.5rem_auto] md:gap-4">
-                          <span className="font-mono text-[11px] text-white/30">{String(i + 1).padStart(2, '0')}</span>
+                        <div className="grid grid-cols-[2rem_1fr_auto] items-center gap-3 md:grid-cols-[2.5rem_1fr_auto] md:gap-4">
+                          <span
+                            className={`font-mono text-[10px] tabular-nums tracking-[0.08em] transition-colors ${
+                              isActive ? 'text-brand-400' : 'text-white/30'
+                            }`}
+                          >
+                            {String(i + 1).padStart(2, '0')}
+                          </span>
+
                           <span className="min-w-0">
-                            <span className="block truncate text-2xl tracking-tight transition-[color,transform] duration-300 group-hover:translate-x-1 group-hover:text-brand-400 md:text-3xl">
+                            <span
+                              className={`block truncate text-xl tracking-tight transition-[color,transform] duration-300 group-hover:translate-x-1 md:text-2xl ${
+                                isActive ? 'text-brand-400' : 'text-white/90'
+                              }`}
+                            >
                               {project.title}
                             </span>
-                            <span className="mt-1 block font-mono text-[11px] text-white/40 md:hidden">
-                              {project.language ?? 'code'}
-                              {isExpanded ? '' : t('tapToExpand')}
+                            <span className="mt-1.5 flex items-center gap-2 md:hidden">
+                              <LanguageChip language={project.language} />
+                              {!isExpanded && (
+                                <span className="whitespace-nowrap font-mono text-[10px] text-white/35">{t('tapToExpand')}</span>
+                              )}
                             </span>
                           </span>
-                          <span className="hidden font-mono text-[11px] text-white/40 md:block">
-                            {project.language ?? 'code'}
+
+                          <span className="hidden items-center gap-4 md:flex">
+                            <LanguageChip language={project.language} />
+                            <ArrowUpRight className="h-4 w-4 text-white/30 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-400" />
                           </span>
-                          <span className="flex h-5 w-5 items-center justify-center">
+
+                          <span className="flex h-5 w-5 items-center justify-center md:hidden">
                             <ChevronDown
-                              className={`h-4 w-4 text-white/35 transition-transform duration-300 lg:hidden ${isExpanded ? 'rotate-180' : ''}`}
+                              className={`h-4 w-4 text-white/35 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}
                             />
-                            <ArrowUpRight className="hidden h-4 w-4 text-white/30 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-400 lg:block" />
                           </span>
                         </div>
 
@@ -109,7 +143,7 @@ export function Projects() {
                                 <p className="text-[13px] leading-relaxed text-white/55">
                                   {projectDescription(project, t)}
                                 </p>
-                                <div className="mt-2 flex flex-wrap items-center gap-3 font-mono text-[10px] text-white/40">
+                                <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-[10px] text-white/40">
                                   <span className="inline-flex items-center gap-1">
                                     <Star className="h-3 w-3" />
                                     {project.stars}
@@ -119,7 +153,9 @@ export function Projects() {
                                     {project.forks}
                                   </span>
                                   {project.tech.slice(0, 3).map((tech) => (
-                                    <span key={tech}>{tech}</span>
+                                    <span key={tech} className="rounded-full border border-white/10 px-1.5 py-0.5">
+                                      {tech}
+                                    </span>
                                   ))}
                                 </div>
                                 {project.url && (
@@ -142,7 +178,7 @@ export function Projects() {
                 href={githubProfileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group mt-8 flex flex-wrap items-center justify-between gap-3 border border-white/10 px-4 py-3 transition-colors hover:border-brand-400/40 active:scale-[0.995]"
+                className="group mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-5 py-4 transition-colors hover:border-brand-400/30 hover:bg-white/[0.04] active:scale-[0.995]"
               >
                 <span className="inline-flex items-center gap-2 font-mono text-[11px] text-white/65 transition-colors group-hover:text-brand-400">
                   <FaGithub className="h-3.5 w-3.5" />
@@ -157,46 +193,59 @@ export function Projects() {
 
             <div className="hidden lg:col-span-5 lg:block">
               <div className="sticky top-24">
-                <div className="relative aspect-[4/3] overflow-hidden border border-white/10 bg-gradient-to-br from-brand-500/[0.07] to-transparent">
-                  <div className="absolute inset-0 flex items-center justify-center p-8">
-                    <ProjectCover
-                      key={current.title}
-                      title={current.title}
-                      className="project-cover-in h-full w-full text-brand-400/45"
-                    />
-                  </div>
-                  <div key={current.title} className="preview-info-in absolute inset-x-0 bottom-0 border-t border-white/10 bg-black/75 p-5 backdrop-blur-sm">
-                    <p className="font-mono text-[11px] text-brand-400/80">{current.language ?? 'code'}</p>
-                    <p className="mt-1 text-lg font-semibold tracking-tight text-white">{current.title}</p>
-                    <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-white/60">
-                      {projectDescription(current, t)}
-                    </p>
-                    <div className="mt-3 flex items-center gap-4 font-mono text-[10px] text-white/40">
-                      <span className="inline-flex items-center gap-1">
-                        <Star className="h-3 w-3" />
-                        {current.stars}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <GitFork className="h-3 w-3" />
-                        {current.forks}
-                      </span>
-                      {current.tech.slice(0, 3).map((tech) => (
-                        <span key={tech} className="truncate text-white/30">
-                          {tech}
-                        </span>
-                      ))}
+                <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02]">
+                  <div className="relative aspect-[4/3]">
+                    <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-brand-500/[0.07] to-transparent p-8">
+                      <ProjectCover
+                        key={current.title}
+                        title={current.title}
+                        className="project-cover-in h-full w-full text-brand-400/45"
+                      />
                     </div>
-                    {current.url && (
-                      <a
-                        href={current.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-3 inline-flex items-center gap-1 font-mono text-[11px] text-brand-400 transition-colors hover:text-brand-300"
-                      >
-                        {t('viewProject')}
-                        <ArrowUpRight className="h-3 w-3" />
-                      </a>
-                    )}
+                    <div
+                      key={current.title}
+                      className="preview-info-in absolute inset-x-0 bottom-0 border-t border-white/10 bg-black/80 p-5 backdrop-blur-md"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-brand-400/80">
+                          {current.language ?? 'code'}
+                        </p>
+                        <span className="font-mono text-[10px] tabular-nums text-white/30">
+                          {String(Math.min(active, projects.length - 1) + 1).padStart(2, '0')} /{' '}
+                          {String(projects.length).padStart(2, '0')}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-lg font-semibold tracking-tight text-white">{current.title}</p>
+                      <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-white/60">
+                        {projectDescription(current, t)}
+                      </p>
+                      <div className="mt-3 flex items-center gap-4 font-mono text-[10px] text-white/40">
+                        <span className="inline-flex items-center gap-1">
+                          <Star className="h-3 w-3" />
+                          {current.stars}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <GitFork className="h-3 w-3" />
+                          {current.forks}
+                        </span>
+                        {current.tech.slice(0, 3).map((tech) => (
+                          <span key={tech} className="truncate text-white/30">
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                      {current.url && (
+                        <a
+                          href={current.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-3 inline-flex items-center gap-1 font-mono text-[11px] text-brand-400 transition-colors hover:text-brand-300"
+                        >
+                          {t('viewProject')}
+                          <ArrowUpRight className="h-3 w-3" />
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>

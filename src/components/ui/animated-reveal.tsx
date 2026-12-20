@@ -14,10 +14,10 @@ type AnimatedRevealProps = {
 } & HTMLMotionProps<'div'>;
 
 const OFFSETS: Record<RevealVariant, {x: number; y: number; scale: number}> = {
-  up: {x: 0, y: 12, scale: 1},
-  left: {x: -20, y: 0, scale: 1},
-  right: {x: 20, y: 0, scale: 1},
-  scale: {x: 0, y: 0, scale: 0.97},
+  up: {x: 0, y: 16, scale: 1},
+  left: {x: -24, y: 0, scale: 1},
+  right: {x: 24, y: 0, scale: 1},
+  scale: {x: 0, y: 0, scale: 0.98},
 };
 
 export const AnimatedReveal = forwardRef<HTMLDivElement, AnimatedRevealProps>(
@@ -37,7 +37,11 @@ export const AnimatedReveal = forwardRef<HTMLDivElement, AnimatedRevealProps>(
         }}
         whileInView={{opacity: 1, x: 0, y: 0, scale: 1}}
         viewport={{once: true, margin}}
-        transition={{duration: 0.3 * durationScale, ...(delay != null && {delay: delay * durationScale})}}
+        transition={{
+          duration: 0.5 * durationScale,
+          ease: [0.16, 1, 0.3, 1],
+          ...(delay != null && {delay: delay * durationScale}),
+        }}
         className={cn('motion-pre-hidden', className)}
         {...props}
       >

@@ -8,13 +8,19 @@ type SectionHeadingProps = {
 
 export function SectionHeading({title, subtitle, className}: SectionHeadingProps) {
   return (
-    <div className={cn('mb-8 md:mb-10', className)}>
-      <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-2 pb-4">
-        <h2 className="text-3xl font-semibold leading-none tracking-[-0.04em] md:text-4xl">{title}</h2>
+    <div className={cn('mb-10 md:mb-14', className)}>
+      <div className="relative flex flex-wrap items-end justify-between gap-x-8 gap-y-3 pb-5">
+        <h2 className="display text-[clamp(1.9rem,3.6vw,3rem)]">{title}</h2>
         {subtitle && (
-          <p className="max-w-[38ch] font-mono text-[11px] leading-relaxed text-white/50 md:text-right">{subtitle}</p>
+          <p className="max-w-[42ch] font-mono text-[10px] uppercase leading-[1.7] tracking-[0.16em] text-ink-2 md:text-right">
+            {subtitle}
+          </p>
         )}
-        <span aria-hidden className="rule-draw absolute inset-x-0 bottom-0 h-px bg-white/10" />
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-hairline" />
+        <span
+          aria-hidden
+          className="rule-draw absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-signal/60 via-hairline-strong to-transparent"
+        />
       </div>
     </div>
   );

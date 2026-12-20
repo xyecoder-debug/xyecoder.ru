@@ -10,23 +10,30 @@ import {GitHubProfile} from '@/components/stats/github-profile';
 import {ContributionChart} from '@/components/stats/contribution-chart';
 import {WeekdayActivity} from '@/components/stats/weekday-activity';
 import {SectionHeading} from '@/components/ui/section-heading';
+import {Oscilloscope} from '@/components/fx';
 
 export function Stats() {
   const t = useTranslations('stats');
   const {user, contributions, languages} = githubData;
+  const lastDay = contributions.days[contributions.days.length - 1];
 
   return (
-    <section id="stats" className="py-14 md:py-20">
-      <div className="shell">
+    <section id="stats" className="relative isolate py-14 md:py-20">
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
+        <Oscilloscope />
+      </div>
+
+      <div className="shell relative z-10">
         <SectionHeading title={t('heading')} subtitle={t('subtitle')} />
 
-        <div className="grid grid-cols-1 gap-px border border-white/10 bg-white/10 md:grid-cols-6">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-6 md:gap-4">
           <div className="md:col-span-6">
             <GitHubHeatmap
               contributions={contributions.weeks}
               totalContributions={contributions.totalLastYear}
               busiestDay={contributions.busiestDay}
               memberSince={user.createdAt ?? ''}
+              dataEnd={lastDay?.date}
             />
           </div>
 

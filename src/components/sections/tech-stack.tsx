@@ -25,12 +25,12 @@ function TechItemLabel({item}: {item: TechItem}) {
   const Icon = icons[item.icon];
   const content = (
     <>
-      {Icon && <Icon className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:scale-110" />}
+      {Icon && <Icon className="h-3.5 w-3.5 shrink-0 opacity-70 transition-all duration-300 group-hover:scale-110 group-hover:opacity-100" />}
       <span className="whitespace-nowrap">{t(item.key)}</span>
     </>
   );
   const className =
-    'group inline-flex items-center gap-2 font-mono text-xs text-white/45 transition-colors hover:text-brand-400';
+    'group inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-2 transition-colors hover:text-signal';
 
   return item.url ? (
     <a href={item.url} target="_blank" rel="noopener noreferrer" className={className}>
@@ -47,7 +47,7 @@ function Row() {
       {techStack.map((item) => (
         <span key={item.key} className="flex items-center gap-7">
           <TechItemLabel item={item} />
-          <span aria-hidden className="h-1 w-1 shrink-0 bg-brand-400/40" />
+          <span aria-hidden className="h-px w-5 shrink-0 bg-hairline" />
         </span>
       ))}
     </div>
@@ -58,11 +58,15 @@ export function TechStack() {
   const t = useTranslations('tech');
 
   return (
-    <section className="border-y border-white/10 py-5">
-      <div className="shell flex flex-col gap-4 md:flex-row md:items-center">
-        <div className="flex shrink-0 items-center gap-3 md:w-52">
-          <span className="label">{t('heading')}</span>
-          <span className="h-px flex-1 bg-white/10 md:hidden" />
+    <section className="relative border-y border-hairline py-5 md:py-6">
+      <div className="shell flex flex-col gap-4 md:flex-row md:items-center md:gap-8">
+        <div className="flex shrink-0 items-center gap-3 md:w-56">
+          <span aria-hidden className="relative flex h-1.5 w-1.5 shrink-0">
+            <span className="absolute inset-0 rounded-full bg-signal/50 animate-ping" />
+            <span className="relative h-1.5 w-1.5 rounded-full bg-signal" />
+          </span>
+          <span className="kicker">{t('heading')}</span>
+          <span className="h-px flex-1 bg-hairline md:hidden" />
         </div>
 
         <div className="marquee relative flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
@@ -73,7 +77,6 @@ export function TechStack() {
             </div>
           </div>
         </div>
-
       </div>
     </section>
   );

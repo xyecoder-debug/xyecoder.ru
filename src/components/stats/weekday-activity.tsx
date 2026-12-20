@@ -51,13 +51,13 @@ export function WeekdayActivity({days}: {days: Day[]}) {
   return (
     <AnimatedReveal className="h-full">
       <StatCard>
-        <span className="text-sm text-white/60 mb-3">{t('weekdayLabel')}</span>
+        <span className="mb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">{t('weekdayLabel')}</span>
 
         <p className="text-3xl font-bold text-brand-400 capitalize">
           {hasActivity ? longNames[peakDow] : '—'}
         </p>
         <p className="text-xs text-white/60 mt-1">
-          {numberFormat.format(peakAvg)} {t('weekdayAvg')}
+          {numberFormat.format(peakAvg)} {t('weekdayAvg', {count: peakAvg})}
         </p>
 
         <div className="mt-auto pt-4" dir="ltr">
@@ -74,7 +74,7 @@ export function WeekdayActivity({days}: {days: Day[]}) {
                   className="flex-1 rounded-t-sm"
                   style={{
                     height: `${Math.max((averages[dow] / peak) * 100, 8)}%`,
-                    backgroundColor: dow === peakDow && hasActivity ? '#10B981' : 'rgba(255,255,255,0.18)',
+                    backgroundColor: dow === peakDow && hasActivity ? '#10B981' : 'rgba(128,128,128,0.22)',
                   }}
                 />
               ))}
