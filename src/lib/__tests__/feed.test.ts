@@ -18,6 +18,7 @@ import {
   mediaDimensions,
   mergeFeedPosts,
   normalizeFeedData,
+  normalizeMedia,
   normalizePost,
   parseTelegramManifest,
   photoIndexOf,
@@ -129,6 +130,18 @@ describe('mergeFeedPosts', () => {
     const current = [makePost({id: 1}), makePost({id: 2})];
     expect(mergeFeedPosts(current, []).posts).toHaveLength(2);
   });
+
+  it('removes deleted posts only inside the authoritative window', () => {
+    const current = [makePost({id: 9}), makePost({id: 8}), makePost({id: 3})];
+    const incoming = [makePost({id: 9})];
+
+    const result = mergeFeedPosts(current, incoming, {windowMinId: 8});
+    expect(result.posts.map((post) => post.id)).toEqual([9, 3]);
+    expect(result.removedIds).toEqual([8]);
+
+    // Without a window (a queued batch, an older feed.json) nothing is removed.
+    expect(mergeFeedPosts(current, incoming).posts.map((post) => post.id)).toEqual([9, 8, 3]);
+  });
 });
 
 describe('progressive loading', () => {
@@ -164,6 +177,7 @@ describe('normalisation', () => {
       channelDescription: 'notes',
       avatar: '/telegram/avatar.webp',
       fetchedAt: '2026-12-20T17:21:37.678Z',
+      windowMinId: 4,
       posts: [
         {
           id: 7,
@@ -180,6 +194,7 @@ describe('normalisation', () => {
     expect(channel.channelTitle).toBe('xyecoder');
     expect(channel.avatar).toBe('/telegram/avatar.webp');
     expect(channel.channelDescription).toBe('notes');
+    expect(channel.windowMinId).toBe(4);
     expect(channel.posts).toHaveLength(1);
     expect(channel.posts[0].media[0]).toMatchObject({type: 'photo', width: 800, height: 600});
     expect(channel.posts[0].linkPreview?.title).toBe('Example');
@@ -291,6 +306,56 @@ describe('text html', () => {
     expect(prepared).toContain('role="button"');
     expect(prepared).toContain('aria-pressed="false"');
     expect(prepared).toContain('aria-label="Спойлер: &quot;показать&quot;"');
+  });
+});
+
+describe('media formats', () => {
+  it('normalizes voice, round video and document metadata', () => {
+    const voice = normalizeMedia({
+      type: 'voice',
+      src: '/telegram/v.ogg',
+      duration: 12.6,
+      waveform: [10, 50, 100, 20],
+      width: 0,
+      height: 0,
+    });
+    expect(voice).toMatchObject({
+      type: 'voice',
+      src: '/telegram/v.ogg',
+      duration: 13,
+      waveform: [10, 50, 100, 20],
+    });
+    expect(normalizeMedia({type: 'voice', width: 0, height: 0})).not.toBeNull();
+    expect(normalizeMedia({type: 'voice', waveform: [1, 2]})?.waveform).toBeUndefined();
+
+    const note = normalizeMedia({
+      type: 'video_note',
+      src: '/telegram/n.mp4',
+      poster: '/telegram/n.webp',
+      width: 100,
+      height: 100,
+      duration: 9,
+    });
+    expect(note).toMatchObject({type: 'video_note', poster: '/telegram/n.webp', duration: 9});
+
+    const doc = normalizeMedia({
+      type: 'document',
+      title: 'report.pdf',
+      fileSize: 2516582,
+      ext: 'PDF',
+      href: 'https://t.me/x/1',
+    });
+    expect(doc).toMatchObject({
+      type: 'document',
+      src: '',
+      title: 'report.pdf',
+      ext: 'pdf',
+      href: 'https://t.me/x/1',
+    });
+    expect(normalizeMedia({type: 'document', href: 'javascript:alert(1)'})?.href).toBeUndefined();
+
+    expect(normalizeMedia({type: 'video'})).toBeNull();
+    expect(normalizeMedia({type: 'unknown', src: '/x.webp'})?.type).toBe('photo');
   });
 });
 

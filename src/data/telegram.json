@@ -4,8 +4,27 @@
   "channelUrl": "https://t.me/xyecoderaexe",
   "channelDescription": "Лс - @xyecoderexe",
   "avatar": "/telegram/avatar.webp",
-  "fetchedAt": "2026-12-20T17:58:34.058Z",
+  "fetchedAt": "2026-12-20T21:28:09.279Z",
+  "windowMinId": 1,
   "posts": [
+    {
+      "id": 8,
+      "url": "https://t.me/xyecoderaexe/8",
+      "date": "2026-12-20T20:50:31.000Z",
+      "edited": false,
+      "textHtml": "юра чмо ебаное",
+      "text": "юра чмо ебаное",
+      "media": []
+    },
+    {
+      "id": 7,
+      "url": "https://t.me/xyecoderaexe/7",
+      "date": "2026-12-20T20:41:44.000Z",
+      "edited": false,
+      "textHtml": "Так",
+      "text": "Так",
+      "media": []
+    },
     {
       "id": 6,
       "url": "https://t.me/xyecoderaexe/6",

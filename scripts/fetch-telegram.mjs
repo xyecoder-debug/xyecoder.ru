@@ -26,6 +26,7 @@ const MAX_PAGES = 10;
 const MAX_POSTS = 100;
 const MEDIA_BUDGET = 60 * 1024 * 1024;
 const VIDEO_LIMIT = 6 * 1024 * 1024;
+const VOICE_LIMIT = 8 * 1024 * 1024;
 const IMAGE_MAX_WIDTH = 1280;
 const IMAGE_QUALITY = 80;
 
@@ -263,6 +264,94 @@ function parseVideoAnchor(block, index, attributes) {
   };
 }
 
+// "0:12" / "1:02:03" -> seconds.
+export function parseDuration(value) {
+  const text = String(value ?? '').trim();
+  if (!text) return 0;
+  const parts = text.split(':').map((part) => Number(part));
+  if (parts.some((part) => !Number.isFinite(part) || part < 0)) return 0;
+  return Math.round(parts.reduce((total, part) => total * 60 + part, 0));
+}
+
+// Telegram embeds the voice waveform in data-waveform as a list of amplitudes.
+// The exact scale differs between web clients, so values are normalised to
+// 0..100 and the raw shape is preserved.
+export function parseWaveform(value) {
+  const numbers = String(value ?? '')
+    .split(/[,\s;]+/)
+    .map((part) => Number(part))
+    .filter((part) => Number.isFinite(part) && part >= 0);
+  if (numbers.length < 4) return undefined;
+  const max = Math.max(...numbers);
+  if (max <= 0) return undefined;
+  const scale = max <= 1 ? 100 : max <= 100 ? 1 : 100 / max;
+  return numbers.slice(0, 120).map((part) => Math.max(1, Math.round(part * scale)));
+}
+
+function parseVoiceTag(block, index, attributes) {
+  const src = attributeValue(attributes, 'src');
+  if (!src) return null;
+  const tail = block.slice(index, index + 4000);
+  const durationText = textByClass(tail, 'tgme_widget_message_voice_duration') ?? '';
+  const waveform = parseWaveform(attributeValue(attributes, 'data-waveform'));
+  return {
+    type: 'voice',
+    sourceUrl: decodeEntities(src).trim(),
+    duration: parseDuration(durationText),
+    ...(waveform ? {waveform} : {}),
+  };
+}
+
+function parseRoundVideoAnchor(block, index) {
+  const tail = block.slice(index, index + 5000);
+  const videoTag = /<video\b[^>]*class="[^"]*\btgme_widget_message_roundvideo\b[^"]*"[^>]*>/i.exec(tail)?.[0] ??
+    /<video\b[^>]*>/i.exec(tail)?.[0] ??
+    '';
+  const sourceUrl = videoTag ? attributeValue(videoTag.slice(6), 'src') : null;
+  const posterUrl = backgroundImage(
+    /class="[^"]*\btgme_widget_message_roundvideo_thumb\b[^"]*"[^>]*style="([^"]*)"/i.exec(tail)?.[1] ?? '',
+  );
+  const durationText = textByClass(tail, 'tgme_widget_message_roundvideo_duration') ?? '';
+  return {
+    type: 'video_note',
+    sourceUrl: sourceUrl ? decodeEntities(sourceUrl) : '',
+    posterUrl,
+    width: 0,
+    height: 0,
+    duration: parseDuration(durationText),
+  };
+}
+
+function parseDocumentAnchor(block, index, attributes) {
+  const href = attributeValue(attributes, 'href');
+  const end = block.indexOf('</a>', index);
+  const inner = block.slice(index, end === -1 ? index + 4000 : end);
+  const title = textByClass(inner, 'tgme_widget_message_document_title') ?? '';
+  const extra = textByClass(inner, 'tgme_widget_message_document_extra') ?? '';
+  const sizeMatch = /(\d+(?:[.,]\d+)?)\s*(b|kb|kib|mb|mib|gb|gib)\b/i.exec(extra);
+  const units = {b: 1, kb: 1024, kib: 1024, mb: 1024 ** 2, mib: 1024 ** 2, gb: 1024 ** 3, gib: 1024 ** 3};
+  const fileSize = sizeMatch
+    ? Math.round(Number(sizeMatch[1].replace(',', '.')) * (units[sizeMatch[2].toLowerCase()] ?? 1))
+    : 0;
+  const mask = /class="[^"]*\btgme_widget_message_document_icon\b[^"]*"[^>]*style="[^"]*mask-image\s*:\s*url\('([^']+)'\)/i.exec(inner)?.[1];
+  const ext =
+    (/\.([a-z0-9]{1,5})(?:$|[?"'])/i.exec(title)?.[1] ??
+      (mask && /\.([a-z0-9]{1,5})(?:$|[?"'])/i.exec(mask)?.[1]) ??
+      '')
+      .toLowerCase();
+  const decodedHref = href ? decodeEntities(href).trim() : '';
+  return {
+    type: 'document',
+    sourceUrl: '',
+    href: /^https?:\/\//i.test(decodedHref) ? decodedHref : '',
+    title: title || extra || 'document',
+    fileSize,
+    ext,
+    width: 0,
+    height: 0,
+  };
+}
+
 function parseLinkPreviewAnchor(block, index, attributes) {
   const url = attributeValue(attributes, 'href');
   if (!url) return null;
@@ -299,15 +388,19 @@ export function parseTelegramPage(html, channel = CHANNEL) {
   for (const match of html.matchAll(messageRe)) starts.push({index: match.index, tag: match[0]});
 
   const posts = [];
+  const messageIds = [];
   for (let i = 0; i < starts.length; i++) {
     const start = starts[i];
     const block = html.slice(start.index, starts[i + 1]?.index ?? html.length);
-    if (/service_message/.test(start.tag)) continue;
 
     const slug = firstMatch(start.tag, /data-post="([^"]+)"/);
     if (!slug) continue;
     const id = Number(slug.split('/').pop());
     if (!Number.isInteger(id)) continue;
+    // Service messages are not posts, but they still prove which ids exist in
+    // the fetched window - the deletion check needs them.
+    messageIds.push(id);
+    if (/service_message/.test(start.tag)) continue;
 
     const dateRaw = firstMatch(block, /<time[^>]*datetime="([^"]+)"/);
     const parsedDate = dateRaw ? new Date(dateRaw) : null;
@@ -320,15 +413,27 @@ export function parseTelegramPage(html, channel = CHANNEL) {
     const media = [];
     let linkPreview;
     const order = [];
-    for (const anchor of block.matchAll(/<a\b([^>]*)>/g)) {
-      const attributes = anchor[1] ?? '';
+    for (const anchor of block.matchAll(/<(a|audio)\b([^>]*)>/g)) {
+      const tag = anchor[1].toLowerCase();
+      const attributes = anchor[2] ?? '';
       const className = attributeValue(attributes, 'class') ?? '';
-      if (/\btgme_widget_message_photo_wrap\b/.test(className)) {
+      if (tag === 'audio') {
+        if (/\btgme_widget_message_voice\b/.test(className)) {
+          const item = parseVoiceTag(block, anchor.index, attributes);
+          if (item) order.push({index: anchor.index, kind: 'media', item});
+        }
+      } else if (/\btgme_widget_message_photo_wrap\b/.test(className)) {
         const item = parsePhotoAnchor(block, anchor.index, attributes);
         if (item) order.push({index: anchor.index, kind: 'media', item});
+      } else if (/\btgme_widget_message_roundvideo_player\b/.test(className)) {
+        const item = parseRoundVideoAnchor(block, anchor.index);
+        if (item && (item.posterUrl || item.sourceUrl)) order.push({index: anchor.index, kind: 'media', item});
       } else if (/\btgme_widget_message_video_player\b/.test(className)) {
         const item = parseVideoAnchor(block, anchor.index, attributes);
         if (item && (item.posterUrl || item.sourceUrl)) order.push({index: anchor.index, kind: 'media', item});
+      } else if (/\btgme_widget_message_document_wrap\b/.test(className)) {
+        const item = parseDocumentAnchor(block, anchor.index, attributes);
+        if (item) order.push({index: anchor.index, kind: 'media', item});
       } else if (/\btgme_widget_message_link_preview\b/.test(className) && !linkPreview) {
         const item = parseLinkPreviewAnchor(block, anchor.index, attributes);
         if (item) order.push({index: anchor.index, kind: 'link', item});
@@ -353,7 +458,7 @@ export function parseTelegramPage(html, channel = CHANNEL) {
   }
 
   posts.sort((a, b) => b.id - a.id);
-  return {channel: channelInfo, posts};
+  return {channel: channelInfo, posts, messageIds};
 }
 
 export function hasUsablePosts(posts) {
@@ -399,8 +504,11 @@ async function defaultProcessImage(buffer, {maxWidth = IMAGE_MAX_WIDTH, quality 
   return {buffer: result.data, width: result.info.width, height: result.info.height};
 }
 
-// Fetches the preview and its older pages. Stops when a page brings no new
-// posts, when the page stops making progress, or at the page/post caps.
+// Fetches the preview and its older pages. Stops when the history is
+// exhausted (an empty page), when the page stops making progress, or at the
+// page/post caps. `complete` means the id range [coveredMinId, newest] was
+// fetched in full: only then is an absent id proof of deletion. A cap-limited
+// run is still complete for that bounded window; older ids are an archive.
 export async function fetchChannelPages({
   channel = CHANNEL,
   fetchText = defaultFetchText,
@@ -409,25 +517,38 @@ export async function fetchChannelPages({
 } = {}) {
   const pages = [];
   const seen = new Set();
+  const allIds = [];
   let before = null;
+  let complete = false;
+  let reason = 'incomplete';
   for (let index = 0; index < maxPages; index++) {
     const url = before == null ? sourceUrl(channel) : `${sourceUrl(channel)}?before=${before}`;
     const html = await fetchText(url);
     const parsed = parseTelegramPage(html, channel);
     pages.push({url, channel: parsed.channel, posts: parsed.posts});
-    let added = 0;
-    for (const post of parsed.posts) {
-      if (!seen.has(post.id)) {
-        seen.add(post.id);
-        added += 1;
-      }
+    allIds.push(...parsed.messageIds);
+    for (const post of parsed.posts) seen.add(post.id);
+
+    if (parsed.messageIds.length === 0) {
+      complete = true;
+      reason = 'history-start';
+      break;
     }
-    if (added === 0 || parsed.posts.length === 0 || seen.size >= maxPosts) break;
-    const oldest = Math.min(...parsed.posts.map((post) => post.id));
-    if (!Number.isFinite(oldest) || (before != null && oldest >= before)) break;
+    if (seen.size >= maxPosts || index === maxPages - 1) {
+      complete = true;
+      reason = 'cap';
+      break;
+    }
+    const oldest = Math.min(...parsed.messageIds);
+    if (before != null && oldest >= before) {
+      reason = 'no-progress';
+      break;
+    }
     before = oldest;
   }
-  return pages;
+  const ids = [...allIds, ...seen];
+  const coveredMinId = ids.length > 0 ? Math.min(...ids) : null;
+  return {pages, complete, coveredMinId, reason};
 }
 
 // Flattens paginated pages into one newest-first list, deduped by post id.
@@ -445,7 +566,16 @@ export function contentSignature(post) {
   return JSON.stringify([
     post?.date ?? null,
     post?.textHtml ?? post?.text ?? '',
-    (post?.media ?? []).map((item) => [item.type, item.width ?? 0, item.height ?? 0]),
+    (post?.media ?? []).map((item) => [
+      item.type,
+      item.width ?? 0,
+      item.height ?? 0,
+      item.duration ?? 0,
+      item.title ?? '',
+      item.fileSize ?? 0,
+      item.ext ?? '',
+      item.waveform ? item.waveform.join(',') : '',
+    ]),
     post?.linkPreview ? [post.linkPreview.url, post.linkPreview.title ?? '', post.linkPreview.siteName ?? ''] : null,
   ]);
 }
@@ -469,15 +599,47 @@ export function toV2Post(post) {
   };
 }
 
+// Keeps the useful metadata of a media item that could not be downloaded, so
+// the UI can show a document card or a link to the original post instead of an
+// empty player.
+function undownloadedMedia(item) {
+  const base = {
+    type: item.type,
+    src: '',
+    width: item.width ?? 0,
+    height: item.height ?? 0,
+  };
+  if (item.type === 'document') {
+    return {
+      ...base,
+      title: item.title ?? 'document',
+      fileSize: item.fileSize ?? 0,
+      ext: item.ext ?? '',
+      ...(item.href ? {href: item.href} : {}),
+    };
+  }
+  if (item.type === 'voice' || item.type === 'video_note' || item.type === 'video' || item.type === 'gif') {
+    return {
+      ...base,
+      ...(item.duration ? {duration: item.duration} : {}),
+      ...(item.waveform ? {waveform: item.waveform} : {}),
+    };
+  }
+  return null;
+}
+
 // Merges freshly parsed posts with the previous feed:
 // - dedupe by id (fresh wins),
 // - posts that scrolled out of the preview are kept as an archive,
+// - when the fetch was COMPLETE, a post absent from the fetched id window is a
+//   real deletion and is dropped (with its media, cleaned up by the caller);
+//   posts older than the window stay archived,
 // - edits are detected with a content hash and the content is updated,
 // - a media item whose download failed falls back to the previous local file.
 export function mergeTelegramPosts(
   previousPosts,
   freshPosts,
-  {downloaded = new Map(), maxPosts = MAX_POSTS} = {},
+  {downloaded = new Map(), maxPosts = MAX_POSTS, complete = false, coveredMinId = null} = {},
 ) {
   const previousById = new Map(
     (previousPosts ?? [])
@@ -504,7 +666,10 @@ export function mergeTelegramPosts(
       if (fallback !== -1) {
         usedOld.add(fallback);
         media.push(oldPool[fallback]);
+        return;
       }
+      const undownloaded = undownloadedMedia(item);
+      if (undownloaded) media.push(undownloaded);
     });
 
     let linkPreview;
@@ -532,7 +697,13 @@ export function mergeTelegramPosts(
     };
   });
 
-  const archived = [...previousById.values()].filter((post) => !freshIds.has(post.id));
+  const archived = [...previousById.values()].filter((post) => {
+    if (freshIds.has(post.id)) return false;
+    if (!complete || coveredMinId == null) return true;
+    // Inside the fully fetched window and absent => deleted. Below it => the
+    // post merely fell out of the archive window, keep it.
+    return post.id < coveredMinId;
+  });
   return [...merged, ...archived].sort((a, b) => b.id - a.id).slice(0, maxPosts);
 }
 
@@ -543,6 +714,7 @@ export function computeVersion(data) {
     channelUrl: data.channelUrl,
     channelDescription: data.channelDescription ?? null,
     avatar: data.avatar ?? null,
+    windowMinId: data.windowMinId ?? null,
     posts: data.posts,
   });
   return createHash('sha256').update(content).digest('hex').slice(0, 16);
@@ -610,12 +782,21 @@ export async function syncTelegram(options = {}) {
 
   const previous = readJson(outFile, log);
 
-  let pages;
+  let history;
   try {
-    pages = await fetchChannelPages({channel, fetchText, maxPages, maxPosts});
+    history = await fetchChannelPages({channel, fetchText, maxPages, maxPosts});
   } catch (error) {
     log?.warn?.(`[fetch-telegram] ${error.message}. Keeping the previous data.`);
     return {ok: false, reason: error.message};
+  }
+
+  const {pages, complete, coveredMinId, reason: historyReason} = history;
+  if (!complete) {
+    // A partial history cannot prove a deletion and may be missing posts:
+    // keep the last successful version instead of writing a guess.
+    const reason = `incomplete history (${historyReason})`;
+    log?.warn?.(`[fetch-telegram] ${reason}. Keeping the previous data.`);
+    return {ok: false, reason};
   }
 
   const posts = collectPosts(pages, maxPosts);
@@ -683,7 +864,18 @@ export async function syncTelegram(options = {}) {
     }
   }
 
-  const mergedPosts = mergeTelegramPosts(previous?.posts ?? [], posts, {downloaded, maxPosts});
+  const mergedPosts = mergeTelegramPosts(previous?.posts ?? [], posts, {
+    downloaded,
+    maxPosts,
+    complete,
+    coveredMinId,
+  });
+  const previousIds = new Set((previous?.posts ?? []).map((post) => post.id));
+  const mergedIds = new Set(mergedPosts.map((post) => post.id));
+  const deletedIds = [...previousIds].filter((id) => !mergedIds.has(id));
+  if (deletedIds.length > 0) {
+    log?.log?.(`[fetch-telegram] deleted ${deletedIds.length} post(s): ${deletedIds.join(', ')}`);
+  }
   const fetchedAt = now().toISOString();
   const data = {
     channel,
@@ -692,6 +884,7 @@ export async function syncTelegram(options = {}) {
     ...(channelInfo.description ? {channelDescription: channelInfo.description} : {}),
     avatar: avatar ?? null,
     fetchedAt,
+    ...(coveredMinId != null ? {windowMinId: coveredMinId} : {}),
     posts: mergedPosts,
   };
   const manifest = buildManifest(data);
@@ -730,6 +923,14 @@ export async function syncTelegram(options = {}) {
   return {ok: true, posts: data.posts, mediaFiles: mediaWrites.size, bytes: budgetUsed, version: manifest.version};
 }
 
+function audioExtension(contentType) {
+  const type = String(contentType ?? '').toLowerCase();
+  if (type.includes('mpeg') || type.includes('mp3')) return 'mp3';
+  if (type.includes('mp4') || type.includes('m4a')) return 'm4a';
+  if (type.includes('wav')) return 'wav';
+  return 'ogg';
+}
+
 async function downloadMedia({item, postId, index, fetchBinary, processImage, addFile, log}) {
   if (item.type === 'photo') {
     const res = await fetchBinary(item.sourceUrl);
@@ -737,6 +938,45 @@ async function downloadMedia({item, postId, index, fetchBinary, processImage, ad
     const src = addFile(`post-${postId}-${index}.webp`, image.buffer);
     if (!src) return null;
     return {type: 'photo', src, width: image.width, height: image.height};
+  }
+
+  // The public preview only links documents to the Telegram post, it never
+  // exposes the file bytes: keep the card metadata and the link.
+  if (item.type === 'document') {
+    return {
+      type: 'document',
+      src: '',
+      title: item.title ?? 'document',
+      fileSize: item.fileSize ?? 0,
+      ext: item.ext ?? '',
+      ...(item.href ? {href: item.href} : {}),
+      width: 0,
+      height: 0,
+    };
+  }
+
+  if (item.type === 'voice') {
+    let src = '';
+    if (item.sourceUrl) {
+      try {
+        const res = await fetchBinary(item.sourceUrl, {maxBytes: VOICE_LIMIT});
+        const saved = addFile(
+          `post-${postId}-${index}.${audioExtension(res.contentType)}`,
+          res.buffer,
+        );
+        if (saved) src = saved;
+      } catch (error) {
+        log?.warn?.(`[fetch-telegram] post ${postId} voice: ${error.message}`);
+      }
+    }
+    return {
+      type: 'voice',
+      src,
+      duration: item.duration ?? 0,
+      ...(item.waveform ? {waveform: item.waveform} : {}),
+      width: 0,
+      height: 0,
+    };
   }
 
   let poster;
@@ -767,7 +1007,14 @@ async function downloadMedia({item, postId, index, fetchBinary, processImage, ad
   }
 
   if (!poster && !src) return null;
-  return {type: item.type, src, ...(poster ? {poster} : {}), width: size.width, height: size.height};
+  return {
+    type: item.type,
+    src,
+    ...(poster ? {poster} : {}),
+    width: size.width,
+    height: size.height,
+    ...(item.duration ? {duration: item.duration} : {}),
+  };
 }
 
 async function main() {

@@ -4,7 +4,6 @@ import {useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {ImageOff, Maximize2, Play} from 'lucide-react';
 import {cn} from '@/lib/utils';
-import {useMotion} from '@/hooks/use-motion';
 import {
   albumLayout,
   mediaAspectRatio,
@@ -14,6 +13,9 @@ import {
   type FeedMedia,
   type FeedPost,
 } from '@/lib/feed';
+import {VoicePlayer} from './voice-player';
+import {VideoNote} from './video-note';
+import {DocumentCard} from './document-card';
 
 type PostMediaProps = {
   post: FeedPost;
@@ -25,18 +27,65 @@ export function PostMedia({post, onOpenMedia}: PostMediaProps) {
 
   if (post.media.length === 1) {
     const media = post.media[0];
-    return (
-      <div className="mt-3">
-        {media.type === 'photo' ? (
+    if (media.type === 'photo') {
+      return (
+        <div className="mt-3">
           <PhotoButton media={media} onOpen={() => onOpenMedia(0)} total={1} index={0} single />
-        ) : (
-          <VideoBlock media={media} autoplay={media.type === 'gif'} postUrl={post.url} />
-        )}
-      </div>
-    );
+        </div>
+      );
+    }
+    return <MediaBlock media={media} post={post} />;
   }
 
-  return <Album post={post} onOpenMedia={onOpenMedia} />;
+  const albumLike = post.media.every(
+    (media) => media.type === 'photo' || media.type === 'video' || media.type === 'gif',
+  );
+  if (albumLike) return <Album post={post} onOpenMedia={onOpenMedia} />;
+
+  return (
+    <>
+      {post.media.map((media, index) => (
+        <MediaBlock key={`${media.type}-${media.src}-${index}`} media={media} post={post} onOpenMedia={onOpenMedia} />
+      ))}
+    </>
+  );
+}
+
+function MediaBlock({
+  media,
+  post,
+  onOpenMedia,
+}: {
+  media: FeedMedia;
+  post: FeedPost;
+  onOpenMedia?: (photoIndex: number) => void;
+}) {
+  switch (media.type) {
+    case 'photo':
+      return (
+        <div className="mt-3">
+          <PhotoButton
+            media={media}
+            index={photoIndexOf(post.media, media)}
+            total={photoMedia(post.media).length}
+            onOpen={() => onOpenMedia?.(photoIndexOf(post.media, media))}
+            single
+          />
+        </div>
+      );
+    case 'voice':
+      return <VoicePlayer media={media} postUrl={post.url} />;
+    case 'video_note':
+      return <VideoNote media={media} postUrl={post.url} />;
+    case 'document':
+      return <DocumentCard media={media} postUrl={post.url} />;
+    default:
+      return (
+        <div className="mt-3">
+          <VideoBlock media={media} postUrl={post.url} />
+        </div>
+      );
+  }
 }
 
 // ---- Photos ------------------------------------------------------------
@@ -160,21 +209,12 @@ function Album({post, onOpenMedia}: {post: FeedPost; onOpenMedia: (photoIndex: n
 
 // ---- Video / GIF -------------------------------------------------------
 
-function VideoBlock({
-  media,
-  autoplay,
-  postUrl,
-}: {
-  media: FeedMedia;
-  autoplay: boolean;
-  postUrl: string;
-}) {
+function VideoBlock({media, postUrl}: {media: FeedMedia; postUrl: string}) {
   const t = useTranslations('feed');
-  const {reduced} = useMotion();
+  const [playing, setPlaying] = useState(false);
   const dims = mediaDimensions(media);
   const aspect = mediaAspectRatio(media);
   const label = media.type === 'gif' ? t('gif') : t('video');
-  const canAutoplay = autoplay && !reduced;
 
   if (!media.src) {
     return (
@@ -200,25 +240,56 @@ function VideoBlock({
             <ImageOff className="h-5 w-5" aria-hidden />
           </span>
         )}
-        <span
-          aria-hidden
-          className="feed-media-overlay absolute inset-0 flex items-center justify-center"
-        >
+        <span aria-hidden className="feed-media-overlay absolute inset-0 flex items-center justify-center">
           <Play className="h-6 w-6 fill-current" />
         </span>
       </a>
     );
   }
 
+  if (!playing) {
+    return (
+      <button
+        type="button"
+        onClick={() => setPlaying(true)}
+        aria-label={`${t('play')} ${label}`}
+        className="group/video relative block w-full overflow-hidden rounded-xl border border-hairline bg-black/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
+      >
+        {media.poster ? (
+          <img
+            src={media.poster}
+            alt=""
+            width={dims.width}
+            height={dims.height}
+            loading="lazy"
+            decoding="async"
+            className="h-auto w-full object-cover"
+            style={aspect ? {aspectRatio: aspect} : undefined}
+          />
+        ) : (
+          <span className="flex aspect-video w-full items-center justify-center bg-surface-2 text-ink-3">
+            <ImageOff className="h-5 w-5" aria-hidden />
+          </span>
+        )}
+        <span aria-hidden className="feed-media-overlay absolute inset-0 flex items-center justify-center transition-transform duration-300 group-hover/video:scale-110">
+          <Play className="h-6 w-6 fill-current" />
+        </span>
+        <span aria-hidden className="feed-media-overlay absolute left-2 top-2 rounded px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em]">
+          {label}
+        </span>
+      </button>
+    );
+  }
+
   return (
     <figure className="relative overflow-hidden rounded-xl border border-hairline bg-black/30">
       <video
-        controls={!canAutoplay}
-        autoPlay={canAutoplay}
-        muted={autoplay}
-        loop={autoplay}
+        controls
+        autoPlay
+        muted={media.type === 'gif'}
+        loop={media.type === 'gif'}
         playsInline
-        preload="metadata"
+        preload="none"
         poster={media.poster}
         width={dims.width}
         height={dims.height}
@@ -250,6 +321,7 @@ function AlbumVideo({media, postUrl}: {media: FeedMedia; postUrl: string}) {
         controls
         autoPlay
         playsInline
+        preload="none"
         muted={media.type === 'gif'}
         loop={media.type === 'gif'}
         poster={media.poster}
@@ -280,10 +352,7 @@ function AlbumVideo({media, postUrl}: {media: FeedMedia; postUrl: string}) {
           <ImageOff className="h-4 w-4" aria-hidden />
         </span>
       )}
-      <span
-        aria-hidden
-        className="feed-media-overlay absolute inset-0 flex items-center justify-center"
-      >
+      <span aria-hidden className="feed-media-overlay absolute inset-0 flex items-center justify-center">
         <Play className="h-4 w-4 fill-current" />
       </span>
       <span

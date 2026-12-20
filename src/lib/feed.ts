@@ -8,15 +8,31 @@
 
 export type FeedLocale = 'ru' | 'en';
 
-export type FeedMediaType = 'photo' | 'video' | 'gif';
+export type FeedMediaType =
+  | 'photo'
+  | 'video'
+  | 'gif'
+  | 'voice'
+  | 'video_note'
+  | 'document';
 
 export type FeedMedia = {
   type: FeedMediaType;
-  /** Local URL. For video/gif this is the mp4 and may be '' when not downloaded. */
+  /** Local URL. May be '' when the public source does not expose the bytes. */
   src: string;
   poster?: string;
   width: number;
   height: number;
+  /** Voice / video note length in seconds. */
+  duration?: number;
+  /** Normalised 0..100 voice waveform, when Telegram exposes it. */
+  waveform?: number[];
+  /** Document card metadata. */
+  title?: string;
+  fileSize?: number;
+  ext?: string;
+  /** Direct source link, when it is public and safe to expose. */
+  href?: string;
 };
 
 export type FeedLinkPreview = {
@@ -46,6 +62,8 @@ export type FeedChannel = {
   avatar: string | null;
   fetchedAt: string;
   posts: FeedPost[];
+  /** Lowest id covered by the last complete history fetch (older ids are archive). */
+  windowMinId?: number;
 };
 
 export type FeedManifest = {
@@ -59,6 +77,7 @@ export type FeedMergeResult = {
   posts: FeedPost[];
   addedIds: number[];
   editedIds: number[];
+  removedIds: number[];
 };
 
 export const FEED_INITIAL_BATCH = 10;
@@ -248,17 +267,28 @@ export function isSamePost(a: FeedPost, b: FeedPost): boolean {
  * Merge a freshly fetched feed into the one on screen.
  * - dedupe by id (the incoming copy wins for the same id);
  * - edited posts are replaced in place, not appended;
- * - posts missing from the incoming copy are never dropped;
+ * - when the caller passes the window covered by the last complete fetch, a
+ *   post inside it that is missing from incoming was deleted upstream and is
+ *   removed; posts older than the window are an archive and stay (feed.json is
+ *   capped, so its tail is not a deletion);
+ * - an empty incoming copy never drops anything;
  * - the result is re-sorted newest first.
  */
-export function mergeFeedPosts(current: FeedPost[], incoming: FeedPost[]): FeedMergeResult {
+export function mergeFeedPosts(
+  current: FeedPost[],
+  incoming: FeedPost[],
+  {windowMinId = null}: {windowMinId?: number | null} = {},
+): FeedMergeResult {
   const byId = new Map<number, FeedPost>();
   for (const post of current) byId.set(post.id, post);
 
   const addedIds: number[] = [];
   const editedIds: number[] = [];
+  const removedIds: number[] = [];
+  const incomingIds = new Set<number>();
 
   for (const post of incoming) {
+    incomingIds.add(post.id);
     const existing = byId.get(post.id);
     if (!existing) {
       byId.set(post.id, post);
@@ -269,7 +299,20 @@ export function mergeFeedPosts(current: FeedPost[], incoming: FeedPost[]): FeedM
     }
   }
 
-  return {posts: sortPosts([...byId.values()]), addedIds, editedIds};
+  // Only a complete upstream history proves a deletion: the window comes from
+  // feed.json, not from the ids that happened to survive in this batch.
+  const windowMin =
+    typeof windowMinId === 'number' && Number.isFinite(windowMinId) ? windowMinId : null;
+  if (incoming.length > 0 && windowMin !== null) {
+    for (const post of current) {
+      if (post.id >= windowMin && !incomingIds.has(post.id)) {
+        byId.delete(post.id);
+        removedIds.push(post.id);
+      }
+    }
+  }
+
+  return {posts: sortPosts([...byId.values()]), addedIds, editedIds, removedIds};
 }
 
 // ---- Progressive loading ------------------------------------------------
@@ -313,10 +356,15 @@ export function parseTelegramManifest(raw: unknown): FeedManifest | null {
   };
 }
 
-/** First poll after a static load: does the manifest know more than we do? */
+/**
+ * First poll after a static load: does the manifest differ from what we have?
+ * A lower count means deletions, a lower latest id means the newest post was
+ * deleted; edits are only visible through the version, so the feed client
+ * fetches once on its first poll regardless and uses this for quick checks.
+ */
 export function manifestSuggestsNewContent(manifest: FeedManifest, posts: FeedPost[]): boolean {
   const maxId = posts.reduce((max, post) => Math.max(max, post.id), 0);
-  return manifest.latestId > maxId || manifest.count > posts.length;
+  return manifest.latestId !== maxId || manifest.count !== posts.length;
 }
 
 // ---- Defensive normalisation ------------------------------------------
@@ -342,21 +390,56 @@ function httpUrl(value: unknown): string | null {
   return text && /^https?:\/\//i.test(text) ? text : null;
 }
 
+const MEDIA_TYPES: readonly FeedMediaType[] = [
+  'photo',
+  'video',
+  'gif',
+  'voice',
+  'video_note',
+  'document',
+];
+
 export function normalizeMedia(raw: unknown): FeedMedia | null {
   const record = recordOf(raw);
   if (!record) return null;
 
   const rawType = typeof record.type === 'string' ? record.type : '';
-  const type: FeedMediaType = rawType === 'video' ? 'video' : rawType === 'gif' ? 'gif' : 'photo';
+  const type: FeedMediaType = MEDIA_TYPES.includes(rawType as FeedMediaType)
+    ? (rawType as FeedMediaType)
+    : 'photo';
   const poster = stringOf(record.poster) ?? undefined;
   let src = stringOf(record.src) ?? '';
   if (!src && type === 'photo' && poster) src = poster;
-  if (!src && !poster) return null;
+  // Metadata-only items (documents, voice, round video) still render a card or
+  // a link to the original post, so they are kept without bytes.
+  const metadataOnly = type === 'document' || type === 'voice' || type === 'video_note';
+  if (!src && !poster && !metadataOnly) return null;
 
   const width = numberOf(record.width) ?? 0;
   const height = numberOf(record.height) ?? 0;
   const media: FeedMedia = {type, src, width: Math.round(width), height: Math.round(height)};
   if (poster) media.poster = poster;
+
+  const duration = numberOf(record.duration);
+  if (duration && duration > 0) media.duration = Math.round(duration);
+
+  if (Array.isArray(record.waveform)) {
+    const waveform = record.waveform
+      .map((value) => numberOf(value))
+      .filter((value): value is number => value !== null)
+      .slice(0, 120)
+      .map((value) => Math.max(1, Math.round(value)));
+    if (waveform.length >= 4) media.waveform = waveform;
+  }
+
+  const title = stringOf(record.title);
+  if (title) media.title = title.slice(0, 200);
+  const fileSize = numberOf(record.fileSize);
+  if (fileSize) media.fileSize = Math.round(fileSize);
+  const ext = stringOf(record.ext);
+  if (ext && /^[a-z0-9]{1,8}$/i.test(ext)) media.ext = ext.toLowerCase();
+  const href = httpUrl(record.href);
+  if (href) media.href = href;
   return media;
 }
 
@@ -453,6 +536,8 @@ export function normalizeFeedData(raw: unknown): FeedChannel {
     posts: sortPosts(posts),
   };
   if (channelDescription) normalized.channelDescription = channelDescription;
+  const windowMinId = numberOf(record.windowMinId);
+  if (windowMinId && windowMinId > 0) normalized.windowMinId = Math.round(windowMinId);
   return normalized;
 }
 

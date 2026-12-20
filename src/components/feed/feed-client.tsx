@@ -15,7 +15,6 @@ import {
   formatTime,
   groupPostsByDate,
   isNearTop,
-  manifestSuggestsNewContent,
   mergeFeedPosts,
   normalizeFeedData,
   parseTelegramManifest,
@@ -76,20 +75,39 @@ export function FeedClient({channel}: Props) {
   }, [hashTarget]);
 
   // ---- Hot updates: poll the manifest, swap feed.json only on a new version.
-  const applyIncoming = useCallback((incoming: FeedPost[]) => {
+  const applyIncoming = useCallback((incoming: FeedPost[], windowMinId?: number | null) => {
     if (incoming.length === 0) return;
     const current = postsRef.current;
-    const result = mergeFeedPosts(current, incoming);
+    const result = mergeFeedPosts(current, incoming, {windowMinId});
     const added = new Set(result.addedIds);
+    const removed = new Set(result.removedIds);
 
-    // Edits replace the post in place, immediately.
-    if (result.editedIds.length > 0) {
+    // Edits and deletions apply immediately, even when nothing was added.
+    if (result.editedIds.length > 0 || removed.size > 0) {
       setPosts(result.posts.filter((post) => !added.has(post.id)));
-      setEditedIds((previous) => {
-        const next = new Set(previous);
-        for (const id of result.editedIds) next.add(id);
-        return next;
-      });
+      if (result.editedIds.length > 0) {
+        setEditedIds((previous) => {
+          const next = new Set(previous);
+          for (const id of result.editedIds) next.add(id);
+          return next;
+        });
+      }
+      if (removed.size > 0) {
+        setFreshIds((previous) => {
+          const next = new Set(previous);
+          for (const id of removed) next.delete(id);
+          return next;
+        });
+        setEditedIds((previous) => {
+          const next = new Set(previous);
+          for (const id of removed) next.delete(id);
+          return next;
+        });
+        setQueued((previous) => previous.filter((post) => !removed.has(post.id)));
+        setLightbox((previous) =>
+          previous && removed.has(previous.postId) ? null : previous,
+        );
+      }
     }
 
     if (added.size === 0) return;
@@ -135,14 +153,8 @@ export function FeedClient({channel}: Props) {
           return;
         }
 
-        // First poll after a static load: only fetch the feed when the
-        // manifest actually knows more than the prerendered copy.
-        if (version === null && !manifestSuggestsNewContent(manifest, postsRef.current)) {
-          version = manifest.version;
-          setSyncState('ok');
-          return;
-        }
-
+        // The first poll always pulls the feed: edits and deletions do not
+        // change latestId or count, only the manifest version.
         const feedResponse = await fetch(
           `${FEED_DATA_URL}?v=${encodeURIComponent(manifest.version)}`,
           {cache: 'no-store'},
@@ -152,7 +164,7 @@ export function FeedClient({channel}: Props) {
         if (disposed) return;
         version = manifest.version;
         syncedOnce = true;
-        applyIncoming(feed.posts);
+        applyIncoming(feed.posts, feed.windowMinId);
         if (feed.fetchedAt) setUpdatedAt(feed.fetchedAt);
         setSyncState('ok');
       } catch {

@@ -8,10 +8,13 @@ import {
   collectPosts,
   computeVersion,
   decodeEntities,
+  fetchChannelPages,
   hasUsablePosts,
   htmlToText,
   mergeTelegramPosts,
+  parseDuration,
   parseTelegramPage,
+  parseWaveform,
   sanitizeTelegramHtml,
   syncTelegram,
 } from '../fetch-telegram.mjs';
@@ -150,6 +153,62 @@ describe('parseTelegramPage', () => {
     ]);
   });
 
+  it('parses voice messages with duration and waveform', () => {
+    const voice = message(
+      30,
+      `<div class="tgme_widget_message_voice_player">
+         <audio class="tgme_widget_message_voice" src="https://cdn/voice.ogg" data-waveform="4,20,100,32,16"></audio>
+         <div class="tgme_widget_message_voice_duration">1:02</div>
+       </div>`,
+    );
+    const [post] = parseTelegramPage(voice, 'xyecoderaexe').posts;
+    expect(post.media[0]).toMatchObject({
+      type: 'voice',
+      sourceUrl: 'https://cdn/voice.ogg',
+      duration: 62,
+    });
+    expect(post.media[0].waveform).toHaveLength(5);
+    expect(Math.max(...post.media[0].waveform)).toBe(100);
+  });
+
+  it('parses round video notes', () => {
+    const note = message(
+      31,
+      `<a class="tgme_widget_message_roundvideo_player js-message_roundvideo_player" href="https://t.me/x/31">
+         <i class="tgme_widget_message_roundvideo_thumb" style="background-image:url('https://cdn/round.jpg')"></i>
+         <video class="tgme_widget_message_roundvideo js-message_roundvideo" src="https://cdn/round.mp4"></video>
+         <div class="tgme_widget_message_roundvideo_duration">0:09</div>
+       </a>`,
+    );
+    const [post] = parseTelegramPage(note, 'xyecoderaexe').posts;
+    expect(post.media[0]).toMatchObject({
+      type: 'video_note',
+      sourceUrl: 'https://cdn/round.mp4',
+      posterUrl: 'https://cdn/round.jpg',
+      duration: 9,
+    });
+  });
+
+  it('parses document cards without pretending the bytes are public', () => {
+    const doc = message(
+      32,
+      `<a class="tgme_widget_message_document_wrap" href="https://t.me/xyecoderaexe/32">
+         <div class="tgme_widget_message_document_icon" style="mask-image:url('https://telegram.org/file.pdf')"></div>
+         <div class="tgme_widget_message_document_title">report.pdf</div>
+         <div class="tgme_widget_message_document_extra">2.4 MB</div>
+       </a>`,
+    );
+    const [post] = parseTelegramPage(doc, 'xyecoderaexe').posts;
+    expect(post.media[0]).toMatchObject({
+      type: 'document',
+      sourceUrl: '',
+      href: 'https://t.me/xyecoderaexe/32',
+      title: 'report.pdf',
+      ext: 'pdf',
+    });
+    expect(post.media[0].fileSize).toBe(Math.round(2.4 * 1024 * 1024));
+  });
+
   it('parses video, gif and link previews', () => {
     const video = (loop, id) => message(
       id,
@@ -188,6 +247,72 @@ describe('parseTelegramPage', () => {
       siteName: 'Example',
       imageUrl: 'https://cdn/preview.jpg',
     });
+  });
+});
+
+describe('parseDuration / parseWaveform', () => {
+  it('reads Telegram clock labels', () => {
+    expect(parseDuration('0:12')).toBe(12);
+    expect(parseDuration('2:03')).toBe(123);
+    expect(parseDuration('1:02:03')).toBe(3723);
+    expect(parseDuration('')).toBe(0);
+    expect(parseDuration('nope')).toBe(0);
+  });
+
+  it('normalises waveform amplitudes and rejects too-short data', () => {
+    expect(parseWaveform('0.1,0.5,1,0.25')).toEqual([10, 50, 100, 25]);
+    expect(parseWaveform('10,50,100,25')).toEqual([10, 50, 100, 25]);
+    expect(parseWaveform('1,2,3')).toBeUndefined();
+    expect(parseWaveform('0,0,0,0')).toBeUndefined();
+  });
+});
+
+describe('history completeness', () => {
+  const pageOf = (ids) =>
+    ids
+      .map(
+        (id) =>
+          `<div class="tgme_widget_message" data-post="xyecoderaexe/${id}"><div class="tgme_widget_message_bubble"><div class="tgme_widget_message_text">p${id}</div></div></div>`,
+      )
+      .join('');
+
+  it('is complete when an empty page ends the history', async () => {
+    const calls = [];
+    const result = await fetchChannelPages({
+      channel: 'x',
+      maxPages: 5,
+      fetchText: async (url) => {
+        calls.push(url);
+        if (!url.includes('before=')) return pageOf([3, 2]);
+        if (url.includes('before=2')) return pageOf([1]);
+        return pageOf([]);
+      },
+    });
+    expect(result.complete).toBe(true);
+    expect(result.reason).toBe('history-start');
+    expect(result.coveredMinId).toBe(1);
+    expect(calls).toHaveLength(3);
+  });
+
+  it('is complete at the page cap and reports the bounded window', async () => {
+    const result = await fetchChannelPages({
+      channel: 'x',
+      maxPages: 2,
+      fetchText: async () => pageOf([5, 4]),
+    });
+    expect(result.complete).toBe(true);
+    expect(result.reason).toBe('cap');
+    expect(result.coveredMinId).toBe(4);
+  });
+
+  it('is incomplete when pagination stops making progress', async () => {
+    const result = await fetchChannelPages({
+      channel: 'x',
+      maxPages: 5,
+      fetchText: async () => pageOf([5, 4]),
+    });
+    expect(result.complete).toBe(false);
+    expect(result.reason).toBe('no-progress');
   });
 });
 
@@ -241,6 +366,29 @@ describe('mergeTelegramPosts', () => {
     const [post] = mergeTelegramPosts(previous, fresh, {downloaded});
     expect(post.media[0].src).toBe('/telegram/new.webp');
     expect(post.media[1]).toEqual(oldMedia);
+  });
+
+  it('removes posts missing from a complete fetch window and keeps the older archive', () => {
+    const postOf = (id) => ({
+      id,
+      url: `https://t.me/x/${id}`,
+      date: null,
+      edited: false,
+      textHtml: `p${id}`,
+      text: `p${id}`,
+      media: [],
+    });
+    const old = [postOf(9), postOf(8), postOf(3)];
+    const fresh = [postOf(9)];
+    expect(
+      mergeTelegramPosts(old, fresh, {complete: true, coveredMinId: 8}).map((post) => post.id),
+    ).toEqual([9, 3]);
+    expect(
+      mergeTelegramPosts(old, fresh, {complete: false, coveredMinId: 8}).map((post) => post.id),
+    ).toEqual([9, 8, 3]);
+    expect(
+      mergeTelegramPosts(old, fresh, {complete: true, coveredMinId: null}).map((post) => post.id),
+    ).toEqual([9, 8, 3]);
   });
 
   it('normalizes v1 posts (images array) to the v2 media shape', () => {
@@ -310,7 +458,8 @@ describe('syncTelegram', () => {
     const root = tempRoot();
     const result = await syncTelegram({
       root,
-      fetchText: async () => fixture,
+      fetchText: async (url) =>
+        url.includes('before=') ? '<section class="tgme_channel_history"></section>' : fixture,
       fetchBinary: async () => ({buffer: Buffer.from('fake-image'), contentType: 'image/jpeg'}),
       processImage: async () => ({buffer: Buffer.from('webp'), width: 100, height: 50}),
       now: () => new Date('2026-12-20T12:00:00.000Z'),
@@ -330,5 +479,158 @@ describe('syncTelegram', () => {
     expect(data.posts[0].media[0]).toEqual({type: 'photo', src: '/telegram/post-6-0.webp', width: 100, height: 50});
     expect(fs.existsSync(path.join(root, 'public', 'telegram', 'post-6-0.webp'))).toBe(true);
     expect(manifest).toMatchObject({latestId: 6, count: 1, version: result.version});
+  });
+
+  const postOf = (id, extra = {}) => ({
+    id,
+    url: `https://t.me/xyecoderaexe/${id}`,
+    date: null,
+    edited: false,
+    textHtml: `p${id}`,
+    text: `p${id}`,
+    media: [],
+    ...extra,
+  });
+
+  const pageHtml = (ids, text = (id) => `p${id}`) =>
+    ids
+      .map(
+        (id) =>
+          `<div class="tgme_widget_message" data-post="xyecoderaexe/${id}"><div class="tgme_widget_message_bubble"><div class="tgme_widget_message_text">${text(id)}</div></div></div>`,
+      )
+      .join('');
+
+  const seed = (root, posts) => {
+    const data = {
+      channel: 'xyecoderaexe',
+      channelTitle: 'xyecoder',
+      channelUrl: 'https://t.me/xyecoderaexe',
+      avatar: null,
+      fetchedAt: '2026-12-20T00:00:00.000Z',
+      posts,
+    };
+    const mediaDir = path.join(root, 'public', 'telegram');
+    fs.mkdirSync(path.join(root, 'src', 'data'), {recursive: true});
+    fs.mkdirSync(mediaDir, {recursive: true});
+    const json = `${JSON.stringify(data)}\n`;
+    fs.writeFileSync(path.join(root, 'src', 'data', 'telegram.json'), json);
+    fs.writeFileSync(path.join(mediaDir, 'feed.json'), json);
+    fs.writeFileSync(path.join(mediaDir, 'manifest.json'), '{"version":"old"}\n');
+    for (const post of posts) {
+      for (const item of post.media ?? []) {
+        if (item.src) fs.writeFileSync(path.join(mediaDir, path.basename(item.src)), 'x');
+      }
+    }
+    return data;
+  };
+
+  it('deletes posts and unused media only after a complete history fetch', async () => {
+    const root = tempRoot();
+    seed(root, [
+      postOf(6, {media: [{type: 'photo', src: '/telegram/post-6-0.webp', width: 1, height: 1}]}),
+      postOf(5, {media: [{type: 'photo', src: '/telegram/post-5-0.webp', width: 1, height: 1}]}),
+      postOf(2, {media: [{type: 'photo', src: '/telegram/post-2-0.webp', width: 1, height: 1}]}),
+    ]);
+    const result = await syncTelegram({
+      root,
+      fetchText: async (url) => {
+        if (!url.includes('before=')) return pageHtml([8, 7]);
+        if (url.includes('before=7')) return pageHtml([4]);
+        return '';
+      },
+      log: silentLog,
+    });
+
+    expect(result.ok).toBe(true);
+    const data = JSON.parse(fs.readFileSync(path.join(root, 'src', 'data', 'telegram.json'), 'utf8'));
+    expect(data.posts.map((post) => post.id)).toEqual([8, 7, 4, 2]);
+    const mediaDir = path.join(root, 'public', 'telegram');
+    expect(fs.existsSync(path.join(mediaDir, 'post-6-0.webp'))).toBe(false);
+    expect(fs.existsSync(path.join(mediaDir, 'post-5-0.webp'))).toBe(false);
+    expect(fs.existsSync(path.join(mediaDir, 'post-2-0.webp'))).toBe(true);
+  });
+
+  it('keeps the previous data when the history fetch is incomplete', async () => {
+    const root = tempRoot();
+    seed(root, [postOf(6)]);
+    const file = path.join(root, 'src', 'data', 'telegram.json');
+    const before = fs.readFileSync(file, 'utf8');
+
+    const result = await syncTelegram({
+      root,
+      fetchText: async () => pageHtml([8, 7]),
+      log: silentLog,
+    });
+
+    expect(result.ok).toBe(false);
+    expect(fs.readFileSync(file, 'utf8')).toBe(before);
+  });
+
+  it('updates an edited post in place', async () => {
+    const root = tempRoot();
+    seed(root, [postOf(6, {textHtml: 'old', text: 'old'})]);
+
+    const result = await syncTelegram({
+      root,
+      fetchText: async (url) => (url.includes('before=') ? '' : pageHtml([6], () => 'new')),
+      log: silentLog,
+    });
+
+    expect(result.ok).toBe(true);
+    const data = JSON.parse(fs.readFileSync(path.join(root, 'src', 'data', 'telegram.json'), 'utf8'));
+    expect(data.posts).toHaveLength(1);
+    expect(data.posts[0]).toMatchObject({id: 6, textHtml: 'new', text: 'new', edited: true});
+  });
+
+  it('downloads voice audio and keeps the waveform metadata', async () => {
+    const root = tempRoot();
+    const html = message(
+      40,
+      `<div class="tgme_widget_message_voice_player">
+         <audio class="tgme_widget_message_voice" src="https://cdn/voice.ogg" data-waveform="10,50,100,20"></audio>
+         <div class="tgme_widget_message_voice_duration">0:12</div>
+       </div>`,
+    );
+    const result = await syncTelegram({
+      root,
+      fetchText: async (url) => (url.includes('before=') ? '' : html),
+      fetchBinary: async () => ({buffer: Buffer.from('ogg'), contentType: 'audio/ogg'}),
+      log: silentLog,
+    });
+
+    expect(result.ok).toBe(true);
+    const data = JSON.parse(fs.readFileSync(path.join(root, 'src', 'data', 'telegram.json'), 'utf8'));
+    expect(data.posts[0].media[0]).toMatchObject({
+      type: 'voice',
+      src: '/telegram/post-40-0.ogg',
+      duration: 12,
+      waveform: [10, 50, 100, 20],
+    });
+    expect(fs.existsSync(path.join(root, 'public', 'telegram', 'post-40-0.ogg'))).toBe(true);
+  });
+
+  it('keeps document cards even though the public source exposes no bytes', async () => {
+    const root = tempRoot();
+    const html = message(
+      41,
+      `<a class="tgme_widget_message_document_wrap" href="https://t.me/xyecoderaexe/41">
+         <div class="tgme_widget_message_document_title">report.pdf</div>
+         <div class="tgme_widget_message_document_extra">2.4 MB</div>
+       </a>`,
+    );
+    const result = await syncTelegram({
+      root,
+      fetchText: async (url) => (url.includes('before=') ? '' : html),
+      log: silentLog,
+    });
+
+    expect(result.ok).toBe(true);
+    const data = JSON.parse(fs.readFileSync(path.join(root, 'src', 'data', 'telegram.json'), 'utf8'));
+    expect(data.posts[0].media[0]).toMatchObject({
+      type: 'document',
+      src: '',
+      title: 'report.pdf',
+      ext: 'pdf',
+    });
   });
 });
