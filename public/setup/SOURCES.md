@@ -13,13 +13,13 @@ padding ratio and centering.
 - Note: official ProductRemoveBg cut-out from the GA63H product page (the page lists
   GIGABYTE GAMING A16 3TH among its SKUs). The screen shows Gigabyte's own wallpaper.
 
-## Furycube IP68S keyboard
-- Local file: `furycube-ip68s.webp` (900x351, alpha)
-- Official page: https://www.furycube.com/products/furycube-ip68s-mechanical-feel-gaming-keyboards
-- Direct image URL: https://cdn.shopify.com/s/files/1/0874/8626/7680/files/IP68S-01.jpg?v=1769134661
-- Note: official product image from Furycube's own store, cropped to the keyboard
-  (the keycap-puller accessory and the ground shadow are excluded). The white case
-  keeps a thin light edge.
+## Furycube IP68S keyboard (Gradient Gray)
+- Local file: `furycube-ip68s.webp` (900x547, baked vignette)
+- Source: the owner's screenshot of the IP68S Gradient Gray listing, cropped to the keyboard.
+- Note: FURYCUBE publishes no separate product image for the Gradient Gray colorway
+  (its site only shows the light "White Contour" photo), so the owner's own colourway
+  screenshot is used. The edges fade into the card with a baked radial alpha vignette;
+  there is no white plate. Replace with a clean owner photo when available.
 
 ## Attack Shark R1 mouse
 - Local file: `attack-shark-r1.webp` (524x900, alpha)

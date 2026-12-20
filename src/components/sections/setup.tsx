@@ -34,7 +34,7 @@ const DEVICES: Device[] = [
     name: 'Furycube IP68S',
     image: '/setup/furycube-ip68s.webp',
     width: 900,
-    height: 351,
+    height: 547,
     specKey: 'keyboard',
     maxHeight: 54,
     maxWidth: 96,
