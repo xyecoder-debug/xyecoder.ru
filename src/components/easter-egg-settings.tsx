@@ -3,8 +3,8 @@
 import {useCallback, useEffect, useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {motion, AnimatePresence} from 'framer-motion';
-import {Moon, ScanLine, Sparkles, Sun, X} from 'lucide-react';
-import {getTheme, isCrtOn, toggleCrt, toggleTheme, type Theme} from '@/lib/effects';
+import {Moon, Sparkles, Sun, X} from 'lucide-react';
+import {getTheme, toggleTheme, type Theme} from '@/lib/effects';
 import {setMotionMode, type MotionMode} from '@/lib/motion';
 import {useMotion} from '@/hooks/use-motion';
 
@@ -23,7 +23,7 @@ function Toggle({checked}: {checked: boolean}) {
       }`}
     >
       <span
-        className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+        className={`absolute top-0.5 h-4 w-4 rounded-full bg-[var(--ink-1)] shadow-sm transition-transform duration-200 ${
           checked ? 'translate-x-4' : 'translate-x-0.5'
         }`}
       />
@@ -36,24 +36,19 @@ export function EasterEggSettings() {
   const {mode, durationScale} = useMotion();
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>('dark');
-  const [crt, setCrt] = useState(false);
 
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
     if (!open) return;
     setTheme(getTheme());
-    setCrt(isCrtOn());
   }, [open]);
 
   useEffect(() => {
     const onTheme = (event: Event) => setTheme((event as CustomEvent<Theme>).detail);
-    const onCrt = (event: Event) => setCrt((event as CustomEvent<boolean>).detail);
     window.addEventListener('xyecoder:theme', onTheme);
-    window.addEventListener('xyecoder:crt', onCrt);
     return () => {
       window.removeEventListener('xyecoder:theme', onTheme);
-      window.removeEventListener('xyecoder:crt', onCrt);
     };
   }, []);
 
@@ -75,12 +70,6 @@ export function EasterEggSettings() {
       icon: theme === 'light' ? <Sun size={15} /> : <Moon size={15} />,
       checked: theme === 'light',
       onToggle: () => toggleTheme(),
-    },
-    {
-      key: 'crt',
-      icon: <ScanLine size={15} />,
-      checked: crt,
-      onToggle: () => toggleCrt(),
     },
   ] as const;
 
@@ -115,7 +104,7 @@ export function EasterEggSettings() {
                   type="button"
                   onClick={close}
                   aria-label={t('close')}
-                  className="cursor-pointer text-white/30 transition-colors hover:text-white/60"
+                  className="cursor-pointer text-white/50 transition-colors hover:text-white/70"
                 >
                   <X size={16} />
                 </button>
@@ -135,7 +124,7 @@ export function EasterEggSettings() {
                       <span className="text-brand-400/80">{row.icon}</span>
                       <span className="min-w-0">
                         <span className="block text-sm text-white/70">{t(row.key)}</span>
-                        <span className="mt-0.5 block text-xs text-white/30">{t(`${row.key}Description`)}</span>
+                        <span className="mt-0.5 block text-xs text-white/45">{t(`${row.key}Description`)}</span>
                       </span>
                     </span>
                     <Toggle checked={row.checked} />
@@ -149,7 +138,7 @@ export function EasterEggSettings() {
                     </span>
                     <span className="min-w-0">
                       <span className="block text-sm text-white/70">{t('motion')}</span>
-                      <span className="mt-0.5 block text-xs text-white/30">{t('motionDescription')}</span>
+                      <span className="mt-0.5 block text-xs text-white/45">{t('motionDescription')}</span>
                     </span>
                   </span>
                   <div role="radiogroup" aria-label={t('motion')} className="flex shrink-0 items-center gap-1">
@@ -174,7 +163,7 @@ export function EasterEggSettings() {
               </div>
 
               <div className="border-t border-white/[0.06] bg-white/[0.01] px-5 py-3">
-                <p className="text-center font-mono text-[10px] text-white/15">
+                <p className="text-center font-mono text-[10px] text-white/40">
                   {t('hint')} <kbd className="rounded border border-white/10 px-1 py-0.5 text-[9px]">Ctrl ,</kbd>
                 </p>
               </div>

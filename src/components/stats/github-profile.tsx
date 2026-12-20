@@ -20,7 +20,7 @@ function Metric({icon, value, label}: {icon: React.ReactNode; value: number; lab
       <span className="text-brand-400/80">{icon}</span>
       <div>
         <p className="numeral text-xl font-semibold leading-none text-white">{count}</p>
-        <p className="mt-1 font-mono text-[10px] tracking-[0.04em] text-white/45">{label}</p>
+        <p className="mt-1 font-mono text-[11px] tracking-[0.04em] text-white/45">{label}</p>
       </div>
     </div>
   );
@@ -33,7 +33,7 @@ export function GitHubProfile({publicRepos, followers, following}: Props) {
   return (
     <AnimatedReveal ref={ref} className="h-full">
       <StatCard compact className="justify-between">
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">{t('profileLabel')}</span>
+        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/45">{t('profileLabel')}</span>
 
         <div className="mt-3 flex flex-col divide-y divide-white/[0.06]">
           <Metric icon={<FolderGit2 className="h-4 w-4" />} value={publicRepos} label={t('reposMetric')} />

@@ -10,7 +10,6 @@ import {
   Copy,
   Languages,
   Moon,
-  ScanLine,
   Search,
   Send,
   Sparkles,
@@ -19,7 +18,7 @@ import {
 import {FaGithub} from 'react-icons/fa';
 import {usePathname, useRouter} from '@/i18n/navigation';
 import {siteConfig} from '@/config/site';
-import {dispatchCat, toggleCrt, toggleTheme} from '@/lib/effects';
+import {toggleTheme} from '@/lib/effects';
 import {motionScrollBehavior, setMotionMode} from '@/lib/motion';
 import {useMotion} from '@/hooks/use-motion';
 
@@ -118,16 +117,6 @@ export function CommandPalette() {
         },
       },
       {
-        id: 'crt',
-        label: t('crt'),
-        icon: <ScanLine size={15} />,
-        keywords: 'crt scanlines effect',
-        run: () => {
-          toggleCrt();
-          close();
-        },
-      },
-      {
         id: 'motion-full',
         label: t('motionFull'),
         icon: <Sparkles size={15} />,
@@ -171,11 +160,8 @@ export function CommandPalette() {
         id: 'cat',
         label: t('cat'),
         icon: <Cat size={15} />,
-        keywords: 'cat mascot wake feed',
-        run: () => {
-          dispatchCat('feed');
-          close();
-        },
+        keywords: 'cat mascot about',
+        run: () => go('about'),
       },
       {
         id: 'language',
@@ -280,7 +266,7 @@ export function CommandPalette() {
                   onKeyDown={onKeyDown}
                   placeholder={t('placeholder')}
                   aria-label={t('placeholder')}
-                  className="min-w-0 flex-1 bg-transparent font-mono text-sm text-white outline-none placeholder:text-white/25"
+                  className="min-w-0 flex-1 bg-transparent font-mono text-sm text-white outline-none placeholder:text-white/35"
                 />
                 <kbd className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[10px] text-white/35">Esc</kbd>
               </div>
@@ -299,12 +285,12 @@ export function CommandPalette() {
                   >
                     <span className={`shrink-0 ${i === active ? 'text-brand-400' : 'text-white/40'}`}>{action.icon}</span>
                     <span className="min-w-0 flex-1 truncate text-sm">{action.label}</span>
-                    {action.hint && <span className="shrink-0 font-mono text-[10px] text-white/25">{action.hint}</span>}
+                    {action.hint && <span className="shrink-0 font-mono text-[10px] text-white/35">{action.hint}</span>}
                   </button>
                 ))}
               </div>
 
-              <div className="flex items-center justify-between border-t border-white/[0.06] px-4 py-2 font-mono text-[10px] text-white/25">
+              <div className="flex items-center justify-between border-t border-white/[0.06] px-4 py-2 font-mono text-[10px] text-white/40">
                 <span className="flex items-center gap-3">
                   <span>↑↓ {t('navigate')}</span>
                   <span>↵ {t('select')}</span>

@@ -4,9 +4,8 @@ import {useCallback, useEffect, useRef, useState, type CSSProperties} from 'reac
 import {useTranslations} from 'next-intl';
 import {useMotion} from '@/hooks/use-motion';
 
-const Z_SPAWN_MS = 900;
+const Z_SPAWN_MS = 1000;
 const Z_LIFE_MS = 2700;
-const SLEEP_AFTER_MS = 4000;
 
 type Heart = {id: number; slot: number};
 type ZGlyph = {id: number};
@@ -34,148 +33,108 @@ function PixelHeart() {
   );
 }
 
-function useCatMood() {
+// The mascot is the two supplied pixel-cat images, background-trimmed but
+// otherwise untouched: white cat for the dark theme, black cat for the light one.
+// It only breathes, streams Zzz and pops pixel hearts on click - no sleep or
+// feeding state, no external event plumbing.
+export function PixelCat({className = ''}: {className?: string}) {
+  const t = useTranslations('terminal');
   const {reduced} = useMotion();
-  const [awake, setAwake] = useState(false);
-  const [hovered, setHovered] = useState(false);
   const [pulse, setPulse] = useState(0);
   const [hearts, setHearts] = useState<Heart[]>([]);
   const [zs, setZs] = useState<ZGlyph[]>([]);
   const nextId = useRef(0);
-  const sleepTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const removalTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
 
-  const scheduleSleep = useCallback(() => {
-    if (sleepTimer.current) clearTimeout(sleepTimer.current);
-    sleepTimer.current = setTimeout(() => setAwake(false), SLEEP_AFTER_MS);
+  const later = useCallback((callback: () => void, delay: number) => {
+    const timer = setTimeout(() => {
+      timers.current.delete(timer);
+      callback();
+    }, delay);
+    timers.current.add(timer);
   }, []);
-
-  const wake = useCallback(() => {
-    setAwake(true);
-    scheduleSleep();
-  }, [scheduleSleep]);
-
-  const sleep = useCallback(() => {
-    if (sleepTimer.current) clearTimeout(sleepTimer.current);
-    setAwake(false);
-  }, []);
-
-  // Hover only lifts the cat; the Zzz stream keeps flowing while it is asleep.
-  const enterHover = useCallback(() => setHovered(true), []);
-  const leaveHover = useCallback(() => setHovered(false), []);
 
   const pop = useCallback(() => {
     setPulse((value) => value + 1);
     const base = nextId.current;
-    nextId.current += 4;
-    const added: Heart[] = Array.from({length: 4}, (_, i) => ({id: base + i, slot: (base + i) % HEART_SLOTS.length}));
-    setHearts((current) => [...current.slice(-6), ...added]);
+    nextId.current += 3;
+    const added: Heart[] = Array.from({length: 3}, (_, i) => ({
+      id: base + i,
+      slot: (base + i) % HEART_SLOTS.length,
+    }));
+    setHearts((current) => [...current.slice(-5), ...added]);
     for (const heart of added) {
-      const timer = setTimeout(() => {
-        setHearts((current) => current.filter((item) => item.id !== heart.id));
-        removalTimers.current.delete(timer);
-      }, 1700 + heart.slot * 120);
-      removalTimers.current.add(timer);
+      later(
+        () => setHearts((current) => current.filter((item) => item.id !== heart.id)),
+        1700 + heart.slot * 120,
+      );
     }
-  }, []);
+  }, [later]);
 
-  // Spawn one Z every 0.9s; each lives 2.7s, so three letters with different
-  // phases are always drifting at once. Spawning stops on wake, but letters
-  // already in flight keep their own timers and finish the animation.
+  // One Z every second; each lives 2.7s, so three letters with different phases
+  // always drift at once. Reduced motion swaps the stream for a static glyph.
   useEffect(() => {
-    if (awake || reduced) return;
+    if (reduced) {
+      setZs([]);
+      return;
+    }
     function spawn() {
       const id = nextId.current++;
       setZs((current) => [...current.slice(-2), {id}]);
-      const timer = setTimeout(() => {
-        setZs((current) => current.filter((item) => item.id !== id));
-        removalTimers.current.delete(timer);
-      }, Z_LIFE_MS);
-      removalTimers.current.add(timer);
+      later(() => setZs((current) => current.filter((item) => item.id !== id)), Z_LIFE_MS);
     }
     spawn();
     const interval = setInterval(spawn, Z_SPAWN_MS);
     return () => clearInterval(interval);
-  }, [awake, reduced]);
+  }, [reduced, later]);
 
   useEffect(() => {
-    function onCat(event: Event) {
-      const action = (event as CustomEvent<string>).detail;
-      if (action === 'sleep') {
-        sleep();
-      } else if (action === 'feed') {
-        wake();
-        pop();
-      } else {
-        wake();
-      }
-    }
-    window.addEventListener('xyecoder:cat', onCat);
-    return () => window.removeEventListener('xyecoder:cat', onCat);
-  }, [wake, sleep, pop]);
-
-  useEffect(() => {
-    const timers = removalTimers.current;
+    const pending = timers.current;
     return () => {
-      if (sleepTimer.current) clearTimeout(sleepTimer.current);
-      for (const timer of timers) clearTimeout(timer);
+      for (const timer of pending) clearTimeout(timer);
     };
   }, []);
-
-  return {awake, hovered, pulse, hearts, zs, reduced, sleep, pop, enterHover, leaveHover};
-}
-
-// The mascot is the two supplied pixel-cat images, background-trimmed but
-// otherwise untouched: white cat for the dark theme, black cat for the light one.
-export function PixelCat({className = ''}: {className?: string}) {
-  const t = useTranslations('terminal');
-  const {awake, hovered, pulse, hearts, zs, reduced, pop, enterHover, leaveHover} = useCatMood();
-  const lifted = awake || hovered;
 
   return (
     <div className={`relative ${className}`}>
       <button
         type="button"
         onClick={pop}
-        onMouseEnter={enterHover}
-        onMouseLeave={leaveHover}
-        onFocus={enterHover}
-        onBlur={leaveHover}
-        aria-label={awake ? t('catAwakeLabel') : t('catLabel')}
-        className="group relative block w-full cursor-pointer rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-brand-400/40"
+        aria-label={t('catLabel')}
+        className="relative block w-full cursor-pointer rounded-2xl outline-none transition-transform duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-brand-400/40 active:translate-y-0"
       >
         <span aria-hidden className="cat-zzz-layer pointer-events-none">
-          {reduced
-            ? !awake && <span className="cat-zzz-static">z z Z</span>
-            : zs.map((z) => (
-                <span key={z.id} className="cat-z">
-                  z
-                </span>
-              ))}
+          {reduced ? (
+            <span className="cat-zzz-static">z z Z</span>
+          ) : (
+            zs.map((z) => (
+              <span key={z.id} className="cat-z">
+                z
+              </span>
+            ))
+          )}
         </span>
 
-        <span key={pulse} className="cat-pop block h-[140px] sm:h-[170px] md:h-[190px]">
-          <span className={`cat-lift block h-full ${lifted ? 'is-awake' : ''}`}>
-            <span className={`block h-full ${awake ? '' : 'cat-breathe'}`}>
-              <img
-                src="/cat/cat-dark.png"
-                alt=""
-                aria-hidden
-                width={259}
-                height={190}
-                draggable={false}
-                className="cat-image cat-image-dark absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2 select-none"
-              />
-              <img
-                src="/cat/cat-light.png"
-                alt=""
-                aria-hidden
-                width={387}
-                height={264}
-                draggable={false}
-                className="cat-image cat-image-light absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2 select-none"
-              />
-            </span>
+        <span key={pulse} className="cat-pop block h-[136px] sm:h-[156px] md:h-[168px]">
+          <span className="cat-breathe block h-full">
+            <img
+              src="/cat/cat-dark.png"
+              alt=""
+              aria-hidden
+              width={259}
+              height={190}
+              draggable={false}
+              className="cat-image cat-image-dark absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2 select-none"
+            />
+            <img
+              src="/cat/cat-light.png"
+              alt=""
+              aria-hidden
+              width={387}
+              height={264}
+              draggable={false}
+              className="cat-image cat-image-light absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2 select-none"
+            />
           </span>
         </span>
 
@@ -186,7 +145,13 @@ export function PixelCat({className = ''}: {className?: string}) {
               key={heart.id}
               aria-hidden
               className="cat-heart pointer-events-none absolute left-[62%] top-[14%] text-brand-400"
-              style={{'--hx': `${slot.x}px`, '--hy': `${slot.y}px`, animationDelay: `${heart.slot * 120}ms`} as CSSProperties}
+              style={
+                {
+                  '--hx': `${slot.x}px`,
+                  '--hy': `${slot.y}px`,
+                  animationDelay: `${heart.slot * 120}ms`,
+                } as CSSProperties
+              }
             >
               <PixelHeart />
             </span>

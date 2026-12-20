@@ -1,7 +1,6 @@
 export type Theme = 'dark' | 'light';
 
 const THEME_KEY = 'xyecoder-theme';
-const CRT_KEY = 'xyecoder-crt';
 
 export function getTheme(): Theme {
   if (typeof document === 'undefined') return 'dark';
@@ -22,29 +21,4 @@ export function toggleTheme(): Theme {
   const next: Theme = getTheme() === 'dark' ? 'light' : 'dark';
   applyTheme(next);
   return next;
-}
-
-export function isCrtOn(): boolean {
-  if (typeof document === 'undefined') return false;
-  return document.documentElement.dataset.crt === 'on';
-}
-
-export function setCrt(on: boolean) {
-  document.documentElement.dataset.crt = on ? 'on' : 'off';
-  try {
-    localStorage.setItem(CRT_KEY, on ? 'on' : 'off');
-  } catch {
-    // Same as above: the visual effect does not depend on storage.
-  }
-  window.dispatchEvent(new CustomEvent<boolean>('xyecoder:crt', {detail: on}));
-}
-
-export function toggleCrt(): boolean {
-  const next = !isCrtOn();
-  setCrt(next);
-  return next;
-}
-
-export function dispatchCat(action: 'wake' | 'sleep' | 'feed') {
-  window.dispatchEvent(new CustomEvent<string>('xyecoder:cat', {detail: action}));
 }

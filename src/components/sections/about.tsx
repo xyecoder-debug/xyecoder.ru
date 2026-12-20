@@ -5,7 +5,7 @@ import {ArrowUpRight} from 'lucide-react';
 import {SectionHeading} from '@/components/ui/section-heading';
 import {AnimatedReveal} from '@/components/ui/animated-reveal';
 import {PixelCat} from '@/components/pixel-cat';
-import {Parallax} from '@/components/parallax';
+import {ContactBlock} from '@/components/contact-block';
 import {siteConfig} from '@/config/site';
 
 const interests = ['interestSystems', 'interestOs', 'interestNetworks', 'interestSecurity', 'interestWeb'] as const;
@@ -18,7 +18,7 @@ export function About() {
       <div className="shell relative z-10">
         <SectionHeading title={t('heading')} subtitle={t('subtitle')} />
 
-        <div className="grid gap-14 lg:grid-cols-12 lg:gap-8">
+        <div className="grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-10">
           <div className="lg:col-span-7">
             <AnimatedReveal>
               <p className="max-w-xl text-xl leading-[1.35] tracking-[-0.01em] text-white/85 sm:text-2xl md:text-3xl">
@@ -59,17 +59,22 @@ export function About() {
             </AnimatedReveal>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="mt-3 lg:sticky lg:top-24 lg:mt-8">
-              <AnimatedReveal variant="scale">
-                <Parallax speed={0.05}>
-                  <div className="relative mx-auto w-[240px] sm:w-[280px] md:w-[320px]">
-                    <PixelCat />
-                  </div>
-                </Parallax>
+          {/* The mascot and contacts share the text column's rhythm: same top
+              edge as the intro, a hairline gutter on desktop instead of a
+              detached floating card. */}
+          <aside className="lg:col-span-5">
+            <div className="flex flex-col gap-5 border-t border-white/10 pt-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-1 xl:pl-10">
+              <AnimatedReveal variant="scale" delay={0.05}>
+                <div className="relative mx-auto w-[180px] sm:w-[210px] xl:w-[232px]">
+                  <PixelCat />
+                </div>
+              </AnimatedReveal>
+
+              <AnimatedReveal delay={0.12}>
+                <ContactBlock />
               </AnimatedReveal>
             </div>
-          </div>
+          </aside>
         </div>
       </div>
     </section>

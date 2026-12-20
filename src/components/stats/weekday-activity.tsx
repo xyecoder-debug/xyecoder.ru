@@ -51,7 +51,7 @@ export function WeekdayActivity({days}: {days: Day[]}) {
   return (
     <AnimatedReveal className="h-full">
       <StatCard compact>
-        <span className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">{t('weekdayLabel')}</span>
+        <span className="mb-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-white/45">{t('weekdayLabel')}</span>
 
         <p className="text-2xl font-bold text-brand-400 capitalize">
           {hasActivity ? longNames[peakDow] : '—'}
@@ -84,7 +84,7 @@ export function WeekdayActivity({days}: {days: Day[]}) {
             {WEEK_ORDER.map((dow) => (
               <span
                 key={dow}
-                className={`flex-1 text-center text-[11px] font-mono leading-none ${
+                className={`flex-1 text-center text-[12px] font-mono leading-none ${
                   dow === peakDow && hasActivity ? 'text-brand-400' : 'text-white/50'
                 }`}
               >
@@ -94,7 +94,7 @@ export function WeekdayActivity({days}: {days: Day[]}) {
           </div>
         </div>
 
-        <p className="mt-2.5 text-[11px] leading-relaxed text-white/45">{t('weekdayExplanation')}</p>
+        <p className="mt-2.5 text-[12px] leading-relaxed text-white/45">{t('weekdayExplanation')}</p>
       </StatCard>
     </AnimatedReveal>
   );

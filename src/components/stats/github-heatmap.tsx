@@ -164,7 +164,7 @@ export function GitHubHeatmap({contributions, totalContributions, busiestDay, me
       <StatCard ref={containerRef} className="relative overflow-visible">
         <EmberShower embers={embers} />
         <div className="mb-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">{t('contributions')}</span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/45">{t('contributions')}</span>
           <span className="text-xs text-white/55">
             · {t('last365', {count: totalContributions})}
             {busiestDay.count > 0 && <> · {t('peak', {count: busiestDay.count, date: formatDate(busiestDay.date, locale)})}</>}
@@ -240,8 +240,8 @@ export function GitHubHeatmap({contributions, totalContributions, busiestDay, me
         </motion.div>
 
         <ChartTooltip x={tooltip?.x ?? 0} y={tooltip?.y ?? 0} visible={!!tooltip}>
-          <span className="text-white/90 font-medium">{t('contributionCount', {count: tooltip?.count ?? 0})}</span>
-          <span className="text-white/60 ml-1.5">{tooltip ? formatWeekdayDate(tooltip.date, locale) : ''}</span>
+          <span className="font-medium text-ink-1">{t('contributionCount', {count: tooltip?.count ?? 0})}</span>
+          <span className="ml-1.5 text-ink-2">{tooltip ? formatWeekdayDate(tooltip.date, locale) : ''}</span>
         </ChartTooltip>
       </StatCard>
     </AnimatedReveal>

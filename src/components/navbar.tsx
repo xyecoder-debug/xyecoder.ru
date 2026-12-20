@@ -121,7 +121,7 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
                 {isThoughts && highlight()}
                 <span className="relative flex items-center gap-1.5">
                   {t('thoughts')}
-                  <span className="font-mono text-[10px] tabular-nums text-brand-400">{thoughtsCount}</span>
+                  <span className="font-mono text-[11px] tabular-nums text-brand-400">{thoughtsCount}</span>
                 </span>
               </Link>
             )}
@@ -173,7 +173,7 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
                           activeSection === s ? 'text-signal' : 'text-ink-2 hover:text-ink-1'
                         }`}
                       >
-                        <span className="font-mono text-[10px] tabular-nums text-ink-3">
+                        <span className="font-mono text-[11px] tabular-nums text-ink-3">
                           {String(i + 1).padStart(2, '0')}
                         </span>
                         {t(s)}
@@ -187,7 +187,7 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
                           isThoughts ? 'text-signal' : 'text-ink-2 hover:text-ink-1'
                         }`}
                       >
-                        <span className="font-mono text-[10px] tabular-nums text-ink-3">
+                        <span className="font-mono text-[11px] tabular-nums text-ink-3">
                           {String(sections.length + 1).padStart(2, '0')}
                         </span>
                         {t('thoughts')}

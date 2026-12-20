@@ -45,7 +45,7 @@ export function GitHubLanguages({languages}: {languages: GitHubLanguage[]}) {
   return (
     <AnimatedReveal className="h-full">
       <StatCard ref={containerRef} compact className="relative">
-        <span className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">{t('languagesLabel')}</span>
+        <span className="mb-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-white/45">{t('languagesLabel')}</span>
 
         <div className="flex flex-1 flex-col justify-center gap-3">
           {languages.length === 0 ? (
@@ -83,7 +83,7 @@ export function GitHubLanguages({languages}: {languages: GitHubLanguage[]}) {
                       style={{backgroundColor: swatch(i)}}
                     />
                     <span className="text-xs text-white/60 truncate">{lang.name}</span>
-                    <span className="ml-auto shrink-0 font-mono text-[11px] tabular-nums text-white/55">{lang.percentage}%</span>
+                    <span className="ml-auto shrink-0 font-mono text-[12px] tabular-nums text-white/55">{lang.percentage}%</span>
                   </div>
                 ))}
               </div>
@@ -93,8 +93,8 @@ export function GitHubLanguages({languages}: {languages: GitHubLanguage[]}) {
 
         <ChartTooltip x={tooltip?.x ?? 0} y={tooltip?.y ?? 0} visible={!!tooltip}>
           <span className="inline-block w-2 h-2 rounded-full mr-1.5 align-middle" style={{backgroundColor: tooltip?.color}} />
-          <span className="text-white/90 font-medium">{tooltip?.name}</span>
-          <span className="text-white/60 ml-1.5">{tooltip?.percentage}%</span>
+          <span className="font-medium text-ink-1">{tooltip?.name}</span>
+          <span className="ml-1.5 text-ink-2">{tooltip?.percentage}%</span>
         </ChartTooltip>
       </StatCard>
     </AnimatedReveal>

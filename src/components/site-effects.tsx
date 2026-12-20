@@ -3,7 +3,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'framer-motion';
 import {useTranslations} from 'next-intl';
-import {dispatchCat, isCrtOn, setCrt} from '@/lib/effects';
 import {useMotion} from '@/hooks/use-motion';
 import {fxBus} from '@/components/fx';
 
@@ -39,8 +38,7 @@ export function SiteEffects() {
         index += 1;
         if (index === KONAMI.length) {
           index = 0;
-          setCrt(!isCrtOn());
-          dispatchCat('wake');
+          window.dispatchEvent(new CustomEvent<string>('xyecoder:easter-egg', {detail: 'party'}));
           setToast(true);
           if (timerRef.current) clearTimeout(timerRef.current);
           timerRef.current = setTimeout(() => setToast(false), 3200);
@@ -69,7 +67,6 @@ export function SiteEffects() {
 
   return (
     <>
-      <div aria-hidden className="crt-overlay" />
       <div
         aria-live="polite"
         className="pointer-events-none fixed inset-x-0 bottom-5 z-[99999] flex justify-center px-4"

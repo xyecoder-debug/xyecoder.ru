@@ -111,7 +111,7 @@ export default async function LocaleLayout({children, params}: Props) {
       <body className="min-h-screen font-sans antialiased">
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var d=document.documentElement;if(localStorage.getItem('xyecoder-theme')==='light')d.dataset.theme='light';if(localStorage.getItem('xyecoder-crt')==='on')d.dataset.crt='on';}catch(e){}})();`,
+            __html: `(function(){try{var d=document.documentElement;localStorage.removeItem('xyecoder-crt');if(localStorage.getItem('xyecoder-theme')==='light')d.dataset.theme='light';}catch(e){}})();`,
           }}
         />
         <script dangerouslySetInnerHTML={{__html: MOTION_INIT_SCRIPT}} />

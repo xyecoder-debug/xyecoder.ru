@@ -106,7 +106,7 @@ export function ContributionChart({days}: {days: Day[]}) {
     <AnimatedReveal ref={countRef} className="h-full">
       <StatCard ref={containerRef} compact className="relative">
         <div className="mb-3 flex items-baseline gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">{t('activityLabel')}</span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/45">{t('activityLabel')}</span>
           <span className="text-xs text-white/55">
             {t('last365Short')} · {t('avgLine')}
           </span>
@@ -191,17 +191,17 @@ export function ContributionChart({days}: {days: Day[]}) {
           {stats.map((s) => (
             <div key={s.label} className="flex-1 text-center">
               <p className="font-mono text-sm font-semibold tabular-nums text-white/80">{s.value}</p>
-              <p className="mt-0.5 font-mono text-[10px] tracking-[0.04em] text-white/55">{s.label}</p>
+              <p className="mt-0.5 font-mono text-[11px] tracking-[0.04em] text-white/55">{s.label}</p>
             </div>
           ))}
         </div>
 
         <ChartTooltip x={tooltip?.x ?? 0} y={tooltip?.y ?? 0} visible={!!tooltip}>
           <div className="flex items-center gap-1.5">
-            <span className="text-white/90 font-medium">
+            <span className="font-medium text-ink-1">
               {tooltip ? t('contributionCount', {count: tooltip.count}) : ''}
             </span>
-            <span className="text-white/60">{tooltip ? formatWeekdayDate(tooltip.date, locale) : ''}</span>
+            <span className="text-ink-2">{tooltip ? formatWeekdayDate(tooltip.date, locale) : ''}</span>
           </div>
         </ChartTooltip>
       </StatCard>

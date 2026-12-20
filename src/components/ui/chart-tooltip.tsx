@@ -21,7 +21,7 @@ export function ChartTooltip({children, x, y, visible}: ChartTooltipProps) {
           animate={{opacity: 1, y: 0}}
           exit={{opacity: 0}}
           transition={{duration: 0.15 * durationScale}}
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full px-2.5 py-1.5 rounded-md bg-zinc-900 border border-white/10 shadow-lg text-xs whitespace-nowrap"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md border border-hairline-strong bg-[var(--surface-solid)] px-2.5 py-1.5 text-xs text-ink-1 shadow-[var(--shadow-float)]"
           style={{left: x, top: y - 6}}
         >
           {children}

@@ -7,7 +7,7 @@ import {useMotion} from '@/hooks/use-motion';
 import {siteConfig} from '@/config/site';
 import {techStack} from '@/config/tech-stack';
 import {projects} from '@/lib/data';
-import {dispatchCat, getTheme, isCrtOn, toggleCrt, toggleTheme} from '@/lib/effects';
+import {getTheme, toggleTheme} from '@/lib/effects';
 import {SnakeGame} from '@/components/terminal-snake';
 import {MatrixRain} from '@/components/fx/matrix-rain';
 
@@ -41,7 +41,6 @@ const COMMANDS = [
   'secret',
   'cat',
   'snake',
-  'crt',
   'fx',
   'effects',
   'reset',
@@ -347,29 +346,12 @@ export function Terminal({lines, className}: Props) {
           break;
         }
         case 'cat': {
-          const sub = args[0];
-          if (!sub) {
-            dispatchCat('wake');
-            push(out, 'node', undefined, <pre className="my-1 text-brand-400/80">{CAT_ART}</pre>);
-            push(out, 'muted', t('catAwake'));
-          } else if (sub === 'sleep') {
-            dispatchCat('sleep');
-            push(out, 'muted', t('catSleep'));
-          } else if (sub === 'feed') {
-            dispatchCat('feed');
-            push(out, 'muted', t('catMeow'));
-          } else {
-            push(out, 'error', t('catUnknown'));
-          }
+          push(out, 'node', undefined, <pre className="my-1 text-brand-400/80">{CAT_ART}</pre>);
+          push(out, 'muted', t('catMeow'));
           break;
         }
         case 'snake': {
           setSnakeActive(true);
-          break;
-        }
-        case 'crt': {
-          const on = toggleCrt();
-          push(out, 'output', on ? t('crtOn') : t('crtOff'));
           break;
         }
         case 'fx': {
@@ -400,16 +382,12 @@ export function Terminal({lines, className}: Props) {
         }
         case 'effects': {
           const sub = args[0];
-          if (sub === 'crt') {
-            const on = toggleCrt();
-            push(out, 'output', on ? t('crtOn') : t('crtOff'));
-          } else if (sub === 'theme') {
+          if (sub === 'theme') {
             const theme = toggleTheme();
             push(out, 'output', theme === 'light' ? t('themeLight') : t('themeDark'));
           } else {
             push(out, 'output', t('effectsTitle'));
             push(out, 'muted', `${t('effectsTheme')}: ${t(getTheme() === 'light' ? 'themeLight' : 'themeDark')}`);
-            push(out, 'muted', `CRT: ${isCrtOn() ? 'on' : 'off'}`);
             push(out, 'muted', `${t('effectsMotion')}: ${reduced ? t('effectsReduced') : t('effectsFull')} (${mode})`);
           }
           break;

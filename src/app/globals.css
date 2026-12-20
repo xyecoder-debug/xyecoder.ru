@@ -539,56 +539,6 @@ html[data-theme='light'] .prose-thoughts {
   letter-spacing: normal;
 }
 
-/* CRT visual mode (terminal `crt` command / Konami code) */
-.crt-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 99990;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.35s ease;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.22) 0px,
-      rgba(0, 0, 0, 0.22) 1px,
-      transparent 1px,
-      transparent 3px
-    ),
-    radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, 0.5) 100%);
-}
-
-html[data-crt='on'] .crt-overlay {
-  opacity: 1;
-  animation: crt-flicker 5s steps(1) infinite;
-}
-
-html[data-crt='on'] body {
-  filter: saturate(1.25) contrast(1.06);
-}
-
-html[data-crt='on'] body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 99989;
-  pointer-events: none;
-  background: linear-gradient(rgba(16, 185, 129, 0.07), transparent 42%, rgba(16, 185, 129, 0.05));
-}
-
-@keyframes crt-flicker {
-  0%, 100% { opacity: 1; }
-  92% { opacity: 1; }
-  93% { opacity: 0.86; }
-  94% { opacity: 1; }
-  97% { opacity: 0.92; }
-  98% { opacity: 1; }
-}
-
-html[data-motion-level='minimal'][data-crt='on'] .crt-overlay {
-  animation-duration: 12s;
-}
-
 /* Light theme (terminal `theme` command). Dark utility classes are remapped so the
    existing markup keeps working in both themes. */
 html[data-theme='light'] {

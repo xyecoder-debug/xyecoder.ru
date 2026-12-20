@@ -16,7 +16,7 @@ export default function RootNotFound() {
       <body className="antialiased bg-black font-sans">
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var d=document.documentElement;if(localStorage.getItem('xyecoder-theme')==='light')d.dataset.theme='light';if(localStorage.getItem('xyecoder-crt')==='on')d.dataset.crt='on';}catch(e){}})();`,
+            __html: `(function(){try{var d=document.documentElement;localStorage.removeItem('xyecoder-crt');if(localStorage.getItem('xyecoder-theme')==='light')d.dataset.theme='light';}catch(e){}})();`,
           }}
         />
         <script dangerouslySetInnerHTML={{__html: MOTION_INIT_SCRIPT}} />
