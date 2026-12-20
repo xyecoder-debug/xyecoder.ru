@@ -7,11 +7,7 @@ import {
   repelParticles,
   stepParticleField,
 } from '@/lib/fx/particles';
-import {DATA_STREAM_TOKENS, MATRIX_GLYPHS, glyphAt, hexToken} from '@/lib/fx/glyphs';
-import {XY_MASK, sampleMask} from '@/lib/fx/xy-mask';
-import {bearingForIndex, blipAlpha, polarToCartesian} from '@/lib/fx/radar';
-
-const TAU = Math.PI * 2;
+import {MATRIX_GLYPHS, glyphAt} from '@/lib/fx/glyphs';
 
 /** Pull `count` values out of a generator. */
 function take(rng: () => number, count: number): number[] {
@@ -26,17 +22,6 @@ function isFiniteArray(values: ArrayLike<number>): boolean {
     if (!Number.isFinite(values[i])) return false;
   }
   return true;
-}
-
-/** Filled `[x, y]` cells of a string mask. */
-function filledCells(rows: string[]): Array<[number, number]> {
-  const cells: Array<[number, number]> = [];
-  rows.forEach((row, y) => {
-    for (let x = 0; x < row.length; x++) {
-      if (row[x] === '1') cells.push([x, y]);
-    }
-  });
-  return cells;
 }
 
 describe('mulberry32', () => {
@@ -165,168 +150,10 @@ describe('easeInOutCubic', () => {
   });
 });
 
-describe('XY_MASK', () => {
-  it('has at least one row and no empty rows', () => {
-    expect(XY_MASK.length).toBeGreaterThan(0);
-    for (const row of XY_MASK) expect(row.length).toBeGreaterThan(0);
-  });
 
-  it('is rectangular', () => {
-    const width = XY_MASK[0].length;
-    for (const row of XY_MASK) expect(row).toHaveLength(width);
-  });
 
-  it('contains only 0 and 1 characters', () => {
-    for (const row of XY_MASK) expect(row).toMatch(/^[01]+$/);
-  });
 
-  it('has at least one filled cell', () => {
-    expect(filledCells(XY_MASK).length).toBeGreaterThan(0);
-  });
-});
 
-describe('sampleMask', () => {
-  const width = Math.max(...XY_MASK.map((row) => row.length));
-  const height = XY_MASK.length;
-
-  it('returns exactly the requested number of points', () => {
-    for (const count of [1, 2, 7, 64, 400]) {
-      expect(sampleMask(XY_MASK, count)).toHaveLength(count);
-    }
-  });
-
-  it('keeps every point inside the unit square', () => {
-    for (const [x, y] of sampleMask(XY_MASK, 500)) {
-      expect(x).toBeGreaterThanOrEqual(0);
-      expect(x).toBeLessThanOrEqual(1);
-      expect(y).toBeGreaterThanOrEqual(0);
-      expect(y).toBeLessThanOrEqual(1);
-    }
-  });
-
-  it('is deterministic for the same mask and count', () => {
-    expect(sampleMask(XY_MASK, 120)).toEqual(sampleMask(XY_MASK, 120));
-  });
-
-  it('maps every sampled point back to a filled mask cell', () => {
-    for (const [x, y] of sampleMask(XY_MASK, 300)) {
-      const col = Math.floor(x * width);
-      const row = Math.floor(y * height);
-      expect(XY_MASK[row]?.[col]).toBe('1');
-    }
-  });
-
-  it('cycles through all cells when count exceeds the filled cells', () => {
-    const cells = filledCells(XY_MASK).length;
-    const count = cells * 3 + 5;
-    const points = sampleMask(XY_MASK, count);
-    expect(points).toHaveLength(count);
-    const used = new Set(
-      points.map(([x, y]) => `${Math.floor(x * width)},${Math.floor(y * height)}`),
-    );
-    expect(used.size).toBe(cells);
-  });
-
-  it('returns an empty array when there is nothing to sample', () => {
-    expect(sampleMask([], 5)).toEqual([]);
-    expect(sampleMask([''], 5)).toEqual([]);
-    expect(sampleMask(['000', '000'], 5)).toEqual([]);
-    expect(sampleMask(XY_MASK, 0)).toEqual([]);
-    expect(sampleMask(XY_MASK, -3)).toEqual([]);
-  });
-
-  it('samples a tiny hand-made mask in a stable order', () => {
-    const points = sampleMask(['10', '01'], 2);
-    expect(points).toHaveLength(2);
-    expect(Math.floor(points[0][0] * 2)).toBe(0);
-    expect(Math.floor(points[0][1] * 2)).toBe(0);
-    expect(Math.floor(points[1][0] * 2)).toBe(1);
-    expect(Math.floor(points[1][1] * 2)).toBe(1);
-  });
-});
-
-describe('bearingForIndex', () => {
-  it('is deterministic for the same index and count', () => {
-    for (let i = 0; i < 10; i++) {
-      expect(bearingForIndex(i, 6)).toBe(bearingForIndex(i, 6));
-    }
-  });
-
-  it('stays within [0, 2π)', () => {
-    for (const n of [1, 2, 3, 5, 6, 9, 12]) {
-      for (let i = 0; i < 50; i++) {
-        const bearing = bearingForIndex(i, n);
-        expect(bearing).toBeGreaterThanOrEqual(0);
-        expect(bearing).toBeLessThan(TAU);
-      }
-    }
-  });
-
-  it('spreads the first cycle over distinct bearings', () => {
-    const bearings = new Set(Array.from({length: 8}, (_, i) => bearingForIndex(i, 8)));
-    expect(bearings.size).toBe(8);
-  });
-
-  it('normalizes negative indices and non-positive counts', () => {
-    expect(bearingForIndex(-4, 6)).toBe(bearingForIndex(0, 6));
-    expect(bearingForIndex(3, 0)).toBe(bearingForIndex(3, 1));
-    expect(bearingForIndex(3, -2)).toBe(bearingForIndex(3, 1));
-  });
-});
-
-describe('blipAlpha', () => {
-  it('starts at full alpha', () => {
-    expect(blipAlpha(0, 2)).toBe(1);
-  });
-
-  it('fades monotonically to zero over the lifetime', () => {
-    const life = 2.5;
-    let previous = blipAlpha(0, life);
-    for (let i = 1; i <= 50; i++) {
-      const alpha = blipAlpha((i / 50) * life, life);
-      expect(alpha).toBeLessThanOrEqual(previous);
-      expect(alpha).toBeGreaterThanOrEqual(0);
-      previous = alpha;
-    }
-    expect(previous).toBe(0);
-  });
-
-  it('matches the quadratic fade at known ages', () => {
-    expect(blipAlpha(1, 2)).toBeCloseTo(0.25, 10);
-    expect(blipAlpha(1.5, 2)).toBeCloseTo(0.0625, 10);
-  });
-
-  it('never goes negative after expiry', () => {
-    for (const age of [2, 3, 10, 100]) {
-      expect(blipAlpha(age, 2)).toBe(0);
-    }
-  });
-
-  it('treats non-positive lifetimes as already expired', () => {
-    expect(blipAlpha(0, 0)).toBe(0);
-    expect(blipAlpha(1, -2)).toBe(0);
-  });
-});
-
-describe('polarToCartesian', () => {
-  const polarCases: Array<[number, number, number]> = [
-    [0, 10, 0],
-    [Math.PI / 2, 0, 10],
-    [Math.PI, -10, 0],
-    [(3 * Math.PI) / 2, 0, -10],
-    [TAU, 10, 0],
-  ];
-
-  it.each(polarCases)('angle %s offsets the center by (%s, %s)', (angle, dx, dy) => {
-    const {x, y} = polarToCartesian(50, 20, 10, angle);
-    expect(x).toBeCloseTo(50 + dx, 10);
-    expect(y).toBeCloseTo(20 + dy, 10);
-  });
-
-  it('returns the center for a zero radius', () => {
-    expect(polarToCartesian(3, 4, 0, 1.234)).toEqual({x: 3, y: 4});
-  });
-});
 
 describe('glyph pools', () => {
   it('MATRIX_GLYPHS is a non-empty pool of unique strings', () => {
@@ -338,26 +165,8 @@ describe('glyph pools', () => {
     expect(new Set(MATRIX_GLYPHS).size).toBe(MATRIX_GLYPHS.length);
   });
 
-  it('DATA_STREAM_TOKENS is a non-empty pool of unique strings', () => {
-    expect(DATA_STREAM_TOKENS.length).toBeGreaterThan(0);
-    for (const token of DATA_STREAM_TOKENS) {
-      expect(typeof token).toBe('string');
-      expect(token.length).toBeGreaterThan(0);
-    }
-    expect(new Set(DATA_STREAM_TOKENS).size).toBe(DATA_STREAM_TOKENS.length);
-  });
 
-  it('hexToken returns four lowercase hex characters, deterministically', () => {
-    for (const seed of [0, 1, 7, 42, 123456]) {
-      expect(hexToken(seed)).toMatch(/^[0-9a-f]{4}$/);
-      expect(hexToken(seed)).toBe(hexToken(seed));
-    }
-  });
 
-  it('hexToken varies across seeds', () => {
-    const tokens = new Set(Array.from({length: 32}, (_, seed) => hexToken(seed)));
-    expect(tokens.size).toBeGreaterThan(1);
-  });
 
   it('glyphAt returns a member of MATRIX_GLYPHS, deterministically', () => {
     for (const seed of [0, 1, 7, 42, 999]) {

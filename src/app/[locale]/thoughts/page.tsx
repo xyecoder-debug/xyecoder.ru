@@ -64,7 +64,7 @@ export default async function ThoughtsPage({params}: Props) {
   };
 
   return (
-    <main className="bg-black text-white min-h-screen noise dot-grid overflow-x-hidden">
+    <main className="relative z-10 text-white min-h-screen noise overflow-x-hidden">
       <Navbar thoughtsCount={getThoughtsCount(locale)} />
       {/* JSON-LD is server-rendered from trusted data — no user input */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(jsonLd)}} />

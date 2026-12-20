@@ -93,7 +93,7 @@ export default async function ThoughtPage({params}: Props) {
   };
 
   return (
-    <main className="bg-black text-white min-h-screen noise dot-grid overflow-x-clip">
+    <main className="relative z-10 text-white min-h-screen noise overflow-x-clip">
       <ThoughtProgress />
       <Navbar thoughtsCount={getThoughtsCount(locale)} />
       <script

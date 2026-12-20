@@ -10,7 +10,6 @@ import {GitHubProfile} from '@/components/stats/github-profile';
 import {ContributionChart} from '@/components/stats/contribution-chart';
 import {WeekdayActivity} from '@/components/stats/weekday-activity';
 import {SectionHeading} from '@/components/ui/section-heading';
-import {Oscilloscope} from '@/components/fx';
 
 export function Stats() {
   const t = useTranslations('stats');
@@ -19,10 +18,6 @@ export function Stats() {
 
   return (
     <section id="stats" className="relative isolate py-14 md:py-20">
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
-        <Oscilloscope />
-      </div>
-
       <div className="shell relative z-10">
         <SectionHeading title={t('heading')} subtitle={t('subtitle')} />
 

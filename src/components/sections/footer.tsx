@@ -48,9 +48,9 @@ export function Footer() {
         >
           <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
-              <h2 className="display text-[clamp(2.6rem,7.5vw,5.6rem)]">
+              <h2 className="display text-[clamp(2rem,4.6vw,3.4rem)]">
                 {headingLead}{' '}
-                <span className="outline-ink">{headingAccent}</span>
+                <span className="text-brand-400">{headingAccent}</span>
               </h2>
             </div>
             <div className="lg:col-span-5 lg:justify-self-end lg:pb-2">

@@ -2,7 +2,6 @@
 import {siteConfig} from '@/config/site';
 import {routing} from '@/i18n/routing';
 import {Navbar} from '@/components/navbar';
-import {DotNetwork} from '@/components/fx';
 import {Hero} from '@/components/sections/hero';
 import {TechStack} from '@/components/sections/tech-stack';
 import {About} from '@/components/sections/about';
@@ -49,11 +48,7 @@ export default async function HomePage({params}: Props) {
   };
 
   return (
-    <main id="main-content" className="bg-black text-white min-h-screen noise overflow-x-hidden">
-      <div aria-hidden className="pointer-events-none fixed inset-0 z-0">
-        <DotNetwork />
-      </div>
-
+    <main id="main-content" className="relative z-10 text-white min-h-screen noise overflow-x-hidden">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{__html: JSON.stringify(personJsonLd)}}

@@ -9,7 +9,7 @@ import {techStack} from '@/config/tech-stack';
 import {projects} from '@/lib/data';
 import {dispatchCat, getTheme, isCrtOn, toggleCrt, toggleTheme} from '@/lib/effects';
 import {SnakeGame} from '@/components/terminal-snake';
-import {DataStream, MatrixRain} from '@/components/fx';
+import {MatrixRain} from '@/components/fx/matrix-rain';
 
 type TerminalLine = {
   type: 'command' | 'response';
@@ -90,10 +90,6 @@ function TerminalShell({
   const {durationScale} = useMotion();
   return (
     <div className="relative isolate overflow-hidden rounded-2xl border border-white/10 bg-[var(--surface-2)] shadow-2xl shadow-brand-500/5 backdrop-blur-sm">
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
-        <DataStream />
-      </div>
-
       <div className="relative z-10 flex items-center gap-2 border-b border-white/10 bg-white/5 px-4 py-3">
         <motion.div
           className="w-3 h-3 rounded-full bg-red-500/80"
@@ -383,7 +379,7 @@ export function Terminal({lines, className}: Props) {
             push(
               out,
               'muted',
-              'hero-xy · global-network · about-grid · projects-radar · terminal-stream · stats-scope · matrix-rain',
+              'global-network · matrix-rain',
             );
             push(
               out,

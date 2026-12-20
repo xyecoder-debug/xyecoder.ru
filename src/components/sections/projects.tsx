@@ -8,7 +8,6 @@ import {projects, githubProfileUrl, publicRepoCount} from '@/lib/data';
 import type {Project} from '@/lib/data';
 import {SectionHeading} from '@/components/ui/section-heading';
 import {ProjectCover} from '@/components/project-cover';
-import {RadarScanner} from '@/components/fx';
 
 function projectDescription(project: Project, t: (key: string) => string) {
   return project.descriptionKey ? t(project.descriptionKey) : project.description ?? t('noDescription');
@@ -47,10 +46,6 @@ export function Projects() {
 
   return (
     <section id="projects" className="relative isolate py-14 md:py-20">
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
-        <RadarScanner active={active} />
-      </div>
-
       <div className="shell relative z-10">
         <SectionHeading title={t('heading')} subtitle={t('subtitle')} />
 

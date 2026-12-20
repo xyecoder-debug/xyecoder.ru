@@ -30,7 +30,7 @@ function TechItemLabel({item}: {item: TechItem}) {
     </>
   );
   const className =
-    'group inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-2 transition-colors hover:text-signal';
+    'group inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-2 transition-colors hover:text-signal';
 
   return item.url ? (
     <a href={item.url} target="_blank" rel="noopener noreferrer" className={className}>

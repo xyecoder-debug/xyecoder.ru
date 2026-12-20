@@ -76,7 +76,7 @@ export function NotFoundTerminal({homeHref}: Props) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center px-4 py-16">
+    <div className="relative z-10 min-h-screen text-white flex flex-col items-center justify-center px-4 py-16">
       <div className="w-full max-w-2xl">
         <div className="rounded-lg border border-white/10 bg-black/60 backdrop-blur-sm overflow-hidden shadow-2xl shadow-red-500/5">
           <div className="flex items-center gap-2 px-4 py-3 border-b border-white/10 bg-white/5">

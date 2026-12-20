@@ -6,7 +6,6 @@ import {notFound} from 'next/navigation';
 import {routing} from '@/i18n/routing';
 import {NextIntlClientProvider} from 'next-intl';
 import {getMessages} from 'next-intl/server';
-import {Geist, Geist_Mono} from 'next/font/google';
 import {NuqsAdapter} from 'nuqs/adapters/next/app';
 import {ContextMenu} from '@/components/context-menu';
 import {EasterEggSettings} from '@/components/easter-egg-settings';
@@ -15,13 +14,11 @@ import {SpotlightTracker} from '@/components/spotlight-tracker';
 import {PageTransition} from '@/components/page-transition';
 import {CommandPalette} from '@/components/command-palette';
 import {MotionSync} from '@/components/motion-sync';
+import {GlobalBackground} from '@/components/fx';
 import {MOTION_INIT_SCRIPT} from '@/lib/motion';
 import NextTopLoader from 'nextjs-toploader';
 import {siteConfig} from '@/config/site';
 import '@/app/globals.css';
-
-const geistSans = Geist({subsets: ['latin', 'cyrillic'], variable: '--font-geist-sans'});
-const geistMono = Geist_Mono({subsets: ['latin', 'cyrillic'], variable: '--font-geist-mono'});
 
 const SITE_URL = siteConfig.url;
 
@@ -111,7 +108,7 @@ export default async function LocaleLayout({children, params}: Props) {
 
   return (
     <html lang={locale} dir="ltr" className="dark" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen font-sans antialiased`}>
+      <body className="min-h-screen font-sans antialiased">
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var d=document.documentElement;if(localStorage.getItem('xyecoder-theme')==='light')d.dataset.theme='light';if(localStorage.getItem('xyecoder-crt')==='on')d.dataset.crt='on';}catch(e){}})();`,
@@ -121,6 +118,7 @@ export default async function LocaleLayout({children, params}: Props) {
         <script
           dangerouslySetInnerHTML={{__html: `console.log("%c xyecoder.ru %c\\n\\nДизайн и структура вдохновлены открытым портфолио stosiu.dev (Stosiu/nextjs-developer-portfolio).\\nИсходная лицензия: MIT.\\n\\nСобрано на Next.js, Tailwind CSS и Framer Motion.\\n\\n%cv${process.env.NEXT_PUBLIC_COMMIT_SHA}", "color:#10B981;font-size:20px;font-weight:bold", "color:#a1a1aa;font-size:12px", "color:#555;font-size:10px")`}}
         />
+        <GlobalBackground />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[99999] focus:rounded-full focus:border focus:border-hairline-strong focus:bg-signal focus:px-5 focus:py-2.5 focus:font-mono focus:text-[11px] focus:uppercase focus:tracking-[0.14em] focus:text-black"

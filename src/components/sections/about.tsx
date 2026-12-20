@@ -6,7 +6,6 @@ import {ArrowUpRight} from 'lucide-react';
 import {SectionHeading} from '@/components/ui/section-heading';
 import {PixelCat} from '@/components/pixel-cat';
 import {Parallax} from '@/components/parallax';
-import {DotGridWaves} from '@/components/fx';
 import {siteConfig} from '@/config/site';
 import {useMotion} from '@/hooks/use-motion';
 
@@ -18,10 +17,6 @@ export function About() {
 
   return (
     <section id="about" className="relative isolate py-14 md:py-20">
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
-        <DotGridWaves />
-      </div>
-
       <div className="shell relative z-10">
         <SectionHeading title={t('heading')} subtitle={t('subtitle')} />
 

@@ -8,7 +8,7 @@ import {FxCanvas} from './fx-canvas';
 import type {FxFrameContext} from './engine';
 
 const SEED = 0x4d2a;
-const FONT = '14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const FONT = '14px "Pixel Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const CELL = 16;
 const FADE_RATE = 2.6;
 const AUTO_CLOSE_MS = 20000;
