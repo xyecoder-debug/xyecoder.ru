@@ -62,7 +62,10 @@ export function PixelCat({className = ''}: {className?: string}) {
       id: base + i,
       slot: (base + i) % HEART_SLOTS.length,
     }));
-    setHearts((current) => [...current.slice(-5), ...added]);
+    // Timers below remove each heart exactly at the end of its animation, so
+    // the list is never trimmed early (a slice cap here could cut a heart that
+    // is still visibly flying out on a rapid second click).
+    setHearts((current) => [...current.slice(-21), ...added]);
     for (const heart of added) {
       later(
         () => setHearts((current) => current.filter((item) => item.id !== heart.id)),
@@ -80,7 +83,9 @@ export function PixelCat({className = ''}: {className?: string}) {
     }
     function spawn() {
       const id = nextId.current++;
-      setZs((current) => [...current.slice(-2), {id}]);
+      // Three letters are alive at once (1 s spawn, 2.7 s life); keep a small
+      // safety margin so a late timer can never visibly cut a letter short.
+      setZs((current) => [...current.slice(-3), {id}]);
       later(() => setZs((current) => current.filter((item) => item.id !== id)), Z_LIFE_MS);
     }
     spawn();

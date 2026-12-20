@@ -4,7 +4,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Instant-ish path: docs/TELEGRAM_SYNC.md sets up a Telegram webhook Worker
+  # that dispatches this event when the channel gets a new or edited post.
+  repository_dispatch:
+    types: [telegram-update]
   schedule:
+    # Frequent fallback sync (GitHub may delay scheduled runs by several minutes).
+    - cron: '*/15 * * * *'
     - cron: '17 3 * * *'
 
 permissions:

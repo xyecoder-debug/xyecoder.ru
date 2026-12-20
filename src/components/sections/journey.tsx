@@ -1,8 +1,15 @@
 ﻿'use client';
 
-import {useRef} from 'react';
+import {useRef, useState} from 'react';
 import {useTranslations} from 'next-intl';
-import {motion, useScroll, useSpring, useTransform, type MotionValue} from 'framer-motion';
+import {
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from 'framer-motion';
 import {Terminal, Code2, ShieldCheck, Network} from 'lucide-react';
 import {journeyEntries, type JourneyEntry} from '@/config/journey';
 import {SectionHeading} from '@/components/ui/section-heading';
@@ -17,6 +24,8 @@ const icons = {
   network: Network,
   rocket: Code2,
 };
+
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
 // The spine is derived from --node, so its x always equals the icon center:
 // node center = var(--node) / 2, and the 1px line starts half a line to the left.
@@ -47,14 +56,14 @@ export function Journey() {
   const {reduced} = useMotion();
   const {scrollYProgress} = useScroll({
     target: listRef,
-    offset: ['start 80%', 'end 55%'],
+    offset: ['start 78%', 'end 45%'],
   });
   // One spring drives every segment; minimal motion keeps the line static instead.
   const fill = useSpring(
     scrollYProgress,
     reduced
       ? {stiffness: 420, damping: 44, restDelta: 0.001}
-      : {stiffness: 140, damping: 30, restDelta: 0.001},
+      : {stiffness: 150, damping: 32, restDelta: 0.001},
   );
 
   return (
@@ -97,20 +106,39 @@ function JourneyStep({
   const Icon = icons[entry.icon ?? 'code'];
   const titleId = `journey-${entry.key}-title`;
   const segments = Math.max(1, total - 1);
-  // Each segment fills in turn, weighted by the shared progress, so the front
-  // moves continuously from the first node to the last.
+
+  // Progress is shared by every row: the segment after this node fills over
+  // `[index, index + 1]` of the list, the segment before it over the previous
+  // slice. The first node counts as already reached.
   const segmentFill = useTransform(fill, (value) =>
-    Math.min(1, Math.max(0, value * segments - index)),
+    isLast ? 1 : clamp01(value * segments - index),
   );
-  // Glowing head riding the fill front, plus a node halo that lights up as the
-  // front passes it. Both are pure transforms/opacity on the compositor.
-  const headTop = useTransform(
-    segmentFill,
-    (value) => `calc(var(--node) / 2 + 100% * ${value.toFixed(4)})`,
+  const beforeFill = useTransform(fill, (value) =>
+    index === 0 ? 1 : clamp01(value * segments - (index - 1)),
   );
-  const headOpacity = useTransform(segmentFill, (value) => (value > 0.02 && value < 0.98 ? 1 : 0));
-  const nodeGlow = useTransform(segmentFill, (value) => Math.min(1, value * 2.5));
-  const speed = reduced ? 'duration-150' : 'duration-300';
+
+  // The head rides the fill front. `top` is a percentage of the spine wrapper
+  // (which spans exactly this segment), so it stays glued to the front; it only
+  // ever animates this 3px absolutely-positioned leaf, never in-flow content.
+  const headTop = useTransform(segmentFill, (value) => `${(clamp01(value) * 100).toFixed(2)}%`);
+  const headOpacity = useTransform(segmentFill, (value) => (value > 0.02 && value < 0.985 ? 1 : 0));
+  // Icon and copy settle as the front arrives: opacity-only minimum keeps the
+  // text readable even before the line reaches it (nothing ever disappears).
+  const iconLight = useTransform(beforeFill, [0.35, 1], [0, 1]);
+  const textProgress = useTransform(beforeFill, [0.45, 1], [0, 1]);
+  const textOpacity = useTransform(textProgress, (value) => 0.55 + 0.45 * value);
+  const textY = useTransform(textProgress, (value) => 6 * (1 - value));
+
+  // Discrete "lit" state flips once per node so the border/shadow transition
+  // runs in CSS instead of repainting every frame. The first node starts lit
+  // (its iconLight is constant, so no change event would ever arrive).
+  const [lit, setLit] = useState(index === 0);
+  useMotionValueEvent(iconLight, 'change', (value) => {
+    setLit(value > 0.92);
+  });
+
+  const speed = reduced ? 'duration-150' : 'duration-500';
+  const isLit = reduced || lit;
 
   return (
     <motion.li
@@ -128,39 +156,39 @@ function JourneyStep({
         <>
           <span aria-hidden className="absolute w-px bg-hairline" style={SPINE_STYLE} />
           <span aria-hidden className="absolute" style={TICK_STYLE} />
-          <motion.span
-            aria-hidden
-            className="absolute w-px origin-top bg-gradient-to-b from-signal/35 to-signal/80"
-            style={{...SPINE_STYLE, scaleY: reduced ? 1 : segmentFill}}
-          />
-          {!reduced && (
+          <span aria-hidden className="absolute w-px" style={SPINE_STYLE}>
             <motion.span
-              aria-hidden
-              className="absolute h-[3px] w-[3px] bg-signal shadow-[0_0_7px_var(--signal)]"
-              style={{
-                insetInlineStart: 'calc(var(--node) / 2 - 1.5px)',
-                top: headTop,
-                opacity: headOpacity,
-              }}
+              className="absolute inset-0 origin-top bg-gradient-to-b from-signal/35 to-signal/80"
+              style={{scaleY: reduced ? 1 : segmentFill}}
             />
-          )}
+            {!reduced && (
+              <motion.span
+                aria-hidden
+                className="absolute -left-[1px] h-[3px] w-[3px] bg-signal shadow-[0_0_7px_var(--signal)]"
+                style={{top: headTop, opacity: headOpacity}}
+              />
+            )}
+          </span>
         </>
       )}
 
       <span
         aria-hidden
         className={cn(
-          'relative z-10 flex h-[var(--node)] w-[var(--node)] shrink-0 items-center justify-center overflow-hidden rounded-[7px] border border-hairline bg-[var(--surface-solid)] text-signal/75',
+          'relative z-10 flex h-[var(--node)] w-[var(--node)] shrink-0 items-center justify-center overflow-hidden rounded-[7px] border bg-[var(--surface-solid)]',
           'shadow-[2px_2px_0_0_var(--hairline)] transition-[color,border-color,transform,box-shadow] ease-out active:scale-95',
-          'group-hover:-translate-y-0.5 group-hover:border-signal/40 group-hover:text-signal group-hover:shadow-[2px_2px_0_0_var(--signal-soft)]',
-          'group-focus-within:-translate-y-0.5 group-focus-within:border-signal/40 group-focus-within:text-signal group-focus-within:shadow-[2px_2px_0_0_var(--signal-soft)]',
+          'group-hover:-translate-y-0.5 group-focus-within:-translate-y-0.5',
+          isLit
+            ? 'border-signal/45 text-signal shadow-[2px_2px_0_0_var(--signal-soft)]'
+            : 'border-hairline text-signal/75',
+          'group-hover:border-signal/45 group-hover:text-signal group-focus-within:border-signal/45 group-focus-within:text-signal',
           speed,
         )}
       >
         <motion.span
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-signal/10"
-          style={{opacity: reduced ? 0 : nodeGlow}}
+          style={{opacity: reduced ? 0 : iconLight}}
         />
         <Icon
           aria-hidden
@@ -177,27 +205,32 @@ function JourneyStep({
         aria-labelledby={titleId}
         className="min-w-0 flex-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-signal/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
-        <div className="flex max-w-xl items-baseline justify-between gap-4">
-          <h3
-            id={titleId}
-            className="text-base font-medium leading-snug tracking-[-0.01em] text-ink-1 sm:text-lg"
-          >
-            {t(`${entry.key}Title`)}
-          </h3>
-          <span
-            aria-hidden
-            className={cn(
-              'shrink-0 font-mono text-[10px] tabular-nums tracking-[0.12em] text-ink-3 transition-colors',
-              'group-hover:text-signal/70 group-focus-within:text-signal/70',
-              speed,
-            )}
-          >
-            {String(index + 1).padStart(2, '0')}
-          </span>
-        </div>
-        <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-ink-2 sm:text-sm">
-          {t(`${entry.key}Description`)}
-        </p>
+        <motion.div
+          className="max-w-xl"
+          style={reduced ? undefined : {opacity: textOpacity, y: textY}}
+        >
+          <div className="flex items-baseline justify-between gap-4">
+            <h3
+              id={titleId}
+              className="text-base font-medium leading-snug tracking-[-0.01em] text-ink-1 sm:text-lg"
+            >
+              {t(`${entry.key}Title`)}
+            </h3>
+            <span
+              aria-hidden
+              className={cn(
+                'shrink-0 font-mono text-[10px] tabular-nums tracking-[0.12em] transition-colors',
+                isLit ? 'text-signal/70' : 'text-ink-3',
+                speed,
+              )}
+            >
+              {String(index + 1).padStart(2, '0')}
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-ink-2 sm:text-sm">
+            {t(`${entry.key}Description`)}
+          </p>
+        </motion.div>
       </article>
     </motion.li>
   );

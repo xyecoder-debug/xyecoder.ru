@@ -21,12 +21,16 @@ const SEED = 0x4e4554;
 const LINK_RADIUS = 172;
 const LINK_RADIUS_SQ = LINK_RADIUS * LINK_RADIUS;
 /** Pointer influence radius for accent links and the glow. */
-const POINTER_RADIUS = 190;
+const POINTER_RADIUS = 220;
 const POINTER_RADIUS_SQ = POINTER_RADIUS * POINTER_RADIUS;
 /** Repulsion stays inside the influence radius so the glow keeps some company. */
-const POINTER_REPEL_RADIUS = 155;
+const POINTER_REPEL_RADIUS = 170;
 /** Sideways bend of the repulsion: the field parts into a soft vortex. */
-const POINTER_SWIRL = 0.55;
+const POINTER_SWIRL = 0.62;
+
+/** Fading pointer trail: recent positions, newest last, ~0.3 s of motion. */
+const TRAIL_SLOTS = 12;
+const TRAIL_LIFE = 0.32;
 
 /** Expanding pixel rings left by presses and taps. */
 const RIPPLE_COUNT = 4;
@@ -80,6 +84,11 @@ type NetworkState = {
   pointerStrength: number;
   /** Decaying burst from a press, a terminal command or the fx bus. */
   pulse: number;
+  /** Ring buffer of recent pointer positions for the fading trail. */
+  trailX: Float32Array;
+  trailY: Float32Array;
+  trailAge: Float32Array;
+  trailCursor: number;
 };
 
 /** Respawn pulse `k` on a random link, sampling a neighbor in one O(n) scan. */
@@ -175,6 +184,10 @@ function buildState(width: number, height: number, dpr: number, quality: MotionQ
     pointerY: -1e4,
     pointerStrength: 0,
     pulse: 0,
+    trailX: new Float32Array(TRAIL_SLOTS),
+    trailY: new Float32Array(TRAIL_SLOTS),
+    trailAge: new Float32Array(TRAIL_SLOTS).fill(TRAIL_LIFE),
+    trailCursor: 0,
   };
   for (let k = 0; k < PULSE_COUNT; k++) {
     spawnPulse(state, k);
@@ -340,6 +353,41 @@ function paintPointerGlow(
   ctx.fillRect(px - 1, py - 1, 2, 2);
 }
 
+/** Age the trail, and record the pointer when it is active. */
+function stepTrail(state: NetworkState, dt: number, active: boolean): void {
+  const {trailAge} = state;
+  for (let k = 0; k < TRAIL_SLOTS; k++) {
+    if (trailAge[k] < TRAIL_LIFE) trailAge[k] += dt;
+  }
+  if (!active) return;
+  const slot = state.trailCursor;
+  state.trailX[slot] = state.pointerX;
+  state.trailY[slot] = state.pointerY;
+  state.trailAge[slot] = 0;
+  state.trailCursor = (slot + 1) % TRAIL_SLOTS;
+}
+
+/** A short comet of fading pixels behind the pointer; density follows quality. */
+function paintTrail(
+  ctx: CanvasRenderingContext2D,
+  state: NetworkState,
+  palette: FxFrameContext['palette'],
+  strength: number,
+  detail: number,
+): void {
+  const {trailX, trailY, trailAge} = state;
+  const slots = Math.max(4, Math.round(TRAIL_SLOTS * detail));
+  ctx.fillStyle = palette.accent;
+  for (let k = 0; k < slots; k++) {
+    const age = trailAge[k];
+    if (age >= TRAIL_LIFE) continue;
+    const fade = 1 - age / TRAIL_LIFE;
+    ctx.globalAlpha = fade * fade * 0.22 * strength;
+    const size = fade > 0.6 ? 2 : 1;
+    ctx.fillRect(Math.round(trailX[k]) - (size >> 1), Math.round(trailY[k]) - (size >> 1), size, size);
+  }
+}
+
 /** Press rings: four pixel-aligned edge segments expanding out of the point. */
 function paintRipples(
   ctx: CanvasRenderingContext2D,
@@ -378,7 +426,10 @@ function paintNetwork(ctx: CanvasRenderingContext2D, state: NetworkState, fx: Fx
   // Traveling pulses are motion: fully suppressed under reduced motion.
   if (!fx.reduced) paintPulses(ctx, state, fx.palette);
   paintParticles(ctx, state, fx.palette);
-  if (pointerStrength > 0.01) paintPointerGlow(ctx, state, fx.palette, pointerStrength);
+  if (pointerStrength > 0.01) {
+    paintTrail(ctx, state, fx.palette, pointerStrength, fx.detail);
+    paintPointerGlow(ctx, state, fx.palette, pointerStrength);
+  }
   paintRipples(ctx, state, fx.palette);
 }
 
@@ -424,7 +475,7 @@ export function GlobalBackground({className}: {className?: string}) {
         state.pointerX = fx.pointer.x;
         state.pointerY = fx.pointer.y;
       }
-      const follow = 1 - Math.exp(-11 * dt);
+      const follow = 1 - Math.exp(-14 * dt);
       if (inside) {
         state.pointerX += (fx.pointer.x - state.pointerX) * follow;
         state.pointerY += (fx.pointer.y - state.pointerY) * follow;
@@ -448,10 +499,18 @@ export function GlobalBackground({className}: {className?: string}) {
       if (pulseRef.current > 0) {
         state.pulse = Math.max(state.pulse, pulseRef.current);
         // Presses and taps leave an expanding pixel ring at the contact point.
-        if (fx.pointer.x > -1e3) spawnRipple(state, state.pointerX, state.pointerY);
+        // A tap has no hover phase, so the glow snaps to the touch and flashes:
+        // otherwise the press would only be visible after a slow slide-in.
+        if (fx.pointer.x > -1e3) {
+          state.pointerX = fx.pointer.x;
+          state.pointerY = fx.pointer.y;
+          state.pointerStrength = Math.max(state.pointerStrength, 0.9);
+          spawnRipple(state, state.pointerX, state.pointerY);
+        }
         pulseRef.current = 0;
       }
       stepRipples(state, dt);
+      if (!fx.reduced) stepTrail(state, dt, fx.pointer.inside);
 
       driftParticleField(field, fx.time, dt, width, height, {
         damping: 0.5,

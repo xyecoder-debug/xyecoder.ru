@@ -1,29 +1,36 @@
 # Work setup image sources
 
 Real product images from the manufacturers' own sites. Nothing generated or fabricated.
-Originals were resized to max 640 px and encoded as WebP (quality 80) with sharp.
+Originals were trimmed to content, white backgrounds flood-filled away from the edges,
+given a 1 px alpha feather and 6% transparent padding, then resized to max 900 px and
+encoded as WebP (quality 86, alpha quality 100) with sharp. All four share the same
+padding ratio and centering.
 
 ## Gigabyte Gaming A16 3TH (RTX 5050)
-- Local file: `gigabyte-a16.webp` (640x361)
+- Local file: `gigabyte-a16.webp` (900x549, alpha)
 - Official page: https://www.gigabyte.com/Laptop/GIGABYTE-GAMING-A16-GA63H
 - Direct image URL: https://static.gigabyte.com/StaticFile/Image/Global/bd5587a99446573e686959423296faa4/ProductRemoveBg/48749
-- Note: official product asset (the page's own og:image; cut-out product shot on a plain background).
+- Note: official ProductRemoveBg cut-out from the GA63H product page (the page lists
+  GIGABYTE GAMING A16 3TH among its SKUs). The screen shows Gigabyte's own wallpaper.
 
 ## Furycube IP68S keyboard
-- Local file: `furycube-ip68s.webp` (640x640)
+- Local file: `furycube-ip68s.webp` (900x351, alpha)
 - Official page: https://www.furycube.com/products/furycube-ip68s-mechanical-feel-gaming-keyboards
 - Direct image URL: https://cdn.shopify.com/s/files/1/0874/8626/7680/files/IP68S-01.jpg?v=1769134661
-- Note: official product image from Furycube's own store.
+- Note: official product image from Furycube's own store, cropped to the keyboard
+  (the keycap-puller accessory and the ground shadow are excluded). The white case
+  keeps a thin light edge.
 
 ## Attack Shark R1 mouse
-- Local file: `attack-shark-r1.webp` (640x640)
+- Local file: `attack-shark-r1.webp` (522x900, alpha)
 - Official page: https://attackshark.com/products/attack-shark-r1-mouse
-- Direct image URL: https://cdn.shopify.com/s/files/1/0823/5050/6282/files/R1_3.png?v=1777360309
-- Note: official product image from Attack Shark's own store (first gallery image).
+- Direct image URL: https://cdn.shopify.com/s/files/1/0823/5050/6282/files/R1_1.png
+- Note: official R1 gallery image, plain black shell. The owner's exact colour is
+  not specified; this is the same model.
 
-## FIFINE microphone
-- Local file: `fifine.webp` (640x640)
-- Official page: https://fifinemicrophone.com/products/fifine-k669b-microphone
-- Direct image URL: https://cdn.shopify.com/s/files/1/0064/7557/9457/files/FIFINE-K669B-usb-microphone.png?v=1770881705
-- Note: exact model unconfirmed by the owner; this is a generic official FIFINE product photo
-  (K669B USB condenser mic). The site labels it "FIFINE" only and says the model is pending.
+## FIFINE AmpliGame A6T microphone
+- Local file: `fifine.webp` (843x900, alpha)
+- Official page: https://fifinemicrophone.com/products/fifine-ampligame-a6t-microphone-kit-boom-arm
+- Direct image URL: https://fifinemicrophone.com/cdn/shop/files/FIFINE-A6T-microphone.png?v=1777454735
+- Note: exact A6T model, black variant, on the boom arm included in the official A6T
+  kit - it matches the owner's boom-arm (pantograph) use.

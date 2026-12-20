@@ -10,43 +10,54 @@ type Device = {
   width: number;
   height: number;
   specKey: 'laptopSpecs' | 'keyboard' | 'mouse' | 'microphone';
-  pendingModel?: boolean;
+  /** Optical scale inside the shared stage: large silhouettes sit lower. */
+  maxHeight: number;
+  maxWidth: number;
 };
 
 // Real product photos only (public/setup/SOURCES.md documents every source).
+// Each image is a transparent official render, so it sits directly on the card
+// surface - no white plate - and the stage keeps all four at one optical scale.
 const DEVICES: Device[] = [
   {
     key: 'laptop',
     name: 'Gigabyte Gaming A16 3TH',
     image: '/setup/gigabyte-a16.webp',
-    width: 640,
-    height: 361,
+    width: 900,
+    height: 549,
     specKey: 'laptopSpecs',
+    maxHeight: 72,
+    maxWidth: 94,
   },
   {
     key: 'keyboard',
     name: 'Furycube IP68S',
     image: '/setup/furycube-ip68s.webp',
-    width: 640,
-    height: 640,
+    width: 900,
+    height: 351,
     specKey: 'keyboard',
+    maxHeight: 54,
+    maxWidth: 96,
   },
   {
     key: 'mouse',
     name: 'Attack Shark R1',
     image: '/setup/attack-shark-r1.webp',
-    width: 640,
-    height: 640,
+    width: 522,
+    height: 900,
     specKey: 'mouse',
+    maxHeight: 88,
+    maxWidth: 60,
   },
   {
     key: 'microphone',
-    name: 'FIFINE',
+    name: 'FIFINE AmpliGame A6T',
     image: '/setup/fifine.webp',
-    width: 640,
-    height: 640,
+    width: 843,
+    height: 900,
     specKey: 'microphone',
-    pendingModel: true,
+    maxHeight: 100,
+    maxWidth: 82,
   },
 ];
 
@@ -67,8 +78,16 @@ export function Setup() {
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {DEVICES.map((device, index) => (
             <AnimatedReveal key={device.key} index={index} variant="up" margin="0px 0px 80px 0px">
-              <div className="setup-card group h-full overflow-hidden rounded-xl border border-hairline bg-surface-1 hover:border-signal/35">
-                <div className="flex h-24 items-center justify-center overflow-hidden border-b border-hairline bg-white p-2 sm:h-28">
+              <div className="setup-card group relative h-full overflow-hidden rounded-2xl border border-hairline bg-surface-1 p-3 hover:border-signal/35">
+                <div className="relative flex h-28 items-center justify-center sm:h-32">
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-x-1 inset-y-0 rounded-[50%] opacity-70 transition-opacity duration-500 group-hover:opacity-100"
+                    style={{
+                      background:
+                        'radial-gradient(closest-side, var(--signal-soft), transparent 78%)',
+                    }}
+                  />
                   <img
                     src={device.image}
                     alt={device.name}
@@ -76,14 +95,17 @@ export function Setup() {
                     height={device.height}
                     loading="lazy"
                     decoding="async"
-                    className="setup-photo h-full w-full object-contain"
+                    className="setup-photo relative max-w-full object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.35)] transition-[transform,filter] duration-500 ease-out group-hover:-translate-y-0.5 group-hover:scale-[1.03] group-hover:drop-shadow-[0_16px_22px_rgba(0,0,0,0.4)]"
+                    style={{maxHeight: `${device.maxHeight}%`, maxWidth: `${device.maxWidth}%`}}
                   />
                 </div>
-                <div className="p-3">
-                  <p className="truncate font-mono text-[11px] leading-tight text-ink-1">{device.name}</p>
+
+                <div className="relative mt-2 border-t border-hairline pt-2.5">
+                  <p className="truncate font-mono text-[11px] leading-tight text-ink-1">
+                    {device.name}
+                  </p>
                   <p className="mt-1 font-mono text-[10px] leading-snug text-ink-3">
                     {t(device.specKey)}
-                    {device.pendingModel ? ` · ${t('modelPending')}` : ''}
                   </p>
                 </div>
               </div>

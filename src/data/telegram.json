@@ -1,15 +1,25 @@
 {
   "channel": "xyecoderaexe",
+  "channelTitle": "xyecoder",
   "channelUrl": "https://t.me/xyecoderaexe",
-  "fetchedAt": "2026-12-20T17:21:37.678Z",
+  "channelDescription": "Лс - @xyecoderexe",
+  "avatar": "/telegram/avatar.webp",
+  "fetchedAt": "2026-12-20T17:58:34.058Z",
   "posts": [
     {
       "id": 6,
       "url": "https://t.me/xyecoderaexe/6",
       "date": "2026-12-20T13:08:31.000Z",
+      "edited": false,
+      "textHtml": "у меня большой член",
       "text": "у меня большой член",
-      "images": [
-        "/telegram/post-6-0.webp"
+      "media": [
+        {
+          "type": "photo",
+          "src": "/telegram/post-6-0.webp",
+          "width": 717,
+          "height": 362
+        }
       ]
     }
   ]
