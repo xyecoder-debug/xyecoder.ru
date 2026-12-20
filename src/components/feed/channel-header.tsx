@@ -101,7 +101,7 @@ export function ChannelHeader({channel, postCount, updatedAt, syncState}: Props)
 
             <span
               aria-live="polite"
-              className="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3"
+              className="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-2"
             >
               <span>{t('postsCount', {count: postCount})}</span>
               {stamp && (

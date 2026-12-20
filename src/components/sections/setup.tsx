@@ -78,7 +78,7 @@ export function Setup() {
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {DEVICES.map((device, index) => (
             <AnimatedReveal key={device.key} index={index} variant="up" margin="0px 0px 80px 0px">
-              <div className="setup-card group relative h-full overflow-hidden rounded-2xl border border-hairline bg-surface-1 p-3 hover:border-signal/35">
+              <div className="setup-card group relative h-full overflow-hidden rounded-2xl border border-hairline bg-[var(--surface-solid)] p-3 hover:border-signal/35">
                 <div className="relative flex h-28 items-center justify-center sm:h-32">
                   <span
                     aria-hidden
@@ -120,7 +120,7 @@ export function Setup() {
                   <p className="truncate font-mono text-[11px] leading-tight text-ink-1">
                     {device.name}
                   </p>
-                  <p className="mt-1 font-mono text-[10px] leading-snug text-ink-3">
+                  <p className="mt-1 font-mono text-[10px] leading-snug text-ink-2">
                     {t(device.specKey)}
                   </p>
                 </div>

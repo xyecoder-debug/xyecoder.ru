@@ -126,7 +126,7 @@ function JourneyStep({
   // text readable even before the line reaches it (nothing ever disappears).
   const iconLight = useTransform(beforeFill, [0.35, 1], [0, 1]);
   const textProgress = useTransform(beforeFill, [0.45, 1], [0, 1]);
-  const textOpacity = useTransform(textProgress, (value) => 0.55 + 0.45 * value);
+  const textOpacity = useTransform(textProgress, (value) => 0.7 + 0.3 * value);
   const textY = useTransform(textProgress, (value) => 6 * (1 - value));
 
   // Discrete "lit" state flips once per node so the border/shadow transition
@@ -212,17 +212,21 @@ function JourneyStep({
         className="min-w-0 flex-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-signal/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <motion.div
-          className="max-w-xl"
+          className="max-w-xl md:max-w-none"
           style={reduced ? undefined : {opacity: textOpacity, y: textY}}
           data-journey-text
         >
-          <div className="flex items-baseline justify-between gap-4">
+          <div className="flex items-baseline gap-3">
             <h3
               id={titleId}
               className="text-base font-medium leading-snug tracking-[-0.01em] text-ink-1 sm:text-lg"
             >
               {t(`${entry.key}Title`)}
             </h3>
+            <span
+              aria-hidden
+              className="hidden h-px flex-1 self-center border-b border-dotted border-hairline-strong/70 md:block"
+            />
             <span
               aria-hidden
               className={cn(

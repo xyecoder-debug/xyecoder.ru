@@ -75,7 +75,7 @@ export function Footer() {
             </a>
           </div>
 
-          <p className="font-mono text-[10px] leading-relaxed tracking-[0.02em] text-ink-3 sm:text-right">
+          <p className="font-mono text-[11px] leading-relaxed tracking-[0.02em] text-ink-2 sm:text-right">
             {t('copyright', {year: year ?? '—'})}
             {' · '}
             {t('builtWith')}
