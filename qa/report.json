@@ -1,0 +1,605 @@
+{
+  "startedAt": "2026-12-20T23:21:07.525Z",
+  "base": "http://localhost:4183",
+  "scenarios": [
+    {
+      "open": {
+        "frames": 36,
+        "distinctOpacity": 10,
+        "distinctLeft": 6,
+        "first": {
+          "t": 13,
+          "opacity": "0.000",
+          "left": 74,
+          "scale": "0.97",
+          "overlay": "0.000"
+        },
+        "last": {
+          "t": 780,
+          "opacity": "1.000",
+          "left": 38,
+          "scale": "none",
+          "overlay": "1.000"
+        },
+        "opacityRange": [
+          0,
+          1
+        ],
+        "leftRange": [
+          38,
+          74
+        ],
+        "overlayRange": [
+          0,
+          1
+        ]
+      },
+      "scrollLock": {
+        "before": 420,
+        "after": 420,
+        "locked": true
+      },
+      "smallSwipe": {
+        "stillOpen": true,
+        "baselineLeft": 38,
+        "leftDuringDrag": [
+          38,
+          47,
+          51,
+          56,
+          60,
+          64
+        ],
+        "maxTravel": 26,
+        "rawTravel": 48,
+        "leftSettled": 38
+      },
+      "bigSwipe": {
+        "closed": true,
+        "leftWhileClosing": 110
+      },
+      "sectionNav": {
+        "closed": true,
+        "scrollBefore": 419,
+        "scrollY": 2469
+      },
+      "close": {
+        "label": "interaction-close",
+        "closed": true,
+        "exit": {
+          "frames": 14,
+          "distinctOpacity": 12,
+          "distinctLeft": 10,
+          "first": {
+            "t": 10,
+            "opacity": "0.852",
+            "left": 38,
+            "scale": "none",
+            "overlay": "0.852"
+          },
+          "last": {
+            "t": 244,
+            "opacity": "0.000",
+            "left": 109,
+            "scale": "0.980001",
+            "overlay": "0.000"
+          },
+          "opacityRange": [
+            0,
+            0.852
+          ],
+          "leftRange": [
+            38,
+            109
+          ],
+          "overlayRange": [
+            0,
+            0.852
+          ]
+        }
+      },
+      "focusReturned": true,
+      "triggerAriaLabel": "Close menu",
+      "closedByOverlay": true,
+      "shortViewport": {
+        "stillOpen": true,
+        "probe": {
+          "client": 285,
+          "scroll": 344,
+          "top": 0
+        },
+        "after": {
+          "client": 285,
+          "scroll": 344,
+          "top": 59
+        },
+        "panel": {
+          "left": 38,
+          "top": 68,
+          "right": 378,
+          "bottom": 464,
+          "width": 340,
+          "height": 396
+        }
+      },
+      "languageSwitch": {
+        "selectOpen": true,
+        "url": "/en/",
+        "menuClosed": true
+      },
+      "activeRow": "06Заметки3",
+      "reduced": {
+        "minimalLevel": "minimal",
+        "open": {
+          "frames": 41,
+          "distinctOpacity": 2,
+          "distinctLeft": 1,
+          "first": {
+            "t": 10,
+            "opacity": "0.000",
+            "left": 38,
+            "scale": "none",
+            "overlay": "0.000"
+          },
+          "last": {
+            "t": 760,
+            "opacity": "1.000",
+            "left": 38,
+            "scale": "none",
+            "overlay": "1.000"
+          },
+          "opacityRange": [
+            0,
+            1
+          ],
+          "leftRange": [
+            38,
+            38
+          ],
+          "overlayRange": [
+            0,
+            1
+          ]
+        },
+        "close": {
+          "label": "reduced-close",
+          "closed": true,
+          "exit": {
+            "frames": 6,
+            "distinctOpacity": 5,
+            "distinctLeft": 1,
+            "first": {
+              "t": 11,
+              "opacity": "0.574",
+              "left": 38,
+              "scale": "none",
+              "overlay": "0.574"
+            },
+            "last": {
+              "t": 95,
+              "opacity": "0.000",
+              "left": 38,
+              "scale": "none",
+              "overlay": "0.000"
+            },
+            "opacityRange": [
+              0,
+              0.574
+            ],
+            "leftRange": [
+              38,
+              38
+            ],
+            "overlayRange": [
+              0,
+              0.574
+            ]
+          }
+        },
+        "systemLevel": "minimal",
+        "systemOpen": {
+          "frames": 41,
+          "distinctOpacity": 2,
+          "distinctLeft": 1,
+          "first": {
+            "t": 9,
+            "opacity": "0.000",
+            "left": 38,
+            "scale": "none",
+            "overlay": "0.000"
+          },
+          "last": {
+            "t": 759,
+            "opacity": "1.000",
+            "left": 38,
+            "scale": "none",
+            "overlay": "1.000"
+          },
+          "opacityRange": [
+            0,
+            1
+          ],
+          "leftRange": [
+            38,
+            38
+          ],
+          "overlayRange": [
+            0,
+            1
+          ]
+        }
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "slug": "390x844-dark-ru",
+      "theme": "dark",
+      "locale": "ru",
+      "panel": {
+        "left": 38,
+        "top": 68,
+        "right": 378,
+        "bottom": 523,
+        "width": 340,
+        "height": 455
+      },
+      "panelBg": "rgb(11, 13, 12)",
+      "horizontalOverflowPx": 0,
+      "animation": {
+        "frames": 24,
+        "distinctOpacity": 4,
+        "distinctLeft": 5,
+        "first": {
+          "t": 17,
+          "opacity": "0.000",
+          "left": 74,
+          "scale": "0.97",
+          "overlay": "0.000"
+        },
+        "last": {
+          "t": 784,
+          "opacity": "1.000",
+          "left": 38,
+          "scale": "none",
+          "overlay": "1.000"
+        },
+        "opacityRange": [
+          0,
+          1
+        ],
+        "leftRange": [
+          38,
+          74
+        ],
+        "overlayRange": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "slug": "390x844-dark-en",
+      "theme": "dark",
+      "locale": "en",
+      "panel": {
+        "left": 38,
+        "top": 68,
+        "right": 378,
+        "bottom": 523,
+        "width": 340,
+        "height": 455
+      },
+      "panelBg": "rgb(11, 13, 12)",
+      "horizontalOverflowPx": 0,
+      "animation": {
+        "frames": 39,
+        "distinctOpacity": 13,
+        "distinctLeft": 8,
+        "first": {
+          "t": 18,
+          "opacity": "0.000",
+          "left": 74,
+          "scale": "0.97",
+          "overlay": "0.000"
+        },
+        "last": {
+          "t": 768,
+          "opacity": "1.000",
+          "left": 38,
+          "scale": "none",
+          "overlay": "1.000"
+        },
+        "opacityRange": [
+          0,
+          1
+        ],
+        "leftRange": [
+          38,
+          74
+        ],
+        "overlayRange": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "slug": "390x844-light-ru",
+      "theme": "light",
+      "locale": "ru",
+      "panel": {
+        "left": 38,
+        "top": 68,
+        "right": 378,
+        "bottom": 523,
+        "width": 340,
+        "height": 455
+      },
+      "panelBg": "rgb(251, 251, 245)",
+      "horizontalOverflowPx": 0,
+      "animation": {
+        "frames": 36,
+        "distinctOpacity": 11,
+        "distinctLeft": 7,
+        "first": {
+          "t": 10,
+          "opacity": "0.000",
+          "left": 74,
+          "scale": "0.97",
+          "overlay": "0.000"
+        },
+        "last": {
+          "t": 776,
+          "opacity": "1.000",
+          "left": 38,
+          "scale": "none",
+          "overlay": "1.000"
+        },
+        "opacityRange": [
+          0,
+          1
+        ],
+        "leftRange": [
+          38,
+          74
+        ],
+        "overlayRange": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "slug": "390x844-light-en",
+      "theme": "light",
+      "locale": "en",
+      "panel": {
+        "left": 38,
+        "top": 68,
+        "right": 378,
+        "bottom": 523,
+        "width": 340,
+        "height": 455
+      },
+      "panelBg": "rgb(251, 251, 245)",
+      "horizontalOverflowPx": 0,
+      "animation": {
+        "frames": 38,
+        "distinctOpacity": 12,
+        "distinctLeft": 7,
+        "first": {
+          "t": 14,
+          "opacity": "0.000",
+          "left": 74,
+          "scale": "0.97",
+          "overlay": "0.000"
+        },
+        "last": {
+          "t": 763,
+          "opacity": "1.000",
+          "left": 38,
+          "scale": "none",
+          "overlay": "1.000"
+        },
+        "opacityRange": [
+          0,
+          1
+        ],
+        "leftRange": [
+          38,
+          74
+        ],
+        "overlayRange": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "slug": "768x1024-dark-ru",
+      "theme": "dark",
+      "locale": "ru",
+      "panel": {
+        "left": 408,
+        "top": 76,
+        "right": 748,
+        "bottom": 474,
+        "width": 340,
+        "height": 398
+      },
+      "panelBg": "rgb(11, 13, 12)",
+      "horizontalOverflowPx": 0,
+      "animation": {
+        "frames": 33,
+        "distinctOpacity": 8,
+        "distinctLeft": 5,
+        "first": {
+          "t": 8,
+          "opacity": "0.000",
+          "left": 444,
+          "scale": "0.97",
+          "overlay": "0.000"
+        },
+        "last": {
+          "t": 791,
+          "opacity": "1.000",
+          "left": 408,
+          "scale": "none",
+          "overlay": "1.000"
+        },
+        "opacityRange": [
+          0,
+          1
+        ],
+        "leftRange": [
+          408,
+          444
+        ],
+        "overlayRange": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "slug": "768x1024-dark-en",
+      "theme": "dark",
+      "locale": "en",
+      "panel": {
+        "left": 408,
+        "top": 76,
+        "right": 748,
+        "bottom": 474,
+        "width": 340,
+        "height": 398
+      },
+      "panelBg": "rgb(11, 13, 12)",
+      "horizontalOverflowPx": 0,
+      "animation": {
+        "frames": 38,
+        "distinctOpacity": 12,
+        "distinctLeft": 6,
+        "first": {
+          "t": 9,
+          "opacity": "0.000",
+          "left": 444,
+          "scale": "0.97",
+          "overlay": "0.000"
+        },
+        "last": {
+          "t": 776,
+          "opacity": "1.000",
+          "left": 408,
+          "scale": "none",
+          "overlay": "1.000"
+        },
+        "opacityRange": [
+          0,
+          1
+        ],
+        "leftRange": [
+          408,
+          444
+        ],
+        "overlayRange": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "slug": "768x1024-light-ru",
+      "theme": "light",
+      "locale": "ru",
+      "panel": {
+        "left": 408,
+        "top": 76,
+        "right": 748,
+        "bottom": 474,
+        "width": 340,
+        "height": 398
+      },
+      "panelBg": "rgb(251, 251, 245)",
+      "horizontalOverflowPx": 0,
+      "animation": {
+        "frames": 36,
+        "distinctOpacity": 10,
+        "distinctLeft": 6,
+        "first": {
+          "t": 6,
+          "opacity": "0.000",
+          "left": 444,
+          "scale": "0.97",
+          "overlay": "0.000"
+        },
+        "last": {
+          "t": 806,
+          "opacity": "1.000",
+          "left": 408,
+          "scale": "none",
+          "overlay": "1.000"
+        },
+        "opacityRange": [
+          0,
+          1
+        ],
+        "leftRange": [
+          408,
+          444
+        ],
+        "overlayRange": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "slug": "768x1024-light-en",
+      "theme": "light",
+      "locale": "en",
+      "panel": {
+        "left": 408,
+        "top": 76,
+        "right": 748,
+        "bottom": 474,
+        "width": 340,
+        "height": 398
+      },
+      "panelBg": "rgb(251, 251, 245)",
+      "horizontalOverflowPx": 0,
+      "animation": {
+        "frames": 40,
+        "distinctOpacity": 12,
+        "distinctLeft": 6,
+        "first": {
+          "t": 12,
+          "opacity": "0.000",
+          "left": 444,
+          "scale": "0.97",
+          "overlay": "0.000"
+        },
+        "last": {
+          "t": 812,
+          "opacity": "1.000",
+          "left": 408,
+          "scale": "none",
+          "overlay": "1.000"
+        },
+        "opacityRange": [
+          0,
+          1
+        ],
+        "leftRange": [
+          408,
+          444
+        ],
+        "overlayRange": [
+          0,
+          1
+        ]
+      }
+    }
+  ],
+  "finishedAt": "2026-12-20T23:22:24.580Z"
+}
