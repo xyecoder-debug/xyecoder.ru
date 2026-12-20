@@ -69,6 +69,23 @@
     "email": "Email",
     "copied": "Email copied"
   },
+  "setup": {
+    "heading": "Work setup",
+    "subtitle": "the hardware I work on",
+    "laptop": "laptop",
+    "laptopSpecs": "RTX 5050 · 16 GB RAM · 1 TB SSD",
+    "keyboard": "keyboard",
+    "mouse": "mouse",
+    "microphone": "microphone",
+    "modelPending": "model to be confirmed",
+    "imagePending": "image to be confirmed"
+  },
+  "telegram": {
+    "heading": "Latest posts",
+    "open": "Open channel",
+    "openPost": "Open the post in Telegram",
+    "empty": "Posts are unavailable right now. Fresh posts are always in the Telegram channel."
+  },
   "projects": {
     "heading": "Projects",
     "subtitle": "public projects and GitHub repositories",

@@ -69,6 +69,23 @@
     "email": "Почта",
     "copied": "Почта скопирована"
   },
+  "setup": {
+    "heading": "Рабочее окружение",
+    "subtitle": "железо, на котором я работаю",
+    "laptop": "ноутбук",
+    "laptopSpecs": "RTX 5050 · 16 ГБ RAM · SSD 1 ТБ",
+    "keyboard": "клавиатура",
+    "mouse": "мышь",
+    "microphone": "микрофон",
+    "modelPending": "модель уточняется",
+    "imagePending": "изображение уточняется"
+  },
+  "telegram": {
+    "heading": "Последние публикации",
+    "open": "Открыть канал",
+    "openPost": "Открыть публикацию в Telegram",
+    "empty": "Публикации недоступны. Свежие посты всегда в Telegram-канале."
+  },
   "projects": {
     "heading": "Проекты",
     "subtitle": "публичные проекты и репозитории GitHub",

@@ -5,10 +5,12 @@ import {Navbar} from '@/components/navbar';
 import {Hero} from '@/components/sections/hero';
 import {TechStack} from '@/components/sections/tech-stack';
 import {About} from '@/components/sections/about';
+import {Setup} from '@/components/sections/setup';
 import {Projects} from '@/components/sections/projects';
 import {OpenSource} from '@/components/sections/open-source';
 import {Journey} from '@/components/sections/journey';
 import {Stats} from '@/components/sections/stats';
+import {TelegramFeed} from '@/components/sections/telegram-feed';
 import {Footer} from '@/components/sections/footer';
 import {getThoughtsCount} from '@/lib/thoughts';
 
@@ -63,10 +65,12 @@ export default async function HomePage({params}: Props) {
         <Hero />
         <TechStack />
         <About />
+        <Setup />
         <Projects />
         <OpenSource locale={locale} />
         <Journey />
         <Stats />
+        <TelegramFeed />
         <Footer />
       </div>
     </main>

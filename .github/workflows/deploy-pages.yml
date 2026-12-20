@@ -37,6 +37,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: xyecoder-debug
 
+      - name: Refresh Telegram data
+        run: pnpm fetch:telegram
+
       - name: Build
         run: pnpm build
         env:

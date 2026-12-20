@@ -1083,3 +1083,49 @@ html[data-motion-level='minimal'] .theme-fade *::after {
   transition: none !important;
 }
 
+/* ---- Compact secondary blocks (work setup, Telegram feed) -------------
+   Hover micro-motion only: the scroll reveal comes from AnimatedReveal and
+   already follows the motion level. */
+.setup-card,
+.telegram-card {
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.setup-card:hover,
+.telegram-card:hover {
+  transform: translateY(-2px);
+}
+
+.setup-photo,
+.telegram-photo {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.setup-card:hover .setup-photo,
+.telegram-card:hover .telegram-photo {
+  transform: scale(1.03);
+}
+
+html[data-motion-level='minimal'] .setup-card,
+html[data-motion-level='minimal'] .telegram-card,
+html[data-motion-level='minimal'] .setup-photo,
+html[data-motion-level='minimal'] .telegram-photo {
+  transition-duration: 0.12s;
+}
+
+html[data-motion-level='minimal'] .setup-card:hover,
+html[data-motion-level='minimal'] .telegram-card:hover {
+  transform: none;
+}
+
+/* Keyboard focus for project rows: a token-colored ring that stays visible
+   over both the idle and the active card styles. */
+.row-focus:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+
+

@@ -57,12 +57,12 @@ export function Projects() {
   // link. On desktop the row stays a normal link and hover drives the preview.
   function onRowClick(event: React.MouseEvent<HTMLAnchorElement>, index: number, hasUrl: boolean) {
     const isTouch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
-    if (!isTouch && window.innerWidth >= 1024) return;
     if (!hasUrl) {
       event.preventDefault();
       setExpanded((value) => (value === index ? null : index));
       return;
     }
+    if (!isTouch && window.innerWidth >= 1024) return;
     if (expanded !== index) {
       event.preventDefault();
       setExpanded(index);
@@ -111,11 +111,22 @@ export function Projects() {
                         href={project.url ?? undefined}
                         target={project.url ? '_blank' : undefined}
                         rel={project.url ? 'noopener noreferrer' : undefined}
+                        role={project.url ? undefined : 'button'}
+                        tabIndex={project.url ? undefined : 0}
+                        aria-expanded={project.url ? undefined : isExpanded}
+                        aria-controls={project.url ? undefined : `project-panel-${i}`}
                         onClick={(event) => onRowClick(event, i, !!project.url)}
+                        onKeyDown={(event) => {
+                          if (project.url) return;
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            setExpanded((value) => (value === i ? null : i));
+                          }
+                        }}
                         onMouseEnter={() => setActive(i)}
                         onFocus={() => setActive(i)}
                         onPointerDown={() => setActive(i)}
-                        className={`group relative block overflow-hidden rounded-xl border px-4 py-4 transition-all duration-300 active:scale-[0.995] md:px-5 md:py-5 ${
+                        className={`row-focus group relative block overflow-hidden rounded-xl border px-4 py-4 transition-all duration-300 active:scale-[0.995] md:px-5 md:py-5 ${
                           isActive
                             ? 'border-brand-400/25 bg-white/[0.05] shadow-[0_0_48px_-24px_rgba(16,185,129,0.55)]'
                             : 'border-white/10 bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.04]'
@@ -159,7 +170,8 @@ export function Projects() {
                         </div>
 
                         <div
-                          className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 lg:hidden ${
+                          id={`project-panel-${i}`}
+                          className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 ${
                             isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
                           }`}
                         >
