@@ -1,0 +1,44 @@
+# feed order QA · 2026-12-20T23:12:38.647Z
+checks: 41/41 passed
+
+PASS ru 1440x900 dark · ids ascend oldest → newest :: 16,17,18,19,20,21,22,23,24,25
+PASS ru 1440x900 dark · post dates ascend
+PASS ru 1440x900 dark · visual order equals DOM order
+PASS ru 1440x900 dark · newest post is last :: last=25 newest=25
+PASS ru 1440x900 dark · day separators rendered :: 20 декабря 2026 · вс | 21 декабря 2026 · пн | 22 декабря 2026 · вт | 23 декабря 2026 · ср
+PASS ru 1440x900 dark · initial batch is the newest 10 :: 16,17,18,19,20,21,22,23,24,25
+PASS ru 1440x900 dark · older batch is PREPENDED above :: before=[16,17,18,19,20,21,22,23,24,25] after=[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]
+PASS ru 1440x900 dark · anchored post does not jump :: top before=250.3 after=250.7 Δ=0.4px
+PASS ru 1440x900 dark · scroll compensates the prepended height :: height +2426px, scrollY +2425px
+PASS ru desktop dark · hot update · new post lands at the bottom :: 7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26
+PASS ru desktop dark · hot update · new post gets the reveal animation :: data-fresh=true
+PASS ru desktop dark · hot update · edited post updates in place :: ids=7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26 badge=true
+PASS ru desktop dark · hot update · deleted post is gone and order is intact :: 6,7,8,9,10,11,12,13,14,15,16,17,18,19,21,22,23,24,25,26
+PASS ru desktop dark · hot update · deletion keeps the scroll position :: post-22 top before=200.3 after=200.1
+PASS ru desktop dark · hot update · new post is queued while reading older ones
+PASS ru desktop dark · hot update · pill reveals the queued post at the bottom :: last=27 focus=post-27
+PASS en 1440x900 dark · ids ascend oldest → newest :: 16,17,18,19,20,21,22,23,24,25
+PASS en 1440x900 dark · post dates ascend
+PASS en 1440x900 dark · visual order equals DOM order
+PASS en 1440x900 dark · newest post is last :: last=25 newest=25
+PASS en 1440x900 dark · day separators rendered :: December 20, 2026 · Sun | December 21, 2026 · Mon | December 22, 2026 · Tue | December 23, 2026 · Wed
+PASS en 1440x900 dark · older batch is PREPENDED above :: before=[16,17,18,19,20,21,22,23,24,25] after=[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]
+PASS en 1440x900 dark · anchored post does not jump :: top before=250.3 after=250.7 Δ=0.4px
+PASS en 1440x900 dark · scroll compensates the prepended height :: height +2426px, scrollY +2425px
+PASS ru 390x844 light · ids ascend oldest → newest :: 16,17,18,19,20,21,22,23,24,25
+PASS ru 390x844 light · post dates ascend
+PASS ru 390x844 light · visual order equals DOM order
+PASS ru 390x844 light · newest post is last :: last=25 newest=25
+PASS ru 390x844 light · day separators rendered :: 20 декабря 2026 · вс | 21 декабря 2026 · пн | 22 декабря 2026 · вт | 23 декабря 2026 · ср
+PASS ru 390x844 light · older batch is PREPENDED above :: before=[16,17,18,19,20,21,22,23,24,25] after=[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]
+PASS ru 390x844 light · anchored post does not jump :: top before=249.9 after=250.1 Δ=0.2px
+PASS ru 390x844 light · scroll compensates the prepended height :: height +2093px, scrollY +2093px
+PASS ru 390x844 light · end-of-feed marker sits below the newest post :: конец лентыt.me/xyecoderaexe · last id=25 · marker top=1148.0625 last bottom=1148.0625
+PASS en 390x844 light · ids ascend oldest → newest :: 16,17,18,19,20,21,22,23,24,25
+PASS en 390x844 light · post dates ascend
+PASS en 390x844 light · visual order equals DOM order
+PASS en 390x844 light · newest post is last :: last=25 newest=25
+PASS en 390x844 light · day separators rendered :: December 20, 2026 · Sun | December 21, 2026 · Mon | December 22, 2026 · Tue | December 23, 2026 · Wed
+PASS en 390x844 light · older batch is PREPENDED above :: before=[16,17,18,19,20,21,22,23,24,25] after=[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]
+PASS en 390x844 light · anchored post does not jump :: top before=249.9 after=250.1 Δ=0.2px
+PASS en 390x844 light · scroll compensates the prepended height :: height +2093px, scrollY +2093px
