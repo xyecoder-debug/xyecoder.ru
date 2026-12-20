@@ -56,25 +56,25 @@ export function GitHubStreak({streak, contributions}: GitHubStreakProps) {
 
   return (
     <AnimatedReveal ref={ref} className="h-full">
-      <StatCard className="overflow-visible">
+      <StatCard compact className="overflow-visible">
         <EmberShower embers={embers} />
 
-        <div className="flex items-center justify-between gap-2 mb-3">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">{t('streakLabel')}</span>
           <FlameIcon intensity={intensity} onHover={trigger} />
         </div>
 
-        <p className="numeral text-4xl font-bold leading-none text-brand-400">{count}</p>
-        <p className="mt-1.5 font-mono text-[10px] tracking-[0.04em] text-white/60">{t('streakDays', {count: streak})}</p>
+        <p className="numeral text-3xl font-bold leading-none text-brand-400">{count}</p>
+        <p className="mt-1 font-mono text-[10px] tracking-[0.04em] text-white/60">{t('streakDays', {count: streak})}</p>
 
-        <div className="mt-auto pt-4">
+        <div className="mt-auto pt-3">
           <motion.div
             initial={{clipPath: 'inset(100% 0 0 0)'}}
             whileInView={{clipPath: 'inset(0 0 0 0)'}}
             viewport={{once: true, margin: '0px 0px -10% 0px'}}
             transition={{duration: 0.7 * durationScale, ease: [0.16, 1, 0.3, 1]}}
           >
-            <div className="flex items-end gap-1 h-14" dir="ltr">
+            <div className="flex items-end gap-1 h-10" dir="ltr">
               {recent.map((value, i) => (
                 <div
                   key={i}
@@ -90,7 +90,7 @@ export function GitHubStreak({streak, contributions}: GitHubStreakProps) {
           </motion.div>
         </div>
 
-        <p className="text-xs text-white/45 mt-3 leading-relaxed">
+        <p className="mt-2.5 text-[11px] leading-relaxed text-white/45">
           {t('streakExplanation', {days: STRIP_DAYS})}
         </p>
       </StatCard>

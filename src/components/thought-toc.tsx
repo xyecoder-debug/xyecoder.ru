@@ -1,6 +1,7 @@
 'use client';
 
 import {useState, useEffect, useCallback} from 'react';
+import {useTranslations} from 'next-intl';
 import {Link2, Check, ArrowLeft} from 'lucide-react';
 import {FaXTwitter, FaLinkedinIn, FaRedditAlien, FaHackerNews} from 'react-icons/fa6';
 import {FaRegCopy} from 'react-icons/fa';
@@ -16,7 +17,11 @@ type Props = {
   desktop?: boolean;
 };
 
+const shareButtonClass =
+  'inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface-1 px-2.5 py-1.5 text-xs text-ink-3 transition-colors hover:border-hairline-strong hover:bg-surface-2 hover:text-ink-1';
+
 export function ThoughtToc({entries, title, backHref, backLabel, desktop}: Props) {
+  const t = useTranslations('thoughts');
   const {level} = useMotion();
   const [activeId, setActiveId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -77,38 +82,42 @@ export function ThoughtToc({entries, title, backHref, backLabel, desktop}: Props
       <aside className="hidden xl:block sticky top-28 self-start">
         <a
           href={backHref}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs text-white/50 bg-white/[0.04] border border-white/[0.08] hover:text-white/70 hover:border-white/[0.15] transition-all mb-5"
+          className="mb-5 inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface-1 px-2.5 py-1.5 text-xs text-ink-3 transition-colors hover:border-hairline-strong hover:text-ink-1"
         >
-          <ArrowLeft className="w-3 h-3" />
+          <ArrowLeft className="w-3 h-3" aria-hidden="true" />
           {backLabel}
         </a>
 
-        <nav>
-          <p className="text-xs font-semibold text-white/50 uppercase tracking-widest mb-2">Contents</p>
-          <ul className="space-y-0.5 border-l border-white/[0.10]">
+        <nav aria-label={t('toc')}>
+          <p className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-3">
+            {t('toc')}
+          </p>
+          <ul className="space-y-1 border-l border-hairline">
             {entries.map((entry) => (
               <li key={entry.id} className="relative group">
                 <span
                   className={`absolute left-0 top-0 bottom-0 w-0.5 rounded-full transition-colors duration-200 ${
-                    activeId === entry.id ? 'bg-brand-400' : 'bg-transparent'
+                    activeId === entry.id ? 'bg-signal' : 'bg-transparent'
                   }`}
+                  aria-hidden="true"
                 />
                 <div className="flex items-center">
                   <button
                     onClick={() => scrollTo(entry.id)}
                     className={`block py-1 text-xs leading-snug transition-colors text-left flex-1 ${
                       entry.level === 3 ? 'pl-5' : 'pl-3'
-                    } ${activeId === entry.id ? 'text-brand-400' : 'text-white/50 hover:text-white/70'}`}
+                    } ${activeId === entry.id ? 'text-signal' : 'text-ink-3 hover:text-ink-1'}`}
                   >
                     {entry.text}
                   </button>
                   <button
                     onClick={(e) => copyAnchor(e, entry.id)}
-                    className="opacity-0 group-hover:opacity-100 p-1 text-white/50 hover:text-white/60 transition-all shrink-0"
-                    title="Copy link to section"
+                    className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 p-1 text-ink-3 hover:text-ink-1 transition-all shrink-0"
+                    title={t('copySectionLink')}
+                    aria-label={t('copySectionLink')}
                   >
                     {copiedId === entry.id ? (
-                      <Check className="w-3 h-3 text-brand-400" />
+                      <Check className="w-3 h-3 text-signal" />
                     ) : (
                       <Link2 className="w-3 h-3" />
                     )}
@@ -125,8 +134,10 @@ export function ThoughtToc({entries, title, backHref, backLabel, desktop}: Props
   }
 
   return (
-    <nav className="xl:hidden mb-8 p-4 rounded-lg border border-white/[0.06] bg-white/[0.02]">
-      <p className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-3">Contents</p>
+    <nav aria-label={t('toc')} className="xl:hidden mb-10 rounded-xl border border-hairline bg-surface-1 p-4 sm:p-5">
+      <p className="mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-3">
+        {t('toc')}
+      </p>
       <ul className="space-y-1.5">
         {entries.map((entry) => (
           <li key={entry.id}>
@@ -134,7 +145,7 @@ export function ThoughtToc({entries, title, backHref, backLabel, desktop}: Props
               onClick={() => scrollTo(entry.id)}
               className={`block text-sm text-left transition-colors ${
                 entry.level === 3 ? 'pl-4' : ''
-              } ${activeId === entry.id ? 'text-brand-400' : 'text-white/60 hover:text-white/70'}`}
+              } ${activeId === entry.id ? 'text-signal' : 'text-ink-2 hover:text-ink-1'}`}
             >
               {entry.text}
             </button>
@@ -157,64 +168,68 @@ function ShareButtons({
   onCopyLink: () => void;
   copiedLink: boolean;
 }) {
+  const t = useTranslations('thoughts');
   return (
-    <div className="mt-5 pt-4 border-t border-white/[0.06]">
-      <p className="text-xs font-semibold text-white/60 uppercase tracking-widest mb-3">Share</p>
+    <div className="mt-6 border-t border-hairline pt-5">
+      <p className="mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-3">
+        {t('share')}
+      </p>
       <div className="flex flex-wrap items-center gap-1.5">
         <a
           href={`https://x.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs text-white/60 bg-white/[0.04] border border-white/[0.08] hover:text-white/70 hover:border-white/[0.15] transition-all"
-          aria-label="Share on X"
+          className={shareButtonClass}
+          aria-label={t('shareOnX')}
         >
-          <FaXTwitter size={12} />
-          <span>Post</span>
+          <FaXTwitter size={12} aria-hidden="true" />
+          <span>{t('sharePost')}</span>
         </a>
         <a
           href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs text-white/60 bg-white/[0.04] border border-white/[0.08] hover:text-white/70 hover:border-white/[0.15] transition-all"
-          aria-label="Share on LinkedIn"
+          className={shareButtonClass}
+          aria-label={t('shareOnLinkedIn')}
         >
-          <FaLinkedinIn size={12} />
-          <span>Share</span>
+          <FaLinkedinIn size={12} aria-hidden="true" />
+          <span>{t('shareAction')}</span>
         </a>
         <a
           href={`https://reddit.com/submit?url=${shareUrl}&title=${shareTitle}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs text-white/60 bg-white/[0.04] border border-white/[0.08] hover:text-white/70 hover:border-white/[0.15] transition-all"
-          aria-label="Share on Reddit"
+          className={shareButtonClass}
+          aria-label={t('shareOnReddit')}
         >
-          <FaRedditAlien size={12} />
-          <span>Reddit</span>
+          <FaRedditAlien size={12} aria-hidden="true" />
+          <span>{t('shareReddit')}</span>
         </a>
         <a
           href={`https://news.ycombinator.com/submitlink?u=${shareUrl}&t=${shareTitle}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs text-white/60 bg-white/[0.04] border border-white/[0.08] hover:text-white/70 hover:border-white/[0.15] transition-all"
-          aria-label="Share on Hacker News"
+          className={shareButtonClass}
+          aria-label={t('shareOnHackerNews')}
         >
-          <FaHackerNews size={12} />
-          <span>HN</span>
+          <FaHackerNews size={12} aria-hidden="true" />
+          <span>{t('shareHackerNews')}</span>
         </a>
         <button
+          type="button"
           onClick={onCopyLink}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs text-white/60 bg-white/[0.04] border border-white/[0.08] hover:text-white/70 hover:border-white/[0.15] transition-all"
-          aria-label="Copy link"
+          className={shareButtonClass}
+          aria-label={copiedLink ? t('linkCopied') : t('copyLink')}
         >
           {copiedLink ? (
             <>
-              <Check className="w-3 h-3 text-brand-400" />
-              <span className="text-brand-400">Copied</span>
+              <Check className="w-3 h-3 text-signal" aria-hidden="true" />
+              <span className="text-signal">{t('linkCopied')}</span>
             </>
           ) : (
             <>
-              <FaRegCopy size={11} />
-              <span>Copy link</span>
+              <FaRegCopy size={11} aria-hidden="true" />
+              <span>{t('copyLink')}</span>
             </>
           )}
         </button>

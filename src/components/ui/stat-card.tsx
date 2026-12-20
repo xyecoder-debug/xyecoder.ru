@@ -4,16 +4,19 @@ import {cn} from '@/lib/utils';
 type StatCardProps = {
   children: ReactNode;
   className?: string;
+  /** Tighter padding for short cards that share a row with taller ones. */
+  compact?: boolean;
 };
 
 export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
-  function StatCard({children, className}, ref) {
+  function StatCard({children, className, compact = false}, ref) {
     return (
       <div
         ref={ref}
         data-spotlight
         className={cn(
-          'group/stat relative flex h-full flex-col overflow-visible rounded-2xl border border-hairline bg-[var(--surface-solid)] p-5 transition-colors duration-300 hover:border-hairline-strong md:p-6',
+          'group/stat relative flex h-full flex-col overflow-visible rounded-2xl border border-hairline bg-[var(--surface-solid)] transition-colors duration-300 hover:border-hairline-strong',
+          compact ? 'p-4 md:p-5' : 'p-5 md:p-6',
           className
         )}
       >

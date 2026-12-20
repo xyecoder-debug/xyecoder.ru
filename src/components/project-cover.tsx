@@ -1,106 +1,165 @@
-function hash(text: string) {
-  let value = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    value ^= text.charCodeAt(i);
-    value = Math.imul(value, 16777619);
-  }
-  return value >>> 0;
+// Pixel-art project previews drawn as inline SVG grids: 32x24 cells of
+// rectangles on a 4/3 canvas, so a cover fills its frame exactly at any size.
+// Each project gets its own hand-built scene (no randomness at render time):
+// TGRAT is a Windows-style desktop editor with a gear logo, code, a caret and a
+// terminal prompt; xyecoder.ru is a browser window with a URL bar, a >_ prompt
+// and a small network constellation. Tone groups are theme-aware:
+// `currentColor` for ink (flips with the theme) and `text-brand-400` for accents.
+
+type Tone = {opacity: number; accent?: boolean};
+
+const TONES: Record<string, Tone> = {
+  '1': {opacity: 0.1},
+  '2': {opacity: 0.22},
+  '3': {opacity: 0.4},
+  '4': {opacity: 0.62},
+  '5': {opacity: 0.95},
+  a: {opacity: 1, accent: true},
+  b: {opacity: 0.6, accent: true},
+  c: {opacity: 0.3, accent: true},
+};
+
+// prettier-ignore
+const TGRAT_ART = [
+  '................................',
+  '................................',
+  '..4333333333333333333333333334..',
+  '..322b2b2222222222222222222223..',
+  '..32bbbbb222222222222222224243..',
+  '..32bb2bb225555552333244222423..',
+  '..32bbbbb222222222222222224243..',
+  '..322b2b2222222222222222222223..',
+  '..3333333333333333333333333333..',
+  '..31211bbb44334442224411111113..',
+  '..31211bbb43332211111111111113..',
+  '..3121122223331111111111111113..',
+  '..31211bb443441111111111111113..',
+  '..312111144bb444aaa11111111113..',
+  '..311111111111111aa11111111113..',
+  '..31211114432b3311111111111113..',
+  '..3222222222222222222222222223..',
+  '..31a1111111111111111111111113..',
+  '..311a111111111111aa1111111113..',
+  '..31a11aaa11444411aa1111111113..',
+  '..32a2333332222222222223333223..',
+  '..4333333333333333333333333334..',
+  '................................',
+  '................................',
+];
+
+// prettier-ignore
+const SITE_ART = [
+  '................................',
+  '................................',
+  '..4333333333333333333333333334..',
+  '..3222222222213333333333333123..',
+  '..32aa24424423bb11444413331323..',
+  '..32aa244244213333333333333123..',
+  '..3222222222222222222222222223..',
+  '..3111111111111111111111111113..',
+  '..31aa111111111111111111111113..',
+  '..31aa111111111113311331133313..',
+  '..3111111111111111111111311113..',
+  '..3144444444444111111111133c13..',
+  '..313333333111111111111111cac3..',
+  '..3133333333333333333311133c13..',
+  '..3132a23232222222222311311113..',
+  '..3131aa1111111111111311333113..',
+  '..31311aa111111144411313111313..',
+  '..313111aa11111111111313111113..',
+  '..31311aa111111122111313111113..',
+  '..3133aa333aaaa33aa33311111113..',
+  '..3233322222222222222222333323..',
+  '..4333333333333333333333333334..',
+  '................................',
+  '................................',
+];
+
+// Neutral fallback for any other repository: the same window language, a
+// branch of code and one accented line.
+// prettier-ignore
+const GENERIC_ART = [
+  '................................',
+  '................................',
+  '..4333333333333333333333333334..',
+  '..3222222222222222222222222223..',
+  '..32aa222222222244442242242243..',
+  '..3222222222222222222222222223..',
+  '..3222222222222222222222222223..',
+  '..3222222222222222222222222223..',
+  '..3333333333333333333333333333..',
+  '..3121112222444411111111111113..',
+  '..3121112222221111111111111113..',
+  '..3121113333331111111111111113..',
+  '..3111111111111111111111111113..',
+  '..31211a1144444111111111111113..',
+  '..3121111111111111111111111113..',
+  '..3121114444333111111111111113..',
+  '..3111111111111111111111111113..',
+  '..3222222222222222222222222223..',
+  '..311a111111111111111111111113..',
+  '..3111111111111111111111111113..',
+  '..32a2333332222222222223333223..',
+  '..4333333333333333333333333334..',
+  '................................',
+  '................................',
+];
+
+type Run = {x: number; y: number; width: number};
+type ToneGroup = {tone: Tone; runs: Run[]};
+
+function groupRuns(grid: string[]): ToneGroup[] {
+  const groups = new Map<string, Run[]>();
+  grid.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      const cell = row[x];
+      if (cell === '.') {
+        x += 1;
+        continue;
+      }
+      let width = 1;
+      while (row[x + width] === cell) width += 1;
+      const runs = groups.get(cell) ?? [];
+      runs.push({x, y, width});
+      groups.set(cell, runs);
+      x += width;
+    }
+  });
+  return [...groups].map(([cell, runs]) => ({tone: TONES[cell], runs}));
 }
 
-function mulberry32(seed: number) {
-  let a = seed;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+const TGRAT_GROUPS = groupRuns(TGRAT_ART);
+const SITE_GROUPS = groupRuns(SITE_ART);
+const GENERIC_GROUPS = groupRuns(GENERIC_ART);
+
+function artFor(title: string): ToneGroup[] {
+  const key = title.toLowerCase();
+  if (key.includes('tgrat')) return TGRAT_GROUPS;
+  if (key.includes('xyecoder')) return SITE_GROUPS;
+  return GENERIC_GROUPS;
 }
 
-// Deterministic monogram from the title: initials for multi-word titles,
-// the first two characters for single words. No randomness at render time.
-function monogram(title: string) {
-  const words = title
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (words.length === 0) return '·';
-  const letters =
-    words.length === 1
-      ? [...words[0]].slice(0, 2)
-      : [[...words[0]][0], [...words[1]][0]];
-  return letters.join('').toUpperCase();
-}
-
-// Deterministic typographic emblem per project: a framed monogram with a
-// measured rule. Theme-aware through currentColor, no extra assets.
 export function ProjectCover({title, className = ''}: {title: string; className?: string}) {
-  const random = mulberry32(hash(title));
-  const mark = monogram(title);
-  const accent = 1.1 + random() * 2.1;
-  const tickCount = 3 + Math.floor(random() * 3);
-
   return (
-    <svg viewBox="0 0 24 14" aria-hidden className={className}>
-      <rect
-        x="0.5"
-        y="0.5"
-        width="23"
-        height="13"
-        rx="1.2"
-        fill="none"
-        stroke="currentColor"
-        strokeOpacity="0.28"
-        strokeWidth="0.25"
-      />
-
-      <path
-        d="M2 3.4V2h1.4M22 3.4V2h-1.4M2 10.6V12h1.4M22 10.6V12h-1.4"
-        fill="none"
-        stroke="currentColor"
-        strokeOpacity="0.5"
-        strokeWidth="0.28"
-      />
-
-      <text
-        x="12"
-        y="7"
-        textAnchor="middle"
-        dominantBaseline="central"
-        className="font-mono"
-        fontSize="5.4"
-        fontWeight="600"
-        letterSpacing="-0.45"
-        fill="currentColor"
-        fillOpacity="0.92"
-      >
-        {mark}
-      </text>
-
-      <line x1="8.6" y1="10.1" x2="15.4" y2="10.1" stroke="currentColor" strokeOpacity="0.3" strokeWidth="0.25" />
-      <line
-        x1="8.6"
-        y1="10.1"
-        x2={8.6 + accent}
-        y2="10.1"
-        stroke="currentColor"
-        strokeOpacity="0.85"
-        strokeWidth="0.25"
-      />
-
-      {Array.from({length: tickCount}, (_, i) => (
-        <line
-          key={i}
-          x1={17.6 - i * 0.7}
-          y1="2.2"
-          x2={17.6 - i * 0.7}
-          y2={i % 2 === 0 ? 3.1 : 2.7}
-          stroke="currentColor"
-          strokeOpacity="0.45"
-          strokeWidth="0.22"
-        />
+    <svg
+      viewBox="0 0 32 24"
+      preserveAspectRatio="xMidYMid slice"
+      shapeRendering="crispEdges"
+      aria-hidden
+      className={className}
+    >
+      {artFor(title).map(({tone, runs}, index) => (
+        <g
+          key={index}
+          fill="currentColor"
+          opacity={tone.opacity}
+          className={tone.accent ? 'text-brand-400' : undefined}
+        >
+          {runs.map((run) => (
+            <rect key={`${run.x}-${run.y}`} x={run.x} y={run.y} width={run.width} height={1} />
+          ))}
+        </g>
       ))}
     </svg>
   );

@@ -34,12 +34,12 @@ export function ShareButtons({url, title}: {url: string; title: string}) {
   };
 
   const buttonClass =
-    'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs text-white/60 bg-white/[0.04] border border-white/[0.08] hover:text-white/70 hover:border-white/[0.15] transition-all';
+    'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs text-ink-3 bg-surface-1 border border-hairline hover:border-hairline-strong hover:bg-surface-2 hover:text-ink-1 transition-colors';
 
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      <span className="flex items-center gap-1.5 text-xs text-white/55">
-        <Share2 className="w-3.5 h-3.5" />
+      <span className="flex items-center gap-1.5 text-xs text-ink-3">
+        <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
         {t('share')}
       </span>
       <a
@@ -47,7 +47,7 @@ export function ShareButtons({url, title}: {url: string; title: string}) {
         target="_blank"
         rel="noopener noreferrer"
         className={buttonClass}
-        aria-label="Share on X"
+        aria-label={t('shareOnX')}
       >
         <XIcon className="w-3.5 h-3.5" />
         <span>X</span>
@@ -57,20 +57,20 @@ export function ShareButtons({url, title}: {url: string; title: string}) {
         target="_blank"
         rel="noopener noreferrer"
         className={buttonClass}
-        aria-label="Share on LinkedIn"
+        aria-label={t('shareOnLinkedIn')}
       >
         <LinkedInIcon className="w-3.5 h-3.5" />
         <span>LinkedIn</span>
       </a>
-      <button onClick={handleCopy} className={buttonClass}>
+      <button type="button" onClick={handleCopy} className={buttonClass} aria-live="polite">
         {copied ? (
           <>
-            <Check className="w-3.5 h-3.5 text-brand-400" />
-            <span className="text-brand-400">{t('linkCopied')}</span>
+            <Check className="w-3.5 h-3.5 text-signal" aria-hidden="true" />
+            <span className="text-signal">{t('linkCopied')}</span>
           </>
         ) : (
           <>
-            <Copy className="w-3.5 h-3.5" />
+            <Copy className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t('copyLink')}</span>
           </>
         )}

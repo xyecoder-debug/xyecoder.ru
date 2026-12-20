@@ -50,24 +50,24 @@ export function WeekdayActivity({days}: {days: Day[]}) {
 
   return (
     <AnimatedReveal className="h-full">
-      <StatCard>
-        <span className="mb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">{t('weekdayLabel')}</span>
+      <StatCard compact>
+        <span className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">{t('weekdayLabel')}</span>
 
-        <p className="text-3xl font-bold text-brand-400 capitalize">
+        <p className="text-2xl font-bold text-brand-400 capitalize">
           {hasActivity ? longNames[peakDow] : '—'}
         </p>
-        <p className="text-xs text-white/60 mt-1">
+        <p className="mt-1 text-xs text-white/60">
           {numberFormat.format(peakAvg)} {t('weekdayAvg', {count: peakAvg})}
         </p>
 
-        <div className="mt-auto pt-4" dir="ltr">
+        <div className="mt-auto pt-3" dir="ltr">
           <motion.div
             initial={{clipPath: 'inset(100% 0 0 0)'}}
             whileInView={{clipPath: 'inset(0 0 0 0)'}}
             viewport={{once: true, margin: '0px 0px -10% 0px'}}
             transition={{duration: 0.7 * durationScale, ease: [0.16, 1, 0.3, 1]}}
           >
-            <div className="flex items-end gap-1.5 h-14">
+            <div className="flex items-end gap-1.5 h-10">
               {WEEK_ORDER.map((dow) => (
                 <div
                   key={dow}
@@ -94,7 +94,7 @@ export function WeekdayActivity({days}: {days: Day[]}) {
           </div>
         </div>
 
-        <p className="text-xs text-white/45 mt-3 leading-relaxed">{t('weekdayExplanation')}</p>
+        <p className="mt-2.5 text-[11px] leading-relaxed text-white/45">{t('weekdayExplanation')}</p>
       </StatCard>
     </AnimatedReveal>
   );

@@ -4,15 +4,19 @@ import {useEffect, useRef, type ReactNode} from 'react';
 import {useMotion} from '@/hooks/use-motion';
 
 // Scroll parallax for a single element: cheap, rAF-throttled and paused
-// when the element is off screen.
+// when the element is off screen. Minimal motion turns it off entirely.
 export function Parallax({children, speed = 0.08, className}: {children: ReactNode; speed?: number; className?: string}) {
   const ref = useRef<HTMLDivElement>(null);
   const {reduced, quality} = useMotion();
-  const factor = reduced ? 0.4 : quality === 'low' ? 0.6 : quality === 'medium' ? 0.8 : 1;
+  const factor = reduced ? 0 : quality === 'low' ? 0.6 : quality === 'medium' ? 0.8 : 1;
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (factor === 0) {
+      el.style.transform = '';
+      return;
+    }
 
     const effectiveSpeed = speed * factor;
     let frame = 0;
@@ -22,8 +26,9 @@ export function Parallax({children, speed = 0.08, className}: {children: ReactNo
       frame = 0;
       if (!visible || !el) return;
       const rect = el.getBoundingClientRect();
-      const offset = (rect.top + rect.height / 2 - window.innerHeight / 2) * -effectiveSpeed;
-      el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+      // Whole pixels keep the pixel type crisp instead of blurring on subpixels.
+      const offset = Math.round((rect.top + rect.height / 2 - window.innerHeight / 2) * -effectiveSpeed);
+      el.style.transform = offset === 0 ? '' : `translate3d(0, ${offset}px, 0)`;
     }
 
     function onScroll() {
@@ -44,7 +49,7 @@ export function Parallax({children, speed = 0.08, className}: {children: ReactNo
   }, [speed, factor]);
 
   return (
-    <div ref={ref} className={className} style={{willChange: 'transform'}}>
+    <div ref={ref} className={className} style={factor > 0 ? {willChange: 'transform'} : undefined}>
       {children}
     </div>
   );

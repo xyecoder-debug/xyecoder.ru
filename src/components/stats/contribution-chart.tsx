@@ -12,7 +12,7 @@ import {useMotion} from '@/hooks/use-motion';
 
 const BAR_WIDTH = 8;
 const BAR_GAP = 2;
-const CHART_HEIGHT = 64;
+const CHART_HEIGHT = 56;
 const WINDOW_DAYS = 90;
 const BAR_COLORS = ['rgba(128,128,128,0.14)', '#064e3b', '#047857', '#10B981', '#34d399'];
 
@@ -104,16 +104,16 @@ export function ContributionChart({days}: {days: Day[]}) {
 
   return (
     <AnimatedReveal ref={countRef} className="h-full">
-      <StatCard ref={containerRef} className="relative">
-        <div className="mb-4 flex items-baseline gap-2">
+      <StatCard ref={containerRef} compact className="relative">
+        <div className="mb-3 flex items-baseline gap-2">
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">{t('activityLabel')}</span>
           <span className="text-xs text-white/55">
             {t('last365Short')} · {t('avgLine')}
           </span>
         </div>
 
-        <div className="mb-3 flex items-baseline gap-1">
-          <span className="text-4xl font-bold text-brand-400 font-mono tabular-nums">
+        <div className="mb-2 flex items-baseline gap-1">
+          <span className="text-3xl font-bold text-brand-400 font-mono tabular-nums">
             {count.toLocaleString(locale)}
           </span>
           <span className="text-sm text-white/60">{t('activityTotal', {count: recentTotal})}</span>
@@ -176,7 +176,7 @@ export function ContributionChart({days}: {days: Day[]}) {
           </svg>
           </motion.div>
           {recent.length > 0 && (
-            <div className="flex justify-between mt-1.5 text-xs font-mono text-white/50" dir="ltr">
+            <div className="flex justify-between mt-1 text-xs font-mono text-white/50" dir="ltr">
               <span>{formatShortDate(recent[0].date, locale)}</span>
               <span className="flex items-center gap-1.5">
                 <span className="inline-block w-3 border-t border-dashed border-white/30" />
@@ -187,7 +187,7 @@ export function ContributionChart({days}: {days: Day[]}) {
           )}
         </div>
 
-        <div className="flex gap-3 pt-3 mt-3 border-t border-white/[0.06]">
+        <div className="flex gap-3 pt-2.5 mt-2.5 border-t border-white/[0.06]">
           {stats.map((s) => (
             <div key={s.label} className="flex-1 text-center">
               <p className="font-mono text-sm font-semibold tabular-nums text-white/80">{s.value}</p>

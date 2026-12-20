@@ -1,12 +1,12 @@
 ﻿'use client';
 
-import {useRef} from 'react';
 import {useTranslations} from 'next-intl';
-import {motion, useScroll, useSpring} from 'framer-motion';
+import {motion} from 'framer-motion';
 import {Terminal, Code2, ShieldCheck, Network} from 'lucide-react';
 import {journeyEntries, type JourneyEntry} from '@/config/journey';
 import {SectionHeading} from '@/components/ui/section-heading';
 import {useMotion} from '@/hooks/use-motion';
+import {cn} from '@/lib/utils';
 
 const icons = {
   terminal: Terminal,
@@ -18,61 +18,73 @@ const icons = {
 
 export function Journey() {
   const t = useTranslations('journey');
-  const timelineRef = useRef<HTMLDivElement>(null);
-  const {reduced} = useMotion();
-  const {scrollYProgress} = useScroll({target: timelineRef, offset: ['start 55%', 'end 55%']});
-  const fill = useSpring(
-    scrollYProgress,
-    reduced ? {stiffness: 400, damping: 40, restDelta: 0.001} : {stiffness: 140, damping: 30, restDelta: 0.001},
-  );
 
   return (
-    <section id="path" className="relative py-16 md:py-24">
+    <section id="path" className="relative py-8 md:py-10">
       <div className="shell">
-        <SectionHeading title={t('heading')} />
+        <SectionHeading title={t('heading')} className="mb-6 md:mb-8" />
 
-        <div ref={timelineRef} className="relative max-w-3xl">
-          <div aria-hidden className="absolute start-5 top-2 bottom-2 w-px bg-hairline" />
-          <motion.div
-            aria-hidden
-            className="absolute start-5 top-2 bottom-2 w-px origin-top bg-gradient-to-b from-signal via-signal/60 to-signal/10"
-            style={{scaleY: fill}}
-          />
+        <ul className="grid max-w-3xl auto-rows-fr grid-cols-2 gap-3 sm:gap-4">
           {journeyEntries.map((entry, i) => (
-            <JourneyItem key={entry.key} entry={entry} index={i} />
+            <JourneyTile key={entry.key} entry={entry} index={i} />
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
 }
 
-function JourneyItem({entry, index}: {entry: JourneyEntry; index: number}) {
+function JourneyTile({entry, index}: {entry: JourneyEntry; index: number}) {
   const t = useTranslations('journey');
-  const {durationScale} = useMotion();
+  const {durationScale, reduced} = useMotion();
   const Icon = icons[entry.icon ?? 'code'];
+  const titleId = `journey-${entry.key}-title`;
+  // CSS transitions are shortened - never removed - when motion is reduced.
+  const speed = reduced ? 'duration-150' : 'duration-300';
 
   return (
-    <motion.div
-      initial={{opacity: 0, x: -20}}
-      whileInView={{opacity: 1, x: 0}}
-      viewport={{once: true, margin: '0px 0px 80px 0px'}}
-      transition={{duration: 0.4 * durationScale, delay: index * 0.1 * durationScale}}
-      className="group relative ps-14 pb-12 last:pb-0"
+    <motion.li
+      initial={{opacity: 0, y: 10}}
+      whileInView={{opacity: 1, y: 0}}
+      viewport={{once: true, margin: '0px 0px 60px 0px'}}
+      transition={{duration: 0.35 * durationScale, delay: index * 0.06 * durationScale}}
+      className="min-w-0"
     >
-      <div className="journey-node absolute start-0 top-0 flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-surface-1 text-signal/70 transition-colors duration-300 group-hover:border-hairline-strong group-hover:text-signal">
-        <Icon className="h-4 w-4" />
-      </div>
-
-      <div className="flex items-baseline gap-3">
-        <span className="font-mono text-[10px] tabular-nums tracking-[0.2em] text-ink-3">
-          {String(index + 1).padStart(2, '0')}
+      <article
+        tabIndex={0}
+        aria-labelledby={titleId}
+        className={cn(
+          'group relative flex h-full flex-col rounded-xl border border-hairline bg-surface-1 p-3 outline-none sm:p-4',
+          'transition-[border-color,background-color,box-shadow]',
+          'hover:border-hairline-strong hover:bg-surface-2',
+          'focus-visible:border-signal/50 focus-visible:ring-2 focus-visible:ring-signal/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+          speed,
+        )}
+      >
+        <span
+          aria-hidden
+          className={cn(
+            'flex h-8 w-8 items-center justify-center rounded-[5px] border border-hairline bg-surface-2 text-signal/75',
+            'shadow-[2px_2px_0_0_var(--hairline)] transition-[color,border-color,transform,box-shadow] ease-out',
+            'group-hover:-translate-y-0.5 group-hover:border-signal/40 group-hover:text-signal group-hover:shadow-[2px_2px_0_0_var(--signal-soft)]',
+            'group-focus-visible:-translate-y-0.5 group-focus-visible:border-signal/40 group-focus-visible:text-signal group-focus-visible:shadow-[2px_2px_0_0_var(--signal-soft)]',
+            'sm:h-9 sm:w-9',
+            speed,
+          )}
+        >
+          <Icon className="h-4 w-4" strokeWidth={1.75} />
         </span>
-        <h3 className="text-xl font-medium tracking-[-0.02em] text-ink-1 md:text-2xl">
+
+        <h3
+          id={titleId}
+          className="mt-3 text-[15px] font-medium leading-snug tracking-[-0.01em] text-ink-1 sm:text-base"
+        >
           {t(`${entry.key}Title`)}
         </h3>
-      </div>
-      <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-ink-2">{t(`${entry.key}Description`)}</p>
-    </motion.div>
+        <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-ink-2 sm:text-sm">
+          {t(`${entry.key}Description`)}
+        </p>
+      </article>
+    </motion.li>
   );
 }

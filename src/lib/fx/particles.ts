@@ -4,6 +4,9 @@
  * loop. Coordinates are unitless: the caller decides the space (usually pixels).
  */
 
+import type {MotionQuality} from '../motion';
+import {clamp} from './math';
+
 export type ParticleField = {
   count: number;
   /** Positions. */
@@ -96,4 +99,43 @@ export function repelParticles(
     field.vx[i] += (dx / distance) * force;
     field.vy[i] += (dy / distance) * force;
   }
+}
+
+/**
+ * Pick one random linked neighbor of particle `from` within `radiusSq` by
+ * reservoir sampling: a single O(n) scan that allocates nothing. Returns `-1`
+ * when the particle has no linked neighbor.
+ */
+export function pickLinkedNeighbor(
+  field: ParticleField,
+  from: number,
+  radiusSq: number,
+  rng: () => number,
+): number {
+  const {x, y, count} = field;
+  if (from < 0 || from >= count) return -1;
+  const originX = x[from];
+  const originY = y[from];
+  let chosen = -1;
+  let candidates = 0;
+  for (let j = 0; j < count; j++) {
+    if (j === from) continue;
+    const dx = originX - x[j];
+    const dy = originY - y[j];
+    if (dx * dx + dy * dy >= radiusSq) continue;
+    candidates += 1;
+    if (rng() * candidates < 1) chosen = j;
+  }
+  return chosen;
+}
+
+/**
+ * Particle budget for a full-viewport field: scales with the viewport area and
+ * the motion quality, clamped so tiny and huge screens both stay cheap and
+ * readable. Pure, so the budget is covered by unit tests.
+ */
+export function particleCountFor(quality: MotionQuality, width: number, height: number): number {
+  const area = Math.max(1, width * height);
+  const scale = quality === 'high' ? 1 : quality === 'medium' ? 0.72 : 0.48;
+  return Math.round(clamp((area / 13000) * scale, 24, 132));
 }

@@ -73,38 +73,43 @@ export function ThoughtsList({thoughts}: Props) {
   return (
     <div>
       {/* Search */}
-      <div className="relative mb-6">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/55" />
+      <div className="relative mb-5">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3 pointer-events-none" aria-hidden="true" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value || null)}
           placeholder={t('searchPlaceholder')}
-          className="w-full pl-10 pr-4 py-2.5 bg-white/[0.04] border border-white/[0.08] rounded-lg text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-brand-400/50 transition-colors"
+          aria-label={t('searchLabel')}
+          className="w-full pl-10 pr-10 py-2.5 bg-surface-1 border border-hairline rounded-lg text-sm text-ink-1 placeholder:text-ink-3 focus:outline-none focus:border-signal/50 transition-colors"
         />
         {query && (
           <button
+            type="button"
             onClick={() => setQuery(null)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55 hover:text-white/60"
+            aria-label={t('clearSearch')}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3 hover:text-ink-1 transition-colors"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
       </div>
 
       {/* Tags */}
       {allTags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 mb-8">
+        <div className="flex flex-wrap gap-1.5 mb-6">
           {allTags.map((tag) => {
             const isActive = activeTags.includes(tag);
             return (
               <button
                 key={tag}
+                type="button"
                 onClick={() => toggleTag(tag)}
-                className={`px-2.5 py-1 text-xs rounded-full border transition-all ${
+                aria-pressed={isActive}
+                className={`px-2.5 py-1 text-xs rounded-full border transition-colors ${
                   isActive
-                    ? 'bg-brand-400/20 border-brand-400/40 text-brand-400'
-                    : 'bg-white/[0.04] border-white/[0.08] text-white/50 hover:text-white/70 hover:border-white/20'
+                    ? 'bg-signal-soft border-signal/40 text-signal'
+                    : 'bg-surface-1 border-hairline text-ink-3 hover:text-ink-1 hover:border-hairline-strong'
                 }`}
               >
                 {tag} <span className="opacity-50">{tagCounts.get(tag)}</span>
@@ -113,8 +118,9 @@ export function ThoughtsList({thoughts}: Props) {
           })}
           {activeTags.length > 0 && (
             <button
+              type="button"
               onClick={() => setActiveTags(null)}
-              className="px-2.5 py-1 text-xs rounded-full text-white/55 hover:text-white/60 transition-colors"
+              className="px-2.5 py-1 text-xs rounded-full text-ink-3 hover:text-ink-1 transition-colors"
             >
               {t('allTags')}
             </button>
@@ -124,11 +130,11 @@ export function ThoughtsList({thoughts}: Props) {
 
       {/* Results */}
       {filtered.length === 0 ? (
-        <p className="text-white/55 text-sm py-12 text-center">{t('noResults')}</p>
+        <p className="text-ink-3 text-sm py-16 text-center">{t('noResults')}</p>
       ) : (
         <>
         <AnimatePresence mode="popLayout">
-        <div className="grid gap-4">
+        <div className="grid gap-3">
           {paginated.map((thought, i) => (
             <MotionLink
               key={thought.slug}
@@ -138,30 +144,31 @@ export function ThoughtsList({thoughts}: Props) {
               animate={{opacity: 1, y: 0}}
               exit={{opacity: 0, y: -10}}
               transition={{delay: i * 0.05 * durationScale, duration: 0.2 * durationScale}}
-              className="group block p-5 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/[0.12] transition-all cursor-pointer overflow-hidden"
+              className="group block p-4 sm:p-5 rounded-xl border border-hairline bg-surface-1 hover:bg-surface-2 hover:border-hairline-strong transition-colors cursor-pointer overflow-hidden"
             >
-              <div className="flex gap-5">
+              <div className="flex gap-4 sm:gap-5">
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-lg font-semibold text-white/90 group-hover:text-white transition-colors mb-1">
+                  <h2 className="text-lg font-semibold text-ink-1 group-hover:text-signal transition-colors mb-1">
                     {thought.title}
                   </h2>
                   {thought.description && (
-                    <p className="text-sm text-white/60 mb-2 line-clamp-2">{thought.description}</p>
+                    <p className="text-sm text-ink-2 mb-2 line-clamp-2">{thought.description}</p>
                   )}
-                  <div className="flex items-center gap-2 text-xs text-white/55 font-mono">
-                    <time>{thought.date}</time>
-                    <span className="text-sm text-white/55">·</span>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-3 font-mono">
+                    <time dateTime={thought.date}>{thought.date}</time>
+                    <span aria-hidden="true">·</span>
                     <span className="flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
+                      <Clock className="w-3 h-3" aria-hidden="true" />
                       {t('readingTime', {minutes: thought.readingTime})}
                     </span>
-                    <span className="text-sm text-white/55">·</span>
+                    <span aria-hidden="true">·</span>
                     <span>{thought.wordCount.toLocaleString()} {t('words')}</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {thought.tags.map((tag) => (
                       <button
                         key={tag}
+                        type="button"
                         onClick={(e) => {
                           e.preventDefault();
                           toggleTag(tag);
@@ -171,8 +178,8 @@ export function ThoughtsList({thoughts}: Props) {
                           variant="sm"
                           className={`text-xs transition-colors ${
                             activeTags.includes(tag)
-                              ? 'bg-brand-400/20 border-brand-400/40 text-brand-400'
-                              : 'hover:text-white/60 hover:border-white/15'
+                              ? 'bg-signal-soft border-signal/40 text-signal'
+                              : 'border-hairline text-ink-3 hover:text-ink-1 hover:border-hairline-strong'
                           }`}
                         >
                           {tag}
@@ -182,7 +189,7 @@ export function ThoughtsList({thoughts}: Props) {
                   </div>
                 </div>
                 {thought.image && (
-                  <div className="shrink-0 w-36 rounded-lg overflow-hidden border border-white/[0.06] self-center">
+                  <div className="shrink-0 w-28 sm:w-36 rounded-lg overflow-hidden border border-hairline self-center">
                     <Image
                       src={thought.image.src}
                       alt={thought.title}
@@ -201,35 +208,42 @@ export function ThoughtsList({thoughts}: Props) {
         </AnimatePresence>
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-2 mt-8">
+          <nav aria-label={t('pagination')} className="flex items-center justify-center gap-2 mt-10">
             <button
+              type="button"
               onClick={() => setPage(page <= 2 ? null : page - 1)}
               disabled={page === 1}
-              className="p-2 rounded-lg border border-white/[0.08] bg-white/[0.04] text-white/50 hover:text-white/80 hover:border-white/20 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              aria-label={t('previousPage')}
+              className="p-2 rounded-lg border border-hairline bg-surface-1 text-ink-3 hover:text-ink-1 hover:border-hairline-strong transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
             {Array.from({length: totalPages}, (_, i) => i + 1).map((p) => (
               <button
                 key={p}
+                type="button"
                 onClick={() => setPage(p === 1 ? null : p)}
-                className={`w-8 h-8 rounded-lg text-sm font-mono transition-all ${
+                aria-label={t('pageNumber', {page: p})}
+                aria-current={p === page ? 'page' : undefined}
+                className={`w-8 h-8 rounded-lg text-sm font-mono transition-colors ${
                   p === page
-                    ? 'bg-brand-400/20 border border-brand-400/40 text-brand-400'
-                    : 'border border-white/[0.08] bg-white/[0.04] text-white/50 hover:text-white/80 hover:border-white/20'
+                    ? 'bg-signal-soft border border-signal/40 text-signal'
+                    : 'border border-hairline bg-surface-1 text-ink-3 hover:text-ink-1 hover:border-hairline-strong'
                 }`}
               >
                 {p}
               </button>
             ))}
             <button
+              type="button"
               onClick={() => setPage(Math.min(totalPages, page + 1))}
               disabled={page === totalPages}
-              className="p-2 rounded-lg border border-white/[0.08] bg-white/[0.04] text-white/50 hover:text-white/80 hover:border-white/20 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              aria-label={t('nextPage')}
+              className="p-2 rounded-lg border border-hairline bg-surface-1 text-ink-3 hover:text-ink-1 hover:border-hairline-strong transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
-          </div>
+          </nav>
         )}
         </>
       )}

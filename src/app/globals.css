@@ -132,7 +132,8 @@
   --hairline-strong: rgba(255, 255, 255, 0.2);
   --ink-1: rgba(255, 255, 255, 0.92);
   --ink-2: rgba(255, 255, 255, 0.68);
-  --ink-3: rgba(255, 255, 255, 0.46);
+  /* 0.55 keeps 10px mono labels above AA on the near-black canvas (0.46 was ~4.4:1). */
+  --ink-3: rgba(255, 255, 255, 0.55);
   --signal: #34d399;
   --signal-soft: rgba(52, 211, 153, 0.14);
   --signal-glow: rgba(16, 185, 129, 0.18);
@@ -224,6 +225,8 @@
   html {
     color-scheme: dark;
     scroll-behavior: smooth;
+    /* Keep anchored sections clear of the fixed capsule navbar. */
+    scroll-padding-top: 5rem;
     -webkit-tap-highlight-color: transparent;
   }
   body {
@@ -285,12 +288,6 @@ html[data-theme='light'] ::selection {
 @keyframes fadeIn {
   from { opacity: 0; transform: scale(0.95); }
   to { opacity: 1; transform: scale(1); }
-}
-
-/* Cursor comment blink */
-.motion-pre-hidden {
-  opacity: 0;
-  transform: translateY(20px);
 }
 
 /* Cursor comment blink */
@@ -605,7 +602,7 @@ html[data-theme='light'] {
   --hairline-strong: rgba(18, 23, 18, 0.24);
   --ink-1: rgba(18, 23, 18, 0.94);
   --ink-2: rgba(18, 23, 18, 0.72);
-  /* 0.6 keeps 10px mono labels at AA contrast on paper (0.45 was ~3:1). */
+  /* 0.66 keeps 10px mono labels at AA contrast on paper (0.45 was ~3:1). */
   --ink-3: rgba(18, 23, 18, 0.66);
   --signal: #047857;
   --signal-soft: rgba(4, 120, 87, 0.1);
@@ -777,12 +774,22 @@ html[data-theme='light'] [class*='hover:border-white']:hover {
 
 /* Page transition */
 @keyframes page-enter {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
 
 .page-enter {
-  animation: page-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: page-enter 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Framer's initial reveal styles are inline on the element; when scripting is
+   unavailable (or for print) nothing would ever animate them away, so force
+   the content visible instead of leaving a blank page. */
+@media (scripting: none), print {
+  .reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 /* Pointer spotlight for cards */
@@ -811,7 +818,7 @@ html[data-theme='light'] [data-spotlight]::after {
 }
 
 html[data-motion-level='minimal'] .page-enter {
-  animation-duration: 0.18s;
+  animation-duration: 0.12s;
 }
 
 /* ---- Editorial layout system ------------------------------------------
@@ -1005,10 +1012,6 @@ html[data-motion-quality='low'] .marquee-track {
 
 .preview-info-in {
   animation: preview-info-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-html[data-motion-level='minimal'] .motion-pre-hidden {
-  transform: translateY(8px);
 }
 
 html[data-motion-level='minimal'] .preview-info-in {

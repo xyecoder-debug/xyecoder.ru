@@ -2,6 +2,7 @@
 
 import {useRef, useState, useEffect, useCallback} from 'react';
 import Image from 'next/image';
+import {useTranslations} from 'next-intl';
 import {X} from 'lucide-react';
 import type {ThoughtImage} from '@/lib/thoughts';
 import {getMotionSnapshot, motionScrollBehavior, parseMotionSnapshot} from '@/lib/motion';
@@ -21,6 +22,7 @@ type LightboxState = {
 };
 
 export function ThoughtContent({html, coverImage, coverAlt, coverCaption}: Props) {
+  const t = useTranslations('thoughts');
   const proseRef = useRef<HTMLDivElement>(null);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
   const [visible, setVisible] = useState(false);
@@ -85,7 +87,7 @@ export function ThoughtContent({html, coverImage, coverAlt, coverCaption}: Props
       svg.appendChild(path1);
       svg.appendChild(path2);
       anchor.appendChild(svg);
-      anchor.setAttribute('aria-label', `Link to ${heading.textContent}`);
+      anchor.setAttribute('aria-label', t('anchorAria', {title: heading.textContent?.trim() ?? ''}));
       anchor.addEventListener('click', (e) => {
         e.preventDefault();
         const url = `${window.location.origin}${window.location.pathname}#${id}`;
@@ -101,7 +103,7 @@ export function ThoughtContent({html, coverImage, coverAlt, coverCaption}: Props
       });
       heading.prepend(anchor);
     });
-  }, [html]);
+  }, [html, t]);
 
   useEffect(() => {
     if (!lightbox) return;
@@ -124,9 +126,9 @@ export function ThoughtContent({html, coverImage, coverAlt, coverCaption}: Props
   return (
     <>
       {coverImage && (
-        <figure className="mb-8 text-center">
+        <figure className="mb-10 text-center">
           <div
-            className="rounded-lg overflow-hidden border border-white/[0.06] cursor-zoom-in inline-block"
+            className="rounded-lg overflow-hidden border border-hairline cursor-zoom-in inline-block"
             onClick={(e) => {
               const img = (e.currentTarget as HTMLElement).querySelector('img');
               if (img) openLightbox(coverImage.src, coverAlt ?? '', coverImage.width, coverImage.height);
@@ -144,7 +146,7 @@ export function ThoughtContent({html, coverImage, coverAlt, coverCaption}: Props
             />
           </div>
           {coverCaption && (
-            <figcaption className="mt-2 text-sm text-white/40 italic">{coverCaption}</figcaption>
+            <figcaption className="mt-2 text-sm text-ink-3 italic">{coverCaption}</figcaption>
           )}
         </figure>
       )}
@@ -152,7 +154,7 @@ export function ThoughtContent({html, coverImage, coverAlt, coverCaption}: Props
       {/* Content is local markdown processed through rehype-sanitize */}
       <div
         ref={proseRef}
-        className="prose prose-invert prose-thoughts max-w-[68ch]"
+        className="prose prose-invert prose-thoughts max-w-none"
         dangerouslySetInnerHTML={{__html: html}}
       />
 
@@ -180,6 +182,7 @@ type LightboxProps = {
 };
 
 function Lightbox({src, alt, naturalWidth, naturalHeight, visible, onClose}: LightboxProps) {
+  const t = useTranslations('thoughts');
   return (
     <div
       className="fixed inset-0 z-[99990] flex items-center justify-center cursor-zoom-out p-10"
@@ -194,7 +197,7 @@ function Lightbox({src, alt, naturalWidth, naturalHeight, visible, onClose}: Lig
         onClick={onClose}
         className="absolute top-6 right-6 z-10 p-2 rounded-lg bg-white/[0.08] border border-white/[0.15] text-white/60 hover:text-white hover:bg-white/[0.12] transition-all"
         style={{opacity: visible ? 1 : 0, transition: 'opacity 0.2s ease'}}
-        aria-label="Close"
+        aria-label={t('close')}
       >
         <X className="w-5 h-5" />
       </button>

@@ -61,7 +61,7 @@ export function About() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="lg:sticky lg:top-24">
+            <div className="mt-3 lg:sticky lg:top-24 lg:mt-8">
               <Parallax speed={0.05}>
                 <div className="relative mx-auto w-[240px] sm:w-[280px] md:w-[320px]">
                   <PixelCat />

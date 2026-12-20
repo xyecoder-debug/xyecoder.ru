@@ -93,61 +93,67 @@ export default async function ThoughtPage({params}: Props) {
   };
 
   return (
-    <main className="relative z-10 text-white min-h-screen noise overflow-x-clip">
+    <main id="main-content" className="relative z-10 text-ink-1 min-h-screen noise overflow-x-clip">
       <ThoughtProgress />
       <Navbar thoughtsCount={getThoughtsCount(locale)} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{__html: JSON.stringify(jsonLd)}}
       />
-      <article className="max-w-6xl mx-auto px-4 pt-28 pb-20 xl:grid xl:grid-cols-[1fr_14rem] xl:gap-10 xl:items-start">
-        <div className="min-w-0">
+      <article className="mx-auto w-full max-w-6xl px-5 sm:px-6 pt-24 sm:pt-28 pb-16 xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-12 xl:items-start">
+        <div className="min-w-0 max-w-[70ch]">
           {/* Mobile: back link */}
           <Link
             href="/thoughts"
-            className="xl:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs text-white/60 bg-white/[0.04] border border-white/[0.08] hover:text-white/70 hover:border-white/[0.15] transition-all mb-8 rtl:flex-row-reverse"
+            className="xl:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs text-ink-3 bg-surface-1 border border-hairline hover:text-ink-1 hover:border-hairline-strong transition-colors mb-6 rtl:flex-row-reverse"
           >
-            <ArrowLeft className="w-3 h-3 rtl:rotate-180" />
+            <ArrowLeft className="w-3 h-3 rtl:rotate-180" aria-hidden="true" />
             {t('backToThoughts')}
           </Link>
 
-          <h1 className="text-3xl font-bold mb-3">{thought.title}</h1>
-          <div className="flex items-center gap-3 mb-4">
-            <time className="text-sm text-white/55 font-mono">{thought.date}</time>
-            <span className="text-base text-white/55">·</span>
-            <span className="flex items-center gap-1.5 text-sm text-white/55">
-              <Clock className="w-3.5 h-3.5" />
-              {t('readingTime', {minutes: thought.readingTime})}
-            </span>
-            <span className="text-base text-white/55">·</span>
-            <span className="text-sm text-white/55 font-mono">
-              {thought.wordCount.toLocaleString()} {t('words')}
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-1.5 mb-4">
-            {thought.tags.map((tag) => (
-              <Link
-                key={tag}
-                href={`/thoughts?tag=${encodeURIComponent(tag)}`}
-              >
-                <Badge variant="sm" className="text-xs hover:text-white/60 hover:border-white/15 transition-colors">
-                  {tag}
-                </Badge>
-              </Link>
-            ))}
-          </div>
-          <div className="mb-8">
-            <ShareButtons url={url} title={thought.title} />
-          </div>
+          <header className="mb-8">
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight mb-3">{thought.title}</h1>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-3 mb-4">
+              <time className="font-mono" dateTime={thought.date}>{thought.date}</time>
+              <span className="text-ink-3" aria-hidden="true">·</span>
+              <span className="flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                {t('readingTime', {minutes: thought.readingTime})}
+              </span>
+              <span className="text-ink-3" aria-hidden="true">·</span>
+              <span className="font-mono">
+                {thought.wordCount.toLocaleString()} {t('words')}
+              </span>
+            </div>
+            {thought.tags.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mb-5">
+                {thought.tags.map((tag) => (
+                  <Link
+                    key={tag}
+                    href={`/thoughts?tag=${encodeURIComponent(tag)}`}
+                  >
+                    <Badge variant="sm" className="text-xs text-ink-3 border-hairline hover:text-ink-1 hover:border-hairline-strong transition-colors">
+                      {tag}
+                    </Badge>
+                  </Link>
+                ))}
+              </div>
+            )}
+            <div className="border-b border-hairline pb-6">
+              <ShareButtons url={url} title={thought.title} />
+            </div>
+          </header>
 
           {thought.tldr && (
-            <div className="mb-10 p-4 rounded-lg border border-brand-400/20 bg-brand-400/[0.04]">
+            <aside className="mb-10 rounded-xl border border-brand-400/20 bg-brand-400/[0.04] p-4 sm:p-5">
               <div className="flex items-center gap-2 mb-2">
-                <Lightbulb className="w-4 h-4 text-brand-400" />
-                <span className="text-sm font-semibold text-brand-400">TL;DR</span>
+                <Lightbulb className="w-4 h-4 text-brand-400" aria-hidden="true" />
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-400">
+                  {t('tldr')}
+                </span>
               </div>
-              <p className="text-sm text-white/70 leading-relaxed">{thought.tldr}</p>
-            </div>
+              <p className="text-sm text-ink-2 leading-relaxed">{thought.tldr}</p>
+            </aside>
           )}
 
           <ThoughtToc

@@ -14,6 +14,11 @@ export default function RootNotFound() {
   return (
     <html lang={routing.defaultLocale} className="dark" suppressHydrationWarning>
       <body className="antialiased bg-black font-sans">
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var d=document.documentElement;if(localStorage.getItem('xyecoder-theme')==='light')d.dataset.theme='light';if(localStorage.getItem('xyecoder-crt')==='on')d.dataset.crt='on';}catch(e){}})();`,
+          }}
+        />
         <script dangerouslySetInnerHTML={{__html: MOTION_INIT_SCRIPT}} />
         <GlobalBackground />
         <MotionSync />

@@ -38,13 +38,13 @@ export async function OpenSource({locale}: {locale: string}) {
 
             <p className="mt-5 max-w-md text-sm leading-relaxed text-ink-2">{t('intro')}</p>
 
-            <div className="mt-10 grid grid-cols-3 border-y border-hairline">
+            <div className="mt-8 grid grid-cols-3 border-y border-hairline">
               {figures.map((figure, i) => (
-                <div key={figure.label} className={i > 0 ? 'border-s border-hairline py-6 ps-4' : 'py-6'}>
-                  <p className="numeral text-4xl leading-none text-ink-1 md:text-5xl">
+                <div key={figure.label} className={i > 0 ? 'border-s border-hairline py-4 ps-4' : 'py-4'}>
+                  <p className="numeral text-3xl leading-none text-ink-1 md:text-4xl">
                     {String(figure.value).padStart(2, '0')}
                   </p>
-                  <p className="mt-2 font-mono text-[10px] uppercase leading-relaxed tracking-[0.14em] text-ink-3">
+                  <p className="mt-1.5 font-mono text-[10px] uppercase leading-relaxed tracking-[0.14em] text-ink-3">
                     {figure.label}
                   </p>
                 </div>
@@ -53,8 +53,8 @@ export async function OpenSource({locale}: {locale: string}) {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="panel corner-ticks flex h-full flex-col p-5 md:p-6">
-              <div className="flex items-baseline justify-between gap-4 border-b border-hairline pb-3">
+            <div className="panel corner-ticks flex h-full flex-col p-4 md:p-5">
+              <div className="flex items-baseline justify-between gap-4 border-b border-hairline pb-2">
                 <h3 className="kicker">{t('recent')}</h3>
                 <a
                   href={prSearchUrl}
@@ -68,14 +68,14 @@ export async function OpenSource({locale}: {locale: string}) {
               </div>
 
               {merged.recent.length > 0 ? (
-                <ol className="flex flex-1 flex-col divide-y divide-hairline">
+                <ol className="flex flex-col divide-y divide-hairline">
                   {merged.recent.map((pr, i) => (
-                    <li key={pr.url} className="flex-1">
+                    <li key={pr.url}>
                       <a
                         href={pr.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group grid h-full grid-cols-[1.75rem_1fr_auto] items-center gap-3 py-4 md:gap-4"
+                        className="group grid grid-cols-[1.75rem_1fr_auto] items-center gap-3 py-2.5 md:gap-4"
                       >
                         <span className="font-mono text-[10px] tabular-nums text-ink-3 transition-colors group-hover:text-signal">
                           {String(i + 1).padStart(2, '0')}
@@ -97,7 +97,7 @@ export async function OpenSource({locale}: {locale: string}) {
                   ))}
                 </ol>
               ) : (
-                <div className="flex flex-1 flex-col justify-center py-10 font-mono text-xs leading-relaxed text-ink-2">
+                <div className="flex flex-1 flex-col justify-center py-8 font-mono text-xs leading-relaxed text-ink-2">
                   <p className="text-ink-2">
                     <span className="text-signal">$</span> gh pr list --author {githubData.username}
                   </p>

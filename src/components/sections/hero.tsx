@@ -22,8 +22,8 @@ export function Hero() {
   ];
 
   return (
-    <section className="relative overflow-hidden pt-24 md:pt-28 lg:pt-32">
-      <div className="shell relative z-10 pb-12 md:pb-16">
+    <section className="relative overflow-hidden pt-24 lg:pt-28">
+      <div className="shell relative z-10 pb-10 md:pb-14">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-x-10">
           <div className="lg:col-span-6">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white/45">

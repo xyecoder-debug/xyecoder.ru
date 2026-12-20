@@ -133,7 +133,7 @@ export function Projects() {
                         >
                           <div className="min-h-0">
                             <div className="mt-4 flex gap-4 border-t border-white/10 pt-4">
-                              <ProjectCover title={project.title} className="h-16 w-24 shrink-0 text-brand-400/60" />
+                              <ProjectCover title={project.title} className="h-16 w-24 shrink-0 text-white/80" />
                               <div className="min-w-0 flex-1">
                                 <p className="text-[13px] leading-relaxed text-white/55">
                                   {projectDescription(project, t)}
@@ -188,59 +188,55 @@ export function Projects() {
 
             <div className="hidden lg:col-span-5 lg:block">
               <div className="sticky top-24">
-                <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02]">
+                <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02]">
                   <div className="relative aspect-[4/3]">
-                    <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-brand-500/[0.07] to-transparent p-8">
-                      <ProjectCover
-                        key={current.title}
-                        title={current.title}
-                        className="project-cover-in h-full w-full text-brand-400/45"
-                      />
-                    </div>
-                    <div
+                    <div className="absolute inset-0 bg-gradient-to-br from-brand-500/[0.07] to-transparent" />
+                    <ProjectCover
                       key={current.title}
-                      className="preview-info-in absolute inset-x-0 bottom-0 border-t border-white/10 bg-black/80 p-5 backdrop-blur-md"
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-brand-400/80">
-                          {current.language ?? 'code'}
-                        </p>
-                        <span className="font-mono text-[10px] tabular-nums text-white/30">
-                          {String(Math.min(active, projects.length - 1) + 1).padStart(2, '0')} /{' '}
-                          {String(projects.length).padStart(2, '0')}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-lg font-semibold tracking-tight text-white">{current.title}</p>
-                      <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-white/60">
-                        {projectDescription(current, t)}
+                      title={current.title}
+                      className="project-cover-in relative h-full w-full text-white/80"
+                    />
+                  </div>
+                  <div key={current.title} className="preview-info-in border-t border-white/10 p-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-brand-400/80">
+                        {current.language ?? 'code'}
                       </p>
-                      <div className="mt-3 flex items-center gap-4 font-mono text-[10px] text-white/40">
-                        <span className="inline-flex items-center gap-1">
-                          <Star className="h-3 w-3" />
-                          {current.stars}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <GitFork className="h-3 w-3" />
-                          {current.forks}
-                        </span>
-                        {current.tech.slice(0, 3).map((tech) => (
-                          <span key={tech} className="truncate text-white/30">
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                      {current.url && (
-                        <a
-                          href={current.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-3 inline-flex items-center gap-1 font-mono text-[11px] text-brand-400 transition-colors hover:text-brand-300"
-                        >
-                          {t('viewProject')}
-                          <ArrowUpRight className="h-3 w-3" />
-                        </a>
-                      )}
+                      <span className="font-mono text-[10px] tabular-nums text-white/30">
+                        {String(Math.min(active, projects.length - 1) + 1).padStart(2, '0')} /{' '}
+                        {String(projects.length).padStart(2, '0')}
+                      </span>
                     </div>
+                    <p className="mt-1 text-lg font-semibold tracking-tight text-white">{current.title}</p>
+                    <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-white/60">
+                      {projectDescription(current, t)}
+                    </p>
+                    <div className="mt-3 flex items-center gap-4 font-mono text-[10px] text-white/40">
+                      <span className="inline-flex items-center gap-1">
+                        <Star className="h-3 w-3" />
+                        {current.stars}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <GitFork className="h-3 w-3" />
+                        {current.forks}
+                      </span>
+                      {current.tech.slice(0, 3).map((tech) => (
+                        <span key={tech} className="truncate text-white/30">
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                    {current.url && (
+                      <a
+                        href={current.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-flex items-center gap-1 font-mono text-[11px] text-brand-400 transition-colors hover:text-brand-300"
+                      >
+                        {t('viewProject')}
+                        <ArrowUpRight className="h-3 w-3" />
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>

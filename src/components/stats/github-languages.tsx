@@ -44,50 +44,52 @@ export function GitHubLanguages({languages}: {languages: GitHubLanguage[]}) {
 
   return (
     <AnimatedReveal className="h-full">
-      <StatCard ref={containerRef} className="relative">
-        <span className="mb-4 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">{t('languagesLabel')}</span>
+      <StatCard ref={containerRef} compact className="relative">
+        <span className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">{t('languagesLabel')}</span>
 
-        {languages.length === 0 ? (
-          <p className="text-xs text-white/40">{t('languagesEmpty')}</p>
-        ) : (
-          <>
-            <motion.div
-              className="h-2.5 rounded-full overflow-hidden flex mb-4 origin-left"
-              data-no-follower
-              onMouseLeave={() => setTooltip(null)}
-              initial={{scaleX: 0}}
-              whileInView={{scaleX: 1}}
-              viewport={{once: true, margin: '0px 0px -10% 0px'}}
-              transition={{duration: 0.8 * durationScale, ease: [0.16, 1, 0.3, 1]}}
-            >
-              {languages.map((lang, i) => (
-                <div
-                  key={lang.name}
-                  className="h-full first:rounded-l-full last:rounded-r-full transition-opacity hover:opacity-80 cursor-default"
-                  style={{width: `${lang.percentage}%`, backgroundColor: swatch(i)}}
-                  onMouseEnter={(e) => handleSegmentHover(e, lang, swatch(i))}
-                  onPointerDown={(e) => {
-                    handleSegmentHover(e, lang, swatch(i));
-                    window.setTimeout(() => setTooltip(null), 2500);
-                  }}
-                />
-              ))}
-            </motion.div>
-
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-              {languages.map((lang, i) => (
-                <div key={lang.name} className="flex items-center gap-1.5 min-w-0">
-                  <span
-                    className="inline-block w-2 h-2 rounded-full shrink-0"
-                    style={{backgroundColor: swatch(i)}}
+        <div className="flex flex-1 flex-col justify-center gap-3">
+          {languages.length === 0 ? (
+            <p className="text-xs text-white/40">{t('languagesEmpty')}</p>
+          ) : (
+            <>
+              <motion.div
+                className="h-2 rounded-full overflow-hidden flex origin-left"
+                data-no-follower
+                onMouseLeave={() => setTooltip(null)}
+                initial={{scaleX: 0}}
+                whileInView={{scaleX: 1}}
+                viewport={{once: true, margin: '0px 0px -10% 0px'}}
+                transition={{duration: 0.8 * durationScale, ease: [0.16, 1, 0.3, 1]}}
+              >
+                {languages.map((lang, i) => (
+                  <div
+                    key={lang.name}
+                    className="h-full first:rounded-l-full last:rounded-r-full transition-opacity hover:opacity-80 cursor-default"
+                    style={{width: `${lang.percentage}%`, backgroundColor: swatch(i)}}
+                    onMouseEnter={(e) => handleSegmentHover(e, lang, swatch(i))}
+                    onPointerDown={(e) => {
+                      handleSegmentHover(e, lang, swatch(i));
+                      window.setTimeout(() => setTooltip(null), 2500);
+                    }}
                   />
-                  <span className="text-xs text-white/60 truncate">{lang.name}</span>
-                  <span className="ml-auto shrink-0 font-mono text-[11px] tabular-nums text-white/55">{lang.percentage}%</span>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
+                ))}
+              </motion.div>
+
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+                {languages.map((lang, i) => (
+                  <div key={lang.name} className="flex items-center gap-1.5 min-w-0">
+                    <span
+                      className="inline-block w-2 h-2 rounded-full shrink-0"
+                      style={{backgroundColor: swatch(i)}}
+                    />
+                    <span className="text-xs text-white/60 truncate">{lang.name}</span>
+                    <span className="ml-auto shrink-0 font-mono text-[11px] tabular-nums text-white/55">{lang.percentage}%</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
 
         <ChartTooltip x={tooltip?.x ?? 0} y={tooltip?.y ?? 0} visible={!!tooltip}>
           <span className="inline-block w-2 h-2 rounded-full mr-1.5 align-middle" style={{backgroundColor: tooltip?.color}} />

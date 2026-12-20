@@ -4,6 +4,8 @@ import {clamp, easeInOutCubic, lerp, mulberry32, wrap} from '@/lib/fx/math';
 import {
   attractParticles,
   createParticleField,
+  particleCountFor,
+  pickLinkedNeighbor,
   repelParticles,
   stepParticleField,
 } from '@/lib/fx/particles';
@@ -354,5 +356,74 @@ describe('repelParticles', () => {
 
     expect(isFiniteArray(field.vx)).toBe(true);
     expect(isFiniteArray(field.vy)).toBe(true);
+  });
+});
+
+describe('pickLinkedNeighbor', () => {
+  it('only returns a distinct particle inside the radius', () => {
+    const field = createParticleField(40, mulberry32(9));
+    const rng = mulberry32(3);
+    const radiusSq = 0.25 * 0.25;
+    let linked = 0;
+    for (let i = 0; i < field.count; i++) {
+      const neighbor = pickLinkedNeighbor(field, i, radiusSq, rng);
+      if (neighbor < 0) continue;
+      linked += 1;
+      expect(neighbor).not.toBe(i);
+      const dx = field.x[i] - field.x[neighbor];
+      const dy = field.y[i] - field.y[neighbor];
+      expect(dx * dx + dy * dy).toBeLessThan(radiusSq);
+    }
+    expect(linked).toBeGreaterThan(0);
+  });
+
+  it('returns -1 when no neighbor is inside the radius', () => {
+    const field = createParticleField(6, mulberry32(4));
+    expect(pickLinkedNeighbor(field, 0, 0, mulberry32(1))).toBe(-1);
+  });
+
+  it('is deterministic for the same seed', () => {
+    const field = createParticleField(60, mulberry32(21));
+    const first = pickLinkedNeighbor(field, 5, 0.2, mulberry32(7));
+    const second = pickLinkedNeighbor(field, 5, 0.2, mulberry32(7));
+    expect(first).toBe(second);
+  });
+});
+
+describe('particleCountFor', () => {
+  it('puts a 1440x900 high-quality viewport in the 95..120 budget', () => {
+    const desktop = particleCountFor('high', 1440, 900);
+    expect(desktop).toBeGreaterThanOrEqual(95);
+    expect(desktop).toBeLessThanOrEqual(120);
+  });
+
+  it('scales with area and never exceeds the clamps', () => {
+    const small = particleCountFor('high', 390, 844);
+    const desktop = particleCountFor('high', 1440, 900);
+    const huge = particleCountFor('high', 3840, 2160);
+    expect(desktop).toBeGreaterThan(small);
+    expect(huge).toBeGreaterThan(desktop);
+    for (const value of [small, desktop, huge]) {
+      expect(value).toBeGreaterThanOrEqual(24);
+      expect(value).toBeLessThanOrEqual(132);
+      expect(Number.isInteger(value)).toBe(true);
+    }
+    expect(huge).toBe(132);
+    expect(particleCountFor('high', 1, 1)).toBe(24);
+  });
+
+  it('orders the quality levels high >= medium >= low', () => {
+    for (const [width, height] of [
+      [390, 844],
+      [1440, 900],
+      [1920, 1080],
+    ]) {
+      const high = particleCountFor('high', width, height);
+      const medium = particleCountFor('medium', width, height);
+      const low = particleCountFor('low', width, height);
+      expect(high).toBeGreaterThanOrEqual(medium);
+      expect(medium).toBeGreaterThanOrEqual(low);
+      expect(low).toBeGreaterThanOrEqual(24);
+    }
   });
 });

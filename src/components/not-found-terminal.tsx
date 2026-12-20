@@ -16,7 +16,36 @@ const ASCII_GHOST = `
   (_|      |_)
 `;
 
-const LINES = [
+type Locale = 'ru' | 'en';
+
+type Copy = {
+  titleSuffix: string;
+  kernelSuggestion: string;
+  homeLabel: string;
+};
+
+// The root 404 renders outside the locale layout, so no next-intl here: this
+// tiny map covers the primary copy and the URL prefix picks the language.
+const COPY: Record<Locale, Copy> = {
+  en: {
+    titleSuffix: 'process exited with code 1',
+    kernelSuggestion: '[  42.071] Kernel suggestion: have you tried the homepage?',
+    homeLabel: 'cd ~',
+  },
+  ru: {
+    titleSuffix: 'процесс завершился с кодом 1',
+    kernelSuggestion: '[  42.071] Подсказка ядра: а главную страницу не пробовали?',
+    homeLabel: 'cd ~ # на главную',
+  },
+};
+
+type Line = {
+  type: 'cmd' | 'out' | 'err';
+  text: string;
+  copy?: keyof Copy;
+};
+
+const LINES: Line[] = [
   {type: 'cmd', text: `$ curl -I ${siteConfig.url}/???`},
   {type: 'out', text: 'HTTP/1.1 404 Not Found'},
   {type: 'out', text: 'X-Vibe-Check: failed'},
@@ -31,7 +60,7 @@ const LINES = [
   {type: 'cmd', text: '$ dmesg | tail -3'},
   {type: 'out', text: '[  42.069] PAGE_FAULT: segment "cool-content" not mapped'},
   {type: 'out', text: '[  42.070] ENOENT: no such file or directory, open \'dreams\''},
-  {type: 'out', text: '[  42.071] Kernel suggestion: have you tried the homepage?'},
+  {type: 'out', text: '', copy: 'kernelSuggestion'},
 ];
 
 type Props = {
@@ -43,6 +72,7 @@ export function NotFoundTerminal({homeHref}: Props) {
   const [visibleCount, setVisibleCount] = useState(0);
   const [showGhost, setShowGhost] = useState(false);
   const [pid, setPid] = useState<number | null>(null);
+  const [locale, setLocale] = useState<Locale>('ru');
   // The reveal runs once; later mode changes retime only the next step, never
   // rewind lines that are already visible.
   const durationRef = useRef(durationScale);
@@ -50,6 +80,14 @@ export function NotFoundTerminal({homeHref}: Props) {
   useEffect(() => {
     durationRef.current = durationScale;
   }, [durationScale]);
+
+  useEffect(() => {
+    const path = window.location.pathname;
+    if (path.startsWith('/en')) setLocale('en');
+    else if (path.startsWith('/ru')) setLocale('ru');
+  }, []);
+
+  const copy = COPY[locale];
 
   useEffect(() => {
     setPid(Math.floor(Math.random() * 65535));
@@ -83,31 +121,34 @@ export function NotFoundTerminal({homeHref}: Props) {
             <div className="w-3 h-3 rounded-full bg-red-500/80" />
             <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
             <div className="w-3 h-3 rounded-full bg-green-500/80" />
-            <span className="ml-2 text-xs text-white/40 font-mono">
-              404 — process exited with code 1
-            </span>
+            <h1 className="ml-2 text-xs text-white/40 font-mono font-normal">
+              404 — {copy.titleSuffix}
+            </h1>
           </div>
 
           <div className="p-4 font-mono text-sm leading-relaxed">
-            {LINES.slice(0, visibleCount).map((line, i) => (
-              <motion.div
-                key={i}
-                initial={{opacity: 0, x: -5}}
-                animate={{opacity: 1, x: 0}}
-                transition={{duration: 0.15 * durationScale}}
-                className="mb-0.5"
-              >
-                {line.type === 'cmd' && (
-                  <span className="text-brand-400">{line.text}</span>
-                )}
-                {line.type === 'out' && (
-                  <span className="text-white/60">{line.text}</span>
-                )}
-                {line.type === 'err' && (
-                  <span className="text-red-400">{line.text}</span>
-                )}
-              </motion.div>
-            ))}
+            {LINES.slice(0, visibleCount).map((line, i) => {
+              const text = line.copy ? copy[line.copy] : line.text;
+              return (
+                <motion.div
+                  key={i}
+                  initial={{opacity: 0, x: -5}}
+                  animate={{opacity: 1, x: 0}}
+                  transition={{duration: 0.15 * durationScale}}
+                  className="mb-0.5"
+                >
+                  {line.type === 'cmd' && (
+                    <span className="text-brand-400">{text}</span>
+                  )}
+                  {line.type === 'out' && (
+                    <span className="text-white/60">{text}</span>
+                  )}
+                  {line.type === 'err' && (
+                    <span className="text-red-400">{text}</span>
+                  )}
+                </motion.div>
+              );
+            })}
 
             {visibleCount < LINES.length && (
               <motion.span
@@ -137,7 +178,7 @@ export function NotFoundTerminal({homeHref}: Props) {
                     href={homeHref}
                     className="inline-block px-6 py-2.5 text-sm font-mono border border-brand-500/30 text-brand-400 rounded hover:bg-brand-500/10 transition-colors"
                   >
-                    cd ~
+                    {copy.homeLabel}
                   </a>
                 </div>
               </motion.div>

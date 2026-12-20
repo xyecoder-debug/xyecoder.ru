@@ -64,13 +64,15 @@ export default async function ThoughtsPage({params}: Props) {
   };
 
   return (
-    <main className="relative z-10 text-white min-h-screen noise overflow-x-hidden">
+    <main id="main-content" className="relative z-10 text-ink-1 min-h-screen noise overflow-x-hidden">
       <Navbar thoughtsCount={getThoughtsCount(locale)} />
       {/* JSON-LD is server-rendered from trusted data — no user input */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(jsonLd)}} />
-      <div className="max-w-4xl mx-auto px-6 pt-28 pb-20">
-        <h1 className="text-3xl font-bold mb-2">{t('title')}</h1>
-        <p className="text-white/60 text-sm mb-8">{t('metaDescription')}</p>
+      <div className="mx-auto w-full max-w-3xl px-5 sm:px-6 pt-24 sm:pt-28 pb-16">
+        <header className="mb-8 sm:mb-10">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2">{t('title')}</h1>
+          <p className="max-w-prose text-sm leading-relaxed text-ink-2">{t('metaDescription')}</p>
+        </header>
         <Suspense fallback={<ThoughtsListFallback thoughts={thoughts} />}>
           <ThoughtsList thoughts={thoughts} />
         </Suspense>
