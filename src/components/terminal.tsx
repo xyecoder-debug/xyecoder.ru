@@ -596,7 +596,7 @@ export function Terminal({lines, className}: Props) {
               autoCorrect="off"
               enterKeyHint="send"
               spellCheck={false}
-              className="min-w-0 flex-1 overflow-hidden bg-transparent font-mono text-base text-white caret-brand-400 text-ellipsis outline-none placeholder:text-white/20 sm:text-sm"
+              className="min-w-0 flex-1 overflow-hidden bg-transparent font-mono text-base text-white caret-brand-400 text-ellipsis outline-none placeholder:text-ink-3 sm:text-sm"
             />
           </div>
         )}

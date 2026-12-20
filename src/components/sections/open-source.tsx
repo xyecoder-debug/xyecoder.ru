@@ -75,7 +75,7 @@ export async function OpenSource({locale}: {locale: string}) {
                         href={pr.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group grid grid-cols-[1.75rem_1fr_auto] items-center gap-3 py-2.5 md:gap-4"
+                        className="group -mx-2 grid grid-cols-[1.75rem_1fr_auto] items-center gap-3 rounded-lg px-2 py-2.5 transition-colors duration-200 hover:bg-white/[0.03] md:gap-4"
                       >
                         <span className="font-mono text-[10px] tabular-nums text-ink-3 transition-colors group-hover:text-signal">
                           {String(i + 1).padStart(2, '0')}

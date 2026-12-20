@@ -39,9 +39,9 @@ export function LanguageSwitcher() {
       <SelectTrigger
         size="sm"
         aria-label="Select language"
-        className="h-7 gap-1.5 rounded-full border-hairline bg-surface-1 px-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-2 hover:border-hairline-strong hover:bg-surface-2 hover:text-ink-1 focus-visible:border-signal/50 focus-visible:ring-signal/30 dark:bg-surface-1 dark:hover:bg-surface-2"
+        className="group h-7 gap-1.5 rounded-full border-hairline bg-surface-1 px-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-2 transition-[border-color,background-color,color] duration-200 hover:border-hairline-strong hover:bg-surface-2 hover:text-ink-1 focus-visible:border-signal/50 focus-visible:ring-signal/30 dark:bg-surface-1 dark:hover:bg-surface-2"
       >
-        <Globe className="h-3 w-3 text-ink-3" />
+        <Globe className="h-3 w-3 text-ink-3 transition-transform duration-300 group-hover:rotate-12 group-data-[state=open]:rotate-12 group-data-[state=open]:text-signal" />
         <SelectValue />
       </SelectTrigger>
       <SelectContent className="rounded-xl border-white/10 bg-[#0c0c0c] text-white shadow-[0_18px_40px_-20px_rgba(0,0,0,0.8)]">

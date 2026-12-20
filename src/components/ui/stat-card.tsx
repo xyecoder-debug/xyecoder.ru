@@ -15,7 +15,7 @@ export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
         ref={ref}
         data-spotlight
         className={cn(
-          'group/stat relative flex h-full flex-col overflow-visible rounded-2xl border border-hairline bg-[var(--surface-solid)] transition-colors duration-300 hover:border-hairline-strong',
+          'group/stat card-lift relative flex h-full flex-col overflow-visible rounded-2xl border border-hairline bg-[var(--surface-solid)] hover:border-hairline-strong focus-within:border-signal/40',
           compact ? 'p-4 md:p-5' : 'p-5 md:p-6',
           className
         )}

@@ -2,13 +2,13 @@
 
 import {useCallback, useRef} from 'react';
 import type {MotionQuality} from '@/lib/motion';
-import {mulberry32, wrap} from '@/lib/fx/math';
+import {mulberry32} from '@/lib/fx/math';
 import {
   createParticleField,
+  driftParticleField,
   particleCountFor,
   pickLinkedNeighbor,
   repelParticles,
-  stepParticleField,
   type ParticleField,
 } from '@/lib/fx/particles';
 import {FxCanvas} from './fx-canvas';
@@ -17,7 +17,6 @@ import type {FxFrameContext} from './engine';
 export {particleCountFor};
 
 const SEED = 0x4e4554;
-const EDGE_MARGIN = 32;
 /** Link length in CSS pixels: lively network, still sparse enough to read. */
 const LINK_RADIUS = 172;
 const LINK_RADIUS_SQ = LINK_RADIUS * LINK_RADIUS;
@@ -26,7 +25,6 @@ const POINTER_RADIUS = 180;
 const POINTER_RADIUS_SQ = POINTER_RADIUS * POINTER_RADIUS;
 /** Repulsion stays inside the influence radius so the glow keeps some company. */
 const POINTER_REPEL_RADIUS = 150;
-const TAU = Math.PI * 2;
 
 /** Concurrent light pulses traveling along links. */
 const PULSE_COUNT = 8;
@@ -372,29 +370,15 @@ export function GlobalBackground({className}: {className?: string}) {
         state.pulse = Math.max(state.pulse, pulseRef.current);
         pulseRef.current = 0;
       }
-      if (state.pulse > 0.005) {
-        const cx = width / 2;
-        const cy = height / 2;
-        for (let i = 0; i < state.count; i++) {
-          const dx = field.x[i] - cx;
-          const dy = field.y[i] - cy;
-          const distance = Math.max(1, Math.hypot(dx, dy));
-          const force = state.pulse * 120 * dt;
-          field.vx[i] += (dx / distance) * force;
-          field.vy[i] += (dy / distance) * force;
-        }
-        state.pulse *= Math.exp(-2.4 * dt);
-      }
 
-      stepParticleField(field, dt, 0.5);
-      // A gentle seeded wander keeps the field alive after damping.
-      for (let i = 0; i < state.count; i++) {
-        const phase = field.seed[i] * TAU + fx.time * 0.25;
-        field.vx[i] += Math.cos(phase) * 2.2 * dt;
-        field.vy[i] += Math.sin(phase) * 2.2 * dt;
-        field.x[i] = wrap(field.x[i] + EDGE_MARGIN, width + EDGE_MARGIN * 2) - EDGE_MARGIN;
-        field.y[i] = wrap(field.y[i] + EDGE_MARGIN, height + EDGE_MARGIN * 2) - EDGE_MARGIN;
-      }
+      driftParticleField(field, fx.time, dt, width, height, {
+        damping: 0.5,
+        wander: 5,
+        wanderSpeed: 0.25,
+        maxSpeed: 40,
+        burst: state.pulse,
+      });
+      if (state.pulse > 0.005) state.pulse *= Math.exp(-2.4 * dt);
 
       if (!fx.reduced) stepPulses(state, dt);
     }

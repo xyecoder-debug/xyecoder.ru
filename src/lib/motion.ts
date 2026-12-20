@@ -206,6 +206,46 @@ export function motionScrollBehavior(level: MotionLevel): ScrollBehavior {
   return level === 'minimal' ? 'auto' : 'smooth';
 }
 
+// ---- Shared motion vocabulary -------------------------------------------
+// Seconds, then scaled by MotionSettings.durationScale. Kept short (well
+// under half a second) so nothing ever feels like it blocks the content.
+export const MOTION_DURATIONS = {
+  micro: 0.16,
+  fast: 0.24,
+  base: 0.35,
+  slow: 0.45,
+} as const;
+
+// Expo-out: quick start, long settle. Shared by CSS and JS transitions.
+export const MOTION_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+// Gap between neighbours in a staggered group, capped so the last item of a
+// long list still starts within a blink.
+export const MOTION_STAGGER = 0.055;
+export const MOTION_STAGGER_MAX = 0.28;
+
+export function motionStagger(index: number, step = MOTION_STAGGER, max = MOTION_STAGGER_MAX): number {
+  if (index <= 0) return 0;
+  return Math.min(index * step, max);
+}
+
+export function motionDuration(base: number, durationScale = 1): number {
+  return base * durationScale;
+}
+
+// One reveal transition: duration + capped stagger, both scaled by the level.
+export function revealTransition(
+  index = 0,
+  durationScale = 1,
+  base: number = MOTION_DURATIONS.base,
+): {duration: number; delay: number; ease: [number, number, number, number]} {
+  return {
+    duration: motionDuration(base, durationScale),
+    delay: motionDuration(motionStagger(index), durationScale),
+    ease: MOTION_EASE,
+  };
+}
+
 // Runs before first paint. Must stay in sync with the functions above:
 // data-motion keeps the raw choice, data-motion-level is resolved. The inner
 // try only covers storage so a blocked localStorage cannot skip the attributes.

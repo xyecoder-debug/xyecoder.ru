@@ -4,10 +4,12 @@ import {clamp, easeInOutCubic, lerp, mulberry32, wrap} from '@/lib/fx/math';
 import {
   attractParticles,
   createParticleField,
+  driftParticleField,
   particleCountFor,
   pickLinkedNeighbor,
   repelParticles,
   stepParticleField,
+  type ParticleField,
 } from '@/lib/fx/particles';
 import {MATRIX_GLYPHS, glyphAt} from '@/lib/fx/glyphs';
 
@@ -222,6 +224,18 @@ describe('createParticleField', () => {
     expect(empty.count).toBe(0);
     expect(empty.x).toHaveLength(0);
   });
+
+  it('spreads positions evenly over the unit square instead of clustering', () => {
+    const field = createParticleField(100, mulberry32(7));
+    const quadrants = [0, 0, 0, 0];
+    for (let i = 0; i < field.count; i++) {
+      quadrants[(field.y[i] >= 0.5 ? 2 : 0) + (field.x[i] >= 0.5 ? 1 : 0)] += 1;
+    }
+    for (const share of quadrants.map((n) => n / field.count)) {
+      expect(share).toBeGreaterThanOrEqual(0.15);
+      expect(share).toBeLessThanOrEqual(0.35);
+    }
+  });
 });
 
 describe('stepParticleField', () => {
@@ -424,6 +438,154 @@ describe('particleCountFor', () => {
       expect(high).toBeGreaterThanOrEqual(medium);
       expect(medium).toBeGreaterThanOrEqual(low);
       expect(low).toBeGreaterThanOrEqual(24);
+    }
+  });
+});
+
+/** Quadrant occupancy and edge-band share of a field, sampled in the viewport. */
+function measureField(field: ParticleField, width: number, height: number, edge: number) {
+  const quadrants = [0, 0, 0, 0];
+  let edgeCount = 0;
+  for (let i = 0; i < field.count; i++) {
+    const qx = field.x[i] >= width / 2 ? 1 : 0;
+    const qy = field.y[i] >= height / 2 ? 2 : 0;
+    quadrants[qy + qx] += 1;
+    if (
+      field.x[i] < edge ||
+      field.x[i] > width - edge ||
+      field.y[i] < edge ||
+      field.y[i] > height - edge
+    ) {
+      edgeCount += 1;
+    }
+  }
+  return {
+    quadrants: quadrants.map((n) => n / field.count),
+    edgeShare: edgeCount / field.count,
+  };
+}
+
+/**
+ * Deterministic 5-minute run of the real background motion: 100 particles on a
+ * 1440x900 viewport at 45 fps, seeded exactly like the canvas, with a pulse
+ * burst every 6 seconds. Returns the metrics sampled at 1 and 5 minutes.
+ */
+function simulateDrift() {
+  const width = 1440;
+  const height = 900;
+  const dt = 1 / 45;
+  const field = createParticleField(particleCountFor('high', width, height), mulberry32(0x4e4554));
+  for (let i = 0; i < field.count; i++) {
+    field.x[i] *= width;
+    field.y[i] *= height;
+    field.vx[i] *= width;
+    field.vy[i] *= height;
+  }
+  const snapshots: Record<number, ReturnType<typeof measureField>> = {};
+  const frames = 5 * 60 * 45;
+  let time = 0;
+  let pulse = 0;
+  let nextPulse = 6;
+  for (let frame = 0; frame < frames; frame++) {
+    if (time >= nextPulse) {
+      pulse = 1;
+      nextPulse += 6;
+    }
+    driftParticleField(field, time, dt, width, height, {
+      damping: 0.5,
+      wander: 5,
+      wanderSpeed: 0.25,
+      maxSpeed: 40,
+      burst: pulse,
+    });
+    if (pulse > 0.005) pulse *= Math.exp(-2.4 * dt);
+    time += dt;
+    for (const minute of [1, 5]) {
+      if (frame + 1 === minute * 60 * 45) {
+        snapshots[minute] = measureField(field, width, height, 40);
+      }
+    }
+  }
+  return snapshots;
+}
+
+describe('driftParticleField', () => {
+  it('keeps the field uniformly distributed over five simulated minutes', () => {
+    const snapshots = simulateDrift();
+    const one = snapshots[1];
+    const five = snapshots[5];
+    const expectedEdge = 1 - ((1440 - 80) * (900 - 80)) / (1440 * 900);
+
+    for (const snapshot of [one, five]) {
+      for (const share of snapshot.quadrants) {
+        expect(share).toBeGreaterThanOrEqual(0.15);
+        expect(share).toBeLessThanOrEqual(0.35);
+      }
+      expect(Math.abs(snapshot.edgeShare - expectedEdge)).toBeLessThanOrEqual(0.08);
+    }
+
+    // No upward trend between 1 and 5 minutes: nothing keeps spreading to the edges.
+    const deviation = (shares: number[]) => Math.max(...shares.map((share) => Math.abs(share - 0.25)));
+    expect(five.edgeShare).toBeLessThanOrEqual(one.edgeShare + 0.03);
+    expect(deviation(five.quadrants)).toBeLessThanOrEqual(deviation(one.quadrants) + 0.03);
+  });
+
+  it('renormalizes impulse velocity instead of letting it accumulate', () => {
+    const field = createParticleField(1, mulberry32(1));
+    field.vx[0] = 1000;
+    field.vy[0] = -500;
+    driftParticleField(field, 0, 1 / 60, 1440, 900, {maxSpeed: 40, wander: 0});
+    expect(Math.hypot(field.vx[0], field.vy[0])).toBeLessThanOrEqual(40 + 1e-3);
+  });
+
+  it('applies the burst kick with a zero ensemble mean', () => {
+    const field = createParticleField(4, mulberry32(1));
+    // Quarter-turn seeds: cos/sin cancel exactly across the four particles.
+    for (let i = 0; i < 4; i++) {
+      field.seed[i] = i / 4;
+      field.vx[i] = 0;
+      field.vy[i] = 0;
+    }
+    driftParticleField(field, 0, 0.1, 1440, 900, {damping: 0, maxSpeed: 1e6, wander: 0, burst: 1});
+    let sumX = 0;
+    let sumY = 0;
+    for (let i = 0; i < 4; i++) {
+      sumX += field.vx[i];
+      sumY += field.vy[i];
+    }
+    expect(sumX).toBeCloseTo(0, 5);
+    expect(sumY).toBeCloseTo(0, 5);
+    // Each particle still received a kick.
+    expect(Math.hypot(field.vx[0], field.vy[0])).toBeGreaterThan(0);
+  });
+
+  it('leaves the field untouched for dt = 0 (reduced-motion static frame)', () => {
+    const field = createParticleField(10, mulberry32(6));
+    const x = Array.from(field.x);
+    const y = Array.from(field.y);
+    const vx = Array.from(field.vx);
+    driftParticleField(field, 12, 0, 1440, 900);
+    expect(Array.from(field.x)).toEqual(x);
+    expect(Array.from(field.y)).toEqual(y);
+    expect(Array.from(field.vx)).toEqual(vx);
+  });
+
+  it('keeps every particle inside the wrapped viewport, margin included', () => {
+    const field = createParticleField(50, mulberry32(3));
+    for (let i = 0; i < field.count; i++) {
+      field.x[i] *= 1440;
+      field.y[i] *= 900;
+      field.vx[i] = 500;
+      field.vy[i] = -500;
+    }
+    for (let frame = 0; frame < 45 * 30; frame++) {
+      driftParticleField(field, frame / 45, 1 / 45, 1440, 900, {margin: 32, maxSpeed: 40});
+    }
+    for (let i = 0; i < field.count; i++) {
+      expect(field.x[i]).toBeGreaterThanOrEqual(-32);
+      expect(field.x[i]).toBeLessThan(1440 + 32);
+      expect(field.y[i]).toBeGreaterThanOrEqual(-32);
+      expect(field.y[i]).toBeLessThan(900 + 32);
     }
   });
 });

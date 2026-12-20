@@ -14,6 +14,9 @@ export type Project = {
   fork: boolean;
   archived: boolean;
   github?: boolean;
+  // Captured screenshot of the real interface (public/projects/*), used as the
+  // project cover. Only set when the asset genuinely exists.
+  preview?: string;
 };
 
 export const githubUsername: string = githubData.username;
@@ -57,6 +60,7 @@ const manualProjects: Project[] = [
     forks: 0,
     fork: false,
     archived: false,
+    preview: '/projects/xyecoder-preview.webp',
   },
 ];
 

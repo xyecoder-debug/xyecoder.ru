@@ -772,21 +772,23 @@ html[data-theme='light'] [class*='hover:border-white']:hover {
   border-color: rgba(15, 23, 42, 0.3) !important;
 }
 
-/* Page transition */
+/* Page transition: enter only (no exit wait), opacity + a small rise so the
+   fixed navbar inside the wrapper lands back on the viewport quickly. */
 @keyframes page-enter {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
 }
 
 .page-enter {
-  animation: page-enter 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: page-enter 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Framer's initial reveal styles are inline on the element; when scripting is
    unavailable (or for print) nothing would ever animate them away, so force
    the content visible instead of leaving a blank page. */
 @media (scripting: none), print {
-  .reveal-item {
+  .reveal-item,
+  .reveal-text > span {
     opacity: 1 !important;
     transform: none !important;
   }
@@ -819,6 +821,15 @@ html[data-theme='light'] [data-spotlight]::after {
 
 html[data-motion-level='minimal'] .page-enter {
   animation-duration: 0.12s;
+}
+
+/* Minimal mode shortens every flourish but never removes it. */
+html[data-motion-level='minimal'] .rule-draw {
+  animation: none;
+}
+
+html[data-motion-level='minimal'] .animate-blink {
+  animation-duration: 1.6s;
 }
 
 /* ---- Editorial layout system ------------------------------------------
@@ -940,6 +951,22 @@ html[data-motion-level='minimal'] .page-enter {
   &:focus-visible::after {
     transform: scaleX(1);
   }
+}
+
+/* Interactive surface lift: composited transform only, with the border and
+   shadow easing in step. Apply to cards that already own a hover border. */
+.card-lift {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-2px);
+}
+
+html[data-motion-level='minimal'] .card-lift {
+  transition-duration: 0.12s;
 }
 
 /* Seamless technology ticker */

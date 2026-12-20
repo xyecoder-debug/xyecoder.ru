@@ -12,7 +12,7 @@ import {Link, usePathname, useRouter} from '@/i18n/navigation';
 import {InteractiveLogo} from '@/components/interactive-logo';
 import {ThemeToggle} from '@/components/theme-toggle';
 import {siteConfig} from '@/config/site';
-import {motionScrollBehavior} from '@/lib/motion';
+import {MOTION_DURATIONS, MOTION_EASE, motionScrollBehavior} from '@/lib/motion';
 import {useMotion} from '@/hooks/use-motion';
 
 const sections = siteConfig.sections;
@@ -25,7 +25,7 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
   const t = useTranslations('nav');
   const pathname = usePathname();
   const router = useRouter();
-  const {level, reduced} = useMotion();
+  const {level, reduced, durationScale} = useMotion();
   const isHome = pathname === '/';
   const isThoughts = pathname.startsWith('/thoughts');
   const [activeSection, setActiveSection] = useState<string | null>(null);
@@ -76,19 +76,31 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
     <motion.span
       layoutId="nav-highlight"
       className="absolute inset-0 rounded-full border border-hairline-strong bg-surface-2 shadow-[inset_0_1px_0_0_var(--edge-highlight)]"
-      transition={reduced ? {duration: 0.15} : {type: 'spring', stiffness: 400, damping: 34}}
+      transition={
+        reduced
+          ? {duration: MOTION_DURATIONS.micro}
+          : {type: 'spring', stiffness: 400, damping: 34}
+      }
       aria-hidden
     />
   );
 
   const linkClass = (active: boolean) =>
-    `relative flex h-7 items-center rounded-full px-2.5 text-[12px] tracking-[-0.01em] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-signal/50 ${
+    `relative flex h-7 items-center rounded-full px-2.5 text-[12px] tracking-[-0.01em] transition-[color,background-color,transform] duration-200 active:scale-[0.97] outline-none focus-visible:ring-2 focus-visible:ring-signal/50 ${
       active ? 'text-ink-1' : 'text-ink-2 hover:bg-surface-1 hover:text-ink-1'
     }`;
 
   return (
-    <nav className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-5 md:pt-4">
-      <div className="relative mx-auto flex h-12 max-w-6xl items-center justify-between gap-2 rounded-full border border-white/[0.08] bg-black/60 px-2 shadow-[var(--shadow-float)] backdrop-blur-2xl backdrop-saturate-150 md:h-13 md:px-3">
+    <motion.nav
+      initial={{opacity: 0, y: reduced ? 0 : -8}}
+      animate={{opacity: 1, y: 0}}
+      transition={{
+        duration: (reduced ? MOTION_DURATIONS.micro : MOTION_DURATIONS.base) * durationScale,
+        ease: MOTION_EASE,
+      }}
+      className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-5 md:pt-4"
+    >
+      <div className="relative mx-auto flex h-12 max-w-6xl items-center justify-between gap-2 rounded-full border border-white/[0.08] bg-black/60 px-2 shadow-[var(--shadow-float)] backdrop-blur-2xl backdrop-saturate-150 transition-[border-color,background-color] duration-300 hover:border-white/15 md:h-13 md:px-3">
         <span
           aria-hidden
           className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-[var(--hairline-strong)] to-transparent"
@@ -122,7 +134,7 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
             onClick={openPalette}
             aria-label={t('commandPalette')}
             title={t('commandPalette')}
-            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-ink-2 transition-colors outline-none hover:bg-surface-2 hover:text-signal focus-visible:ring-2 focus-visible:ring-signal/50"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-ink-2 transition-[color,background-color,transform] duration-200 outline-none hover:bg-surface-2 hover:text-signal active:scale-90 focus-visible:ring-2 focus-visible:ring-signal/50"
           >
             <Search size={14} />
           </button>
@@ -224,6 +236,6 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
           </div>
         </div>
       </div>
-    </nav>
+    </motion.nav>
   );
 }

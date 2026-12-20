@@ -1,166 +1,145 @@
-// Pixel-art project previews drawn as inline SVG grids: 32x24 cells of
-// rectangles on a 4/3 canvas, so a cover fills its frame exactly at any size.
-// Each project gets its own hand-built scene (no randomness at render time):
-// TGRAT is a Windows-style desktop editor with a gear logo, code, a caret and a
-// terminal prompt; xyecoder.ru is a browser window with a URL bar, a >_ prompt
-// and a small network constellation. Tone groups are theme-aware:
-// `currentColor` for ink (flips with the theme) and `text-brand-400` for accents.
+// Project covers. A project with a captured preview shows a real miniature of
+// its interface; every other project gets a typographic specimen plate
+// (wordmark/monogram, index, language, hairline grid) instead of a fabricated
+// screenshot. All colors come from theme tokens, so both themes read the same.
 
-type Tone = {opacity: number; accent?: boolean};
+import type {Project} from '@/lib/data';
 
-const TONES: Record<string, Tone> = {
-  '1': {opacity: 0.1},
-  '2': {opacity: 0.22},
-  '3': {opacity: 0.4},
-  '4': {opacity: 0.62},
-  '5': {opacity: 0.95},
-  a: {opacity: 1, accent: true},
-  b: {opacity: 0.6, accent: true},
-  c: {opacity: 0.3, accent: true},
+type Variant = 'thumb' | 'preview';
+
+type ProjectCoverProps = {
+  project: Project;
+  index?: number;
+  variant?: Variant;
+  className?: string;
 };
 
-// prettier-ignore
-const TGRAT_ART = [
-  '................................',
-  '................................',
-  '..4333333333333333333333333334..',
-  '..322b2b2222222222222222222223..',
-  '..32bbbbb222222222222222224243..',
-  '..32bb2bb225555552333244222423..',
-  '..32bbbbb222222222222222224243..',
-  '..322b2b2222222222222222222223..',
-  '..3333333333333333333333333333..',
-  '..31211bbb44334442224411111113..',
-  '..31211bbb43332211111111111113..',
-  '..3121122223331111111111111113..',
-  '..31211bb443441111111111111113..',
-  '..312111144bb444aaa11111111113..',
-  '..311111111111111aa11111111113..',
-  '..31211114432b3311111111111113..',
-  '..3222222222222222222222222223..',
-  '..31a1111111111111111111111113..',
-  '..311a111111111111aa1111111113..',
-  '..31a11aaa11444411aa1111111113..',
-  '..32a2333332222222222223333223..',
-  '..4333333333333333333333333334..',
-  '................................',
-  '................................',
-];
+const GRID_TILE: Record<Variant, number> = {thumb: 10, preview: 22};
 
-// prettier-ignore
-const SITE_ART = [
-  '................................',
-  '................................',
-  '..4333333333333333333333333334..',
-  '..3222222222213333333333333123..',
-  '..32aa24424423bb11444413331323..',
-  '..32aa244244213333333333333123..',
-  '..3222222222222222222222222223..',
-  '..3111111111111111111111111113..',
-  '..31aa111111111111111111111113..',
-  '..31aa111111111113311331133313..',
-  '..3111111111111111111111311113..',
-  '..3144444444444111111111133c13..',
-  '..313333333111111111111111cac3..',
-  '..3133333333333333333311133c13..',
-  '..3132a23232222222222311311113..',
-  '..3131aa1111111111111311333113..',
-  '..31311aa111111144411313111313..',
-  '..313111aa11111111111313111113..',
-  '..31311aa111111122111313111113..',
-  '..3133aa333aaaa33aa33311111113..',
-  '..3233322222222222222222333323..',
-  '..4333333333333333333333333334..',
-  '................................',
-  '................................',
-];
-
-// Neutral fallback for any other repository: the same window language, a
-// branch of code and one accented line.
-// prettier-ignore
-const GENERIC_ART = [
-  '................................',
-  '................................',
-  '..4333333333333333333333333334..',
-  '..3222222222222222222222222223..',
-  '..32aa222222222244442242242243..',
-  '..3222222222222222222222222223..',
-  '..3222222222222222222222222223..',
-  '..3222222222222222222222222223..',
-  '..3333333333333333333333333333..',
-  '..3121112222444411111111111113..',
-  '..3121112222221111111111111113..',
-  '..3121113333331111111111111113..',
-  '..3111111111111111111111111113..',
-  '..31211a1144444111111111111113..',
-  '..3121111111111111111111111113..',
-  '..3121114444333111111111111113..',
-  '..3111111111111111111111111113..',
-  '..3222222222222222222222222223..',
-  '..311a111111111111111111111113..',
-  '..3111111111111111111111111113..',
-  '..32a2333332222222222223333223..',
-  '..4333333333333333333333333334..',
-  '................................',
-  '................................',
-];
-
-type Run = {x: number; y: number; width: number};
-type ToneGroup = {tone: Tone; runs: Run[]};
-
-function groupRuns(grid: string[]): ToneGroup[] {
-  const groups = new Map<string, Run[]>();
-  grid.forEach((row, y) => {
-    let x = 0;
-    while (x < row.length) {
-      const cell = row[x];
-      if (cell === '.') {
-        x += 1;
-        continue;
-      }
-      let width = 1;
-      while (row[x + width] === cell) width += 1;
-      const runs = groups.get(cell) ?? [];
-      runs.push({x, y, width});
-      groups.set(cell, runs);
-      x += width;
-    }
-  });
-  return [...groups].map(([cell, runs]) => ({tone: TONES[cell], runs}));
+// Short titles stay whole; long repository names collapse to their initials so
+// the plate never overflows.
+function displayMark(title: string): string {
+  const cleaned = title.trim();
+  if (cleaned.length <= 8) return cleaned.toUpperCase();
+  const words = cleaned.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const initials = words.map((word) => word[0]).join('').slice(0, 2);
+  return (initials || cleaned.slice(0, 2)).toUpperCase();
 }
 
-const TGRAT_GROUPS = groupRuns(TGRAT_ART);
-const SITE_GROUPS = groupRuns(SITE_ART);
-const GENERIC_GROUPS = groupRuns(GENERIC_ART);
-
-function artFor(title: string): ToneGroup[] {
-  const key = title.toLowerCase();
-  if (key.includes('tgrat')) return TGRAT_GROUPS;
-  if (key.includes('xyecoder')) return SITE_GROUPS;
-  return GENERIC_GROUPS;
+// The plate is used at 96x64 and at ~4/3 of a column, so the wordmark is sized
+// against the container itself: width scales with the character count, height
+// is capped so a monogram never outgrows the plate.
+function wordmarkSize(mark: string, variant: Variant): string {
+  const chars = Math.max(mark.length, 1);
+  const widthCap = Math.min(78 / (chars * 0.6), 62);
+  const heightCap = variant === 'thumb' ? 40 : 48;
+  return `min(${widthCap.toFixed(1)}cqw, ${heightCap}cqh)`;
 }
 
-export function ProjectCover({title, className = ''}: {title: string; className?: string}) {
+export function ProjectCover({project, index, variant = 'preview', className = ''}: ProjectCoverProps) {
+  if (project.preview) {
+    return (
+      <div className={`relative h-full w-full overflow-hidden bg-surface-1 ${className}`}>
+        <img
+          src={project.preview}
+          alt=""
+          width={640}
+          height={480}
+          loading="lazy"
+          decoding="async"
+          className={`h-full w-full object-cover ${
+            variant === 'thumb' ? 'object-top' : 'object-center'
+          }`}
+        />
+        <span aria-hidden className="pointer-events-none absolute inset-0 border border-hairline" />
+      </div>
+    );
+  }
+
+  const thumb = variant === 'thumb';
+  const mark = displayMark(project.title);
+  const order = typeof index === 'number' ? String(index + 1).padStart(2, '0') : null;
+  const language = project.language ?? 'code';
+  const extras = project.tech.filter((tech) => tech !== project.language);
+  const caption = mark === project.title.toUpperCase() ? extras.slice(0, 2).join(' · ') || project.date : project.title;
+  const stats = project.github
+    ? [`★ ${project.stars}`, `⑂ ${project.forks}`]
+    : project.date
+      ? [project.date]
+      : [];
+
   return (
-    <svg
-      viewBox="0 0 32 24"
-      preserveAspectRatio="xMidYMid slice"
-      shapeRendering="crispEdges"
+    <div
       aria-hidden
-      className={className}
+      className={`relative h-full w-full overflow-hidden bg-surface-1 ${className}`}
+      style={{containerType: 'size'}}
     >
-      {artFor(title).map(({tone, runs}, index) => (
-        <g
-          key={index}
-          fill="currentColor"
-          opacity={tone.opacity}
-          className={tone.accent ? 'text-brand-400' : undefined}
-        >
-          {runs.map((run) => (
-            <rect key={`${run.x}-${run.y}`} x={run.x} y={run.y} width={run.width} height={1} />
-          ))}
-        </g>
-      ))}
-    </svg>
+      {/* hairline grid, fading away from the wordmark */}
+      <span
+        className="absolute inset-0"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, var(--hairline) 1px, transparent 1px), linear-gradient(to bottom, var(--hairline) 1px, transparent 1px)',
+          backgroundSize: `${GRID_TILE[variant]}px ${GRID_TILE[variant]}px`,
+          WebkitMaskImage: 'radial-gradient(140% 110% at 18% 8%, #000 12%, transparent 76%)',
+          maskImage: 'radial-gradient(140% 110% at 18% 8%, #000 12%, transparent 76%)',
+        }}
+      />
+      {/* scanline texture */}
+      <span
+        className="absolute inset-0 opacity-35"
+        style={{
+          backgroundImage: 'repeating-linear-gradient(to bottom, var(--hairline) 0 1px, transparent 1px 4px)',
+        }}
+      />
+      {/* signal glow */}
+      <span
+        className="absolute -top-1/4 right-0 h-3/4 w-3/4"
+        style={{background: 'radial-gradient(circle at 70% 20%, var(--signal-glow), transparent 70%)'}}
+      />
+
+      <div className={`relative flex h-full flex-col ${thumb ? 'gap-1 p-2' : 'p-5'}`}>
+        <div className="flex items-start justify-between gap-2 font-mono uppercase">
+          {order && (
+            <span
+              className={`leading-none text-signal ${
+                thumb ? 'text-[8px]' : 'text-[10px] tracking-[0.3em]'
+              }`}
+            >
+              {order}
+            </span>
+          )}
+          <span
+            className={`truncate leading-none text-ink-3 ${
+              thumb ? 'text-[8px]' : 'text-[10px] tracking-[0.18em]'
+            }`}
+          >
+            {language}
+          </span>
+        </div>
+
+        <div className="mt-auto min-w-0">
+          <p
+            className="font-sans uppercase leading-[0.78] tracking-[-0.01em] text-ink-1"
+            style={{fontSize: wordmarkSize(mark, variant)}}
+          >
+            {mark}
+          </p>
+          <span aria-hidden className={`block bg-signal ${thumb ? 'mt-1 h-0.5 w-5' : 'mt-3 h-1 w-14'}`} />
+          {!thumb && (
+            <div className="mt-2.5 flex items-center gap-3 border-t border-hairline pt-2.5 font-mono text-[10px] leading-none text-ink-3">
+              <span className="min-w-0 truncate">{caption}</span>
+              {stats.length > 0 && (
+                <span className="ml-auto flex shrink-0 items-center gap-3 text-ink-2">
+                  {stats.map((item) => (
+                    <span key={item}>{item}</span>
+                  ))}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

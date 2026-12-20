@@ -4,7 +4,7 @@ import {useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {ArrowUpRight, ChevronDown, Star, GitFork} from 'lucide-react';
 import {FaGithub} from 'react-icons/fa';
-import {projects, githubProfileUrl, publicRepoCount} from '@/lib/data';
+import {projects, githubProfileUrl, githubUsername, publicRepoCount} from '@/lib/data';
 import type {Project} from '@/lib/data';
 import {SectionHeading} from '@/components/ui/section-heading';
 import {ProjectCover} from '@/components/project-cover';
@@ -132,8 +132,10 @@ export function Projects() {
                           }`}
                         >
                           <div className="min-h-0">
-                            <div className="mt-4 flex gap-4 border-t border-white/10 pt-4">
-                              <ProjectCover title={project.title} className="h-16 w-24 shrink-0 text-white/80" />
+                            <div className="mt-4 flex flex-col gap-4 border-t border-white/10 pt-4 sm:flex-row">
+                              <div className="h-28 w-full shrink-0 overflow-hidden rounded-md border border-white/10 sm:h-16 sm:w-24">
+                                <ProjectCover project={project} index={i} variant="thumb" />
+                              </div>
                               <div className="min-w-0 flex-1">
                                 <p className="text-[13px] leading-relaxed text-white/55">
                                   {projectDescription(project, t)}
@@ -175,7 +177,27 @@ export function Projects() {
                 rel="noopener noreferrer"
                 className="group mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-5 py-4 transition-colors hover:border-brand-400/30 hover:bg-white/[0.04] active:scale-[0.995]"
               >
-                <span className="inline-flex items-center gap-2 font-mono text-[11px] text-white/65 transition-colors group-hover:text-brand-400">
+                <span className="inline-flex min-w-0 items-center gap-2.5 font-mono text-[11px] text-white/65 transition-colors group-hover:text-brand-400">
+                  <span
+                    aria-hidden
+                    className="relative grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-md border border-white/10 bg-white/[0.02]"
+                  >
+                    <span
+                      className="absolute inset-0"
+                      style={{
+                        backgroundImage:
+                          'linear-gradient(to right, var(--hairline) 1px, transparent 1px), linear-gradient(to bottom, var(--hairline) 1px, transparent 1px)',
+                        backgroundSize: '8px 8px',
+                        WebkitMaskImage: 'radial-gradient(100% 100% at 30% 20%, #000 20%, transparent 85%)',
+                        maskImage: 'radial-gradient(100% 100% at 30% 20%, #000 20%, transparent 85%)',
+                      }}
+                    />
+                    <span className="relative font-sans leading-none text-white/85">
+                      <span className="text-[8px] text-brand-400">@</span>
+                      <span className="text-xl">{githubUsername.charAt(0).toUpperCase()}</span>
+                    </span>
+                    <span className="absolute inset-x-1 bottom-1 h-px bg-brand-400/60" />
+                  </span>
                   <FaGithub className="h-3.5 w-3.5" />
                   {t('ctaCta')}
                 </span>
@@ -193,8 +215,10 @@ export function Projects() {
                     <div className="absolute inset-0 bg-gradient-to-br from-brand-500/[0.07] to-transparent" />
                     <ProjectCover
                       key={current.title}
-                      title={current.title}
-                      className="project-cover-in relative h-full w-full text-white/80"
+                      project={current}
+                      index={Math.min(active, projects.length - 1)}
+                      variant="preview"
+                      className="project-cover-in"
                     />
                   </div>
                   <div key={current.title} className="preview-info-in border-t border-white/10 p-5">
