@@ -28,6 +28,7 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
   const {level, reduced, durationScale} = useMotion();
   const isHome = pathname === '/';
   const isThoughts = pathname.startsWith('/thoughts');
+  const isFeed = pathname.startsWith('/feed');
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -125,6 +126,10 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
                 </span>
               </Link>
             )}
+            <Link href="/feed" className={linkClass(isFeed)}>
+              {isFeed && highlight()}
+              <span className="relative">{t('feed')}</span>
+            </Link>
           </div>
         </div>
 
@@ -194,6 +199,18 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
                         <span className="font-mono text-xs text-brand-400">{thoughtsCount}</span>
                       </Link>
                     )}
+                    <Link
+                      href="/feed"
+                      onClick={() => setOpen(false)}
+                      className={`group flex items-baseline gap-4 border-b border-hairline py-3 text-lg tracking-[-0.02em] transition-colors ${
+                        isFeed ? 'text-signal' : 'text-ink-2 hover:text-ink-1'
+                      }`}
+                    >
+                      <span className="font-mono text-[11px] tabular-nums text-ink-3">
+                        {String(sections.length + (thoughtsCount > 0 ? 2 : 1)).padStart(2, '0')}
+                      </span>
+                      {t('feed')}
+                    </Link>
                   </div>
 
                   <div className="mt-6 border-t border-hairline pt-5 sm:hidden">

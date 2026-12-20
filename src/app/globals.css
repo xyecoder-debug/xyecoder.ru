@@ -385,7 +385,7 @@ html[data-theme='light'] .cat-image-dark {
   color: rgba(255, 255, 255, 0.95);
   text-shadow: 0 0 6px rgba(255, 255, 255, 0.6), 0 0 16px rgba(255, 255, 255, 0.28);
   transform-origin: 0 100%;
-  animation: cat-z-flight 2.7s linear forwards;
+  animation: cat-z-flight 2.7s cubic-bezier(0.3, 0.06, 0.24, 1) forwards;
   will-change: transform, opacity;
 }
 
@@ -729,8 +729,35 @@ html[data-theme='light'] [class*='hover:border-white']:hover {
   to { opacity: 1; transform: none; }
 }
 
+/* A single signal scanline crosses the viewport on navigation: the page
+   "refreshes" once, matching the pixel identity without holding the next
+   page back (enter-only, no exit phase). */
+@keyframes page-scan {
+  0% { transform: translateY(-2px); opacity: 0; }
+  15% { opacity: 0.5; }
+  100% { transform: translateY(105vh); opacity: 0; }
+}
+
 .page-enter {
   animation: page-enter 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.page-enter::after {
+  content: '';
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 60;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, var(--signal), transparent);
+  animation: page-scan 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (scripting: none) {
+  .page-enter::after {
+    display: none;
+  }
 }
 
 /* Framer's initial reveal styles are inline on the element; when scripting is
@@ -771,6 +798,18 @@ html[data-theme='light'] [data-spotlight]::after {
 
 html[data-motion-level='minimal'] .page-enter {
   animation-duration: 0.12s;
+}
+
+html[data-motion-level='minimal'] .page-enter::after {
+  display: none;
+}
+
+/* Journey copy is driven by scroll through motion values; under minimal
+   motion the wrapper must show fully even though the values stay at the
+   pre-hydration snapshot (they are set on the DOM outside React). */
+html[data-motion-level='minimal'] [data-journey-text] {
+  opacity: 1 !important;
+  transform: none !important;
 }
 
 /* Minimal mode shortens every flourish but never removes it. */
@@ -1083,41 +1122,28 @@ html[data-motion-level='minimal'] .theme-fade *::after {
   transition: none !important;
 }
 
-/* ---- Compact secondary blocks (work setup, Telegram feed) -------------
+/* ---- Compact secondary blocks (work setup) ----------------------------
    Hover micro-motion only: the scroll reveal comes from AnimatedReveal and
-   already follows the motion level. */
-.setup-card,
-.telegram-card {
+   already follows the motion level. The product image's own scale lives in
+   the component's Tailwind utilities, so only the card lift stays here. */
+.setup-card {
   transition:
     transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.3s ease,
     background-color 0.3s ease;
 }
 
-.setup-card:hover,
-.telegram-card:hover {
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .setup-card:hover {
+    transform: translateY(-2px);
+  }
 }
 
-.setup-photo,
-.telegram-photo {
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.setup-card:hover .setup-photo,
-.telegram-card:hover .telegram-photo {
-  transform: scale(1.03);
-}
-
-html[data-motion-level='minimal'] .setup-card,
-html[data-motion-level='minimal'] .telegram-card,
-html[data-motion-level='minimal'] .setup-photo,
-html[data-motion-level='minimal'] .telegram-photo {
+html[data-motion-level='minimal'] .setup-card {
   transition-duration: 0.12s;
 }
 
-html[data-motion-level='minimal'] .setup-card:hover,
-html[data-motion-level='minimal'] .telegram-card:hover {
+html[data-motion-level='minimal'] .setup-card:hover {
   transform: none;
 }
 
@@ -1129,3 +1155,208 @@ html[data-motion-level='minimal'] .telegram-card:hover {
 }
 
 
+
+/* ---- Feed page (/feed) --------------------------------------------------
+   Appended for the Telegram feed page. Scoped to feed-* classes and the
+   sanitized Telegram HTML subset; no rule above is changed. */
+
+.feed-prose {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Noto Sans", sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (min-width: 640px) {
+  .feed-prose {
+    font-size: 1rem;
+  }
+}
+
+.feed-prose a {
+  color: var(--signal);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  text-decoration-color: color-mix(in srgb, var(--signal) 45%, transparent);
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.feed-prose a:hover {
+  color: var(--ink-1);
+  text-decoration-color: currentColor;
+}
+
+.feed-prose b,
+.feed-prose strong {
+  color: var(--ink-1);
+  font-weight: 600;
+}
+
+.feed-prose i,
+.feed-prose em {
+  font-style: italic;
+}
+
+.feed-prose u,
+.feed-prose ins {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.feed-prose s,
+.feed-prose strike,
+.feed-prose del {
+  text-decoration: line-through;
+  opacity: 0.8;
+}
+
+.feed-prose code {
+  font-family: var(--font-pixel-mono);
+  font-size: 0.82em;
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--hairline);
+  border-radius: 0.3rem;
+  background: var(--surface-2);
+  color: var(--ink-1);
+  white-space: pre-wrap;
+}
+
+.feed-prose pre {
+  margin: 0.75rem 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.6rem;
+  background: var(--surface-1);
+  overflow-x: auto;
+  max-width: 100%;
+  white-space: pre;
+  line-height: 1.55;
+  -webkit-overflow-scrolling: touch;
+}
+
+.feed-prose pre code {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  white-space: inherit;
+  font-size: 0.8em;
+}
+
+.feed-prose blockquote {
+  margin: 0.75rem 0;
+  padding: 0.1rem 0 0.1rem 0.85rem;
+  border-left: 2px solid var(--signal);
+  color: var(--ink-3);
+}
+
+/* Telegram spoilers: blurred until hover, keyboard focus or a tap. */
+.tg-spoiler {
+  border-radius: 0.25rem;
+  background: var(--surface-3);
+  filter: blur(5px);
+  cursor: pointer;
+  transition: filter 0.22s ease, background-color 0.22s ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.tg-spoiler:hover,
+.tg-spoiler:focus-visible,
+.tg-spoiler.is-revealed {
+  filter: none;
+  background: var(--surface-1);
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+
+.tg-spoiler:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+html[data-motion-level="minimal"] .tg-spoiler {
+  transition-duration: 0.1s;
+}
+
+/* Overlays sit on top of photos, so they stay dark in both themes. */
+.feed-media-overlay {
+  background: rgba(4, 7, 6, 0.58);
+  color: #f5f5f0;
+}
+
+.feed-lightbox {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* Sticky day separator: a glassy band in the page's own surface color. */
+.feed-date-separator {
+  background: var(--surface-solid);
+  background: color-mix(in srgb, var(--surface-solid) 88%, transparent);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  border-bottom: 1px solid var(--hairline);
+}
+
+/* Posts from a freshly loaded batch rise in once. */
+@keyframes feed-post-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes feed-post-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.feed-post[data-fresh="true"] {
+  animation: feed-post-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-motion-level="minimal"] .feed-post[data-fresh="true"] {
+  animation-name: feed-post-fade;
+  animation-duration: 0.18s;
+}
+
+@keyframes feed-pill-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.feed-new-pill {
+  animation: feed-pill-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-motion-level="minimal"] .feed-new-pill {
+  animation-duration: 0.15s;
+}
+
+.feed-post img {
+  max-width: 100%;
+}
+
+/* Readable sans for feed content outside .feed-prose (preview cards, captions). */
+.feed-readable {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Noto Sans", sans-serif;
+}

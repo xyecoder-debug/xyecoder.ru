@@ -1,112 +1,62 @@
-'use client';
-
-import {useLocale, useTranslations} from 'next-intl';
-import {ArrowUpRight, Send} from 'lucide-react';
+import {getTranslations} from 'next-intl/server';
+import {ArrowRight, Send} from 'lucide-react';
 import {telegramData} from '@/data/telegram';
+import {normalizeFeedData} from '@/lib/feed';
 import {AnimatedReveal} from '@/components/ui/animated-reveal';
+import {Link} from '@/i18n/navigation';
+import {StripAvatar} from '@/components/feed/strip-avatar';
 
-const MONTHS: Record<string, string[]> = {
-  ru: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
-  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-};
-
-// Deterministic on purpose: Intl month names differ between Node and the
-// browser, and this component is hydrated, so a shared table avoids a mismatch.
-function postDate(iso: string | null, locale: string): string {
-  if (!iso) return '';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  const months = MONTHS[locale] ?? MONTHS.en;
-  const month = months[date.getUTCMonth()];
-  return locale === 'ru'
-    ? `${date.getUTCDate()} ${month} ${date.getUTCFullYear()}`
-    : `${month} ${date.getUTCDate()}, ${date.getUTCFullYear()}`;
-}
-
-export function TelegramFeed() {
-  const t = useTranslations('telegram');
-  const locale = useLocale();
-  const posts = telegramData.posts;
+// Compact home link to the full feed page. The complete Telegram block lives
+// at /feed now, so the home page only gets a quiet strip. Kept as a server
+// component so the whole feed JSON never ships to the home page bundle.
+export async function TelegramFeed() {
+  const t = await getTranslations('telegram');
+  const channel = normalizeFeedData(telegramData as unknown);
+  const count = channel.posts.length;
 
   return (
-    <section id="telegram" className="relative py-10 md:py-14">
+    <section id="telegram" className="relative py-8 md:py-10">
       <div className="shell">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-signal" />
-            <h2 className="kicker">{t('heading')}</h2>
-            <span className="truncate font-mono text-[10px] tracking-[0.04em] text-ink-3">
-              @{telegramData.channel}
-            </span>
+        <AnimatedReveal variant="fade" margin="0px 0px 80px 0px">
+          <div className="flex flex-col gap-3 rounded-xl border border-hairline bg-surface-1 px-4 py-3.5 transition-colors hover:border-hairline-strong sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
+            <div className="flex min-w-0 items-center gap-3">
+              <StripAvatar src={channel.avatar} />
+              <div className="min-w-0">
+                <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-3">
+                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-signal" />
+                  {t('heading')}
+                </p>
+                <p className="mt-0.5 truncate text-sm text-ink-2">
+                  @{channel.channel} · {t('postsCount', {count})}
+                  <span className="hidden text-ink-3 sm:inline"> · {t('stripHint')}</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <Link
+                href="/feed"
+                className="group inline-flex items-center gap-1.5 rounded-full border border-hairline px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-2 transition-[border-color,color,transform] duration-300 hover:border-signal/40 hover:text-signal active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/40"
+              >
+                {t('openFeed')}
+                <ArrowRight
+                  className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5"
+                  aria-hidden
+                />
+              </Link>
+              <a
+                href={channel.channelUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t('open')}
+                title={t('open')}
+                className="flex h-7 w-7 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/40"
+              >
+                <Send className="h-3.5 w-3.5" aria-hidden />
+              </a>
+            </div>
           </div>
-          <a
-            href={telegramData.channelUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex items-center gap-2 rounded-full border border-hairline px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-2 transition-[border-color,color,transform] duration-300 hover:border-signal/40 hover:text-signal active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/40"
-          >
-            <Send className="icon-micro h-3 w-3" aria-hidden />
-            {t('open')}
-            <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
-          </a>
-        </div>
-
-        {posts.length === 0 ? (
-          <AnimatedReveal variant="fade" className="rounded-xl border border-hairline bg-surface-1 px-5 py-6">
-            <p className="text-sm leading-relaxed text-ink-2">{t('empty')}</p>
-            <a
-              href={telegramData.channelUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 inline-flex items-center gap-1 font-mono text-[11px] text-signal transition-colors hover:text-brand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/40"
-            >
-              t.me/{telegramData.channel}
-              <ArrowUpRight className="h-3 w-3" aria-hidden />
-            </a>
-          </AnimatedReveal>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {posts.map((post, index) => (
-              <AnimatedReveal key={post.id} index={index} className="h-full">
-                <article className="telegram-card flex h-full flex-col rounded-xl border border-hairline bg-surface-1 p-4 hover:border-signal/30 hover:bg-signal-soft/40">
-                  <div className="flex items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
-                    <time dateTime={post.date ?? undefined}>{postDate(post.date, locale)}</time>
-                    <a
-                      href={post.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={t('openPost')}
-                      className="inline-flex items-center gap-1 text-ink-3 transition-colors hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/40"
-                    >
-                      <span aria-hidden>#{post.id}</span>
-                      <ArrowUpRight className="h-3 w-3" aria-hidden />
-                    </a>
-                  </div>
-
-                  {post.images[0] && (
-                    <div className="mt-3 overflow-hidden rounded-md border border-hairline">
-                      <img
-                        src={post.images[0]}
-                        alt=""
-                        width={720}
-                        height={450}
-                        loading="lazy"
-                        decoding="async"
-                        className="telegram-photo aspect-[16/10] w-full object-cover"
-                      />
-                    </div>
-                  )}
-
-                  {post.text && (
-                    <p className="mt-3 line-clamp-4 whitespace-pre-line text-sm leading-relaxed text-ink-2">
-                      {post.text}
-                    </p>
-                  )}
-                </article>
-              </AnimatedReveal>
-            ))}
-          </div>
-        )}
+        </AnimatedReveal>
       </div>
     </section>
   );

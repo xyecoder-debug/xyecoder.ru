@@ -151,6 +151,7 @@ function JourneyStep({
         ease: MOTION_EASE,
       }}
       className={cn('group relative flex items-start gap-x-4 sm:gap-x-5', !isLast && 'pb-8 sm:pb-10')}
+      data-journey-step={index}
     >
       {!isLast && (
         <>
@@ -160,12 +161,14 @@ function JourneyStep({
             <motion.span
               className="absolute inset-0 origin-top bg-gradient-to-b from-signal/35 to-signal/80"
               style={{scaleY: reduced ? 1 : segmentFill}}
+              data-journey-fill
             />
             {!reduced && (
               <motion.span
                 aria-hidden
                 className="absolute -left-[1px] h-[3px] w-[3px] bg-signal shadow-[0_0_7px_var(--signal)]"
                 style={{top: headTop, opacity: headOpacity}}
+                data-journey-head
               />
             )}
           </span>
@@ -184,11 +187,14 @@ function JourneyStep({
           'group-hover:border-signal/45 group-hover:text-signal group-focus-within:border-signal/45 group-focus-within:text-signal',
           speed,
         )}
+        data-journey-node
+        data-lit={isLit ? '' : undefined}
       >
         <motion.span
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-signal/10"
           style={{opacity: reduced ? 0 : iconLight}}
+          data-journey-glow
         />
         <Icon
           aria-hidden
@@ -208,6 +214,7 @@ function JourneyStep({
         <motion.div
           className="max-w-xl"
           style={reduced ? undefined : {opacity: textOpacity, y: textY}}
+          data-journey-text
         >
           <div className="flex items-baseline justify-between gap-4">
             <h3

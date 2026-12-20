@@ -9,7 +9,7 @@ type Device = {
   image: string;
   width: number;
   height: number;
-  specKey: 'laptopSpecs' | 'keyboard' | 'mouse' | 'microphone';
+  specKey: 'laptopSpecs' | 'keyboard' | 'mouse' | 'microphoneSpecs';
   /** Optical scale inside the shared stage: large silhouettes sit lower. */
   maxHeight: number;
   maxWidth: number;
@@ -55,7 +55,7 @@ const DEVICES: Device[] = [
     image: '/setup/fifine.webp',
     width: 843,
     height: 900,
-    specKey: 'microphone',
+    specKey: 'microphoneSpecs',
     maxHeight: 100,
     maxWidth: 82,
   },
@@ -82,11 +82,27 @@ export function Setup() {
                 <div className="relative flex h-28 items-center justify-center sm:h-32">
                   <span
                     aria-hidden
+                    className="pointer-events-none absolute inset-x-4 inset-y-1 opacity-40"
+                    style={{
+                      backgroundImage:
+                        'radial-gradient(var(--hairline-strong) 1px, transparent 1px)',
+                      backgroundSize: '9px 9px',
+                      WebkitMaskImage:
+                        'radial-gradient(closest-side, #000 25%, transparent 78%)',
+                      maskImage: 'radial-gradient(closest-side, #000 25%, transparent 78%)',
+                    }}
+                  />
+                  <span
+                    aria-hidden
                     className="pointer-events-none absolute inset-x-1 inset-y-0 rounded-[50%] opacity-70 transition-opacity duration-500 group-hover:opacity-100"
                     style={{
                       background:
                         'radial-gradient(closest-side, var(--signal-soft), transparent 78%)',
                     }}
+                  />
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute bottom-[12%] left-1/2 h-2 w-[54%] -translate-x-1/2 rounded-[50%] bg-black/30 blur-[7px]"
                   />
                   <img
                     src={device.image}
