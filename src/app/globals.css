@@ -1074,6 +1074,38 @@ html[data-motion-level='minimal'] .icon-micro {
   transition-duration: 0.12s;
 }
 
+/* Mobile menu rows: one even wave while the drawer slides in. Only transform
+   and opacity, no per-frame JS; the component supplies the timing through
+   --row-duration / --row-delay so the motion level stays in charge. */
+@keyframes mobile-menu-row-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes mobile-menu-row-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.mobile-menu-row {
+  animation: mobile-menu-row-in var(--row-duration, 0.24s) cubic-bezier(0.22, 1, 0.36, 1)
+    var(--row-delay, 0s) both;
+}
+
+html[data-motion-level='minimal'] .mobile-menu-row {
+  animation-name: mobile-menu-row-fade;
+}
+
 /* Theme switch: View Transitions reveal the new palette from the toggle
    button; the fallback below crossfades colors for one short beat instead of
    hard-cutting. Both are skipped entirely under minimal motion. */
