@@ -22,11 +22,11 @@ padding ratio and centering.
   keeps a thin light edge.
 
 ## Attack Shark R1 mouse
-- Local file: `attack-shark-r1.webp` (522x900, alpha)
+- Local file: `attack-shark-r1.webp` (524x900, alpha)
 - Official page: https://attackshark.com/products/attack-shark-r1-mouse
-- Direct image URL: https://cdn.shopify.com/s/files/1/0823/5050/6282/files/R1_1.png
-- Note: official R1 gallery image, plain black shell. The owner's exact colour is
-  not specified; this is the same model.
+- Direct image URL: https://cdn.shopify.com/s/files/1/0823/5050/6282/files/R1_6.png
+- Note: official R1 gallery image, white shell (the owner's colour). White
+  background flood-filled to transparency with the same threshold pipeline.
 
 ## FIFINE AmpliGame A6T microphone
 - Local file: `fifine.webp` (843x900, alpha)

@@ -43,7 +43,7 @@ const DEVICES: Device[] = [
     key: 'mouse',
     name: 'Attack Shark R1',
     image: '/setup/attack-shark-r1.webp',
-    width: 522,
+    width: 524,
     height: 900,
     specKey: 'mouse',
     maxHeight: 88,
