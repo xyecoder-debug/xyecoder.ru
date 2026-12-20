@@ -189,6 +189,44 @@ describe('parseTelegramPage', () => {
     });
   });
 
+  it('parses the real round video markup: div player, nested video/thumb and time duration', () => {
+    // Shape copied from https://t.me/s/xyecoderaexe post 9: no text, the
+    // player is a div and the duration is a <time>, not a <div>.
+    const note = message(
+      33,
+      `<div class="tgme_widget_message_roundvideo_player js-message_roundvideo_player">
+         <div class="tgme_widget_message_roundvideo_wrap">
+           <i class="tgme_widget_message_roundvideo_thumb" style="background-image:url('https://cdn/round.jpg')"></i>
+           <video class="tgme_widget_message_roundvideo js-message_roundvideo" src="https://cdn/round.mp4?token=abc" width="100%" height="100%" preload muted autoplay loop playsinline></video>
+           <div class="tgme_widget_message_roundvideo_muted"></div>
+           <div class="tgme_widget_message_roundvideo_border"></div>
+         </div>
+         <div class="message_media_not_supported_wrap js-message_roundvideo_not_supported">
+           <a href="https://t.me/xyecoderaexe/33" class="message_media_view_in_telegram">VIEW IN TELEGRAM</a>
+         </div>
+         <svg class="tgme_widget_message_roundvideo_progress_wrap" viewPort="0 0 256 256">
+           <circle class="tgme_widget_message_roundvideo_progress js-message_roundvideo_progress" r="126.5" cx="50%" cy="50%" fill="transparent"></circle>
+         </svg>
+         <div class="tgme_widget_message_roundvideo_play js-message_roundvideo_play"></div>
+         <time class="tgme_widget_message_roundvideo_duration js-message_roundvideo_duration">0:04</time>
+       </div>`,
+    );
+    const {posts} = parseTelegramPage(note, 'xyecoderaexe');
+    expect(posts).toHaveLength(1);
+    expect(posts[0].id).toBe(33);
+    expect(posts[0].text).toBe('');
+    expect(posts[0].media).toEqual([
+      {
+        type: 'video_note',
+        sourceUrl: 'https://cdn/round.mp4?token=abc',
+        posterUrl: 'https://cdn/round.jpg',
+        width: 0,
+        height: 0,
+        duration: 4,
+      },
+    ]);
+  });
+
   it('parses document cards without pretending the bytes are public', () => {
     const doc = message(
       32,

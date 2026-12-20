@@ -311,7 +311,10 @@ function parseRoundVideoAnchor(block, index) {
   const posterUrl = backgroundImage(
     /class="[^"]*\btgme_widget_message_roundvideo_thumb\b[^"]*"[^>]*style="([^"]*)"/i.exec(tail)?.[1] ?? '',
   );
-  const durationText = textByClass(tail, 'tgme_widget_message_roundvideo_duration') ?? '';
+  const durationText =
+    firstMatch(tail, /class="[^"]*\btgme_widget_message_roundvideo_duration\b[^"]*"[^>]*>([^<]*)</i) ??
+    textByClass(tail, 'tgme_widget_message_roundvideo_duration') ??
+    '';
   return {
     type: 'video_note',
     sourceUrl: sourceUrl ? decodeEntities(sourceUrl) : '',
@@ -413,10 +416,13 @@ export function parseTelegramPage(html, channel = CHANNEL) {
     const media = [];
     let linkPreview;
     const order = [];
-    for (const anchor of block.matchAll(/<(a|audio)\b([^>]*)>/g)) {
+    // The round-video player is a <div> in the real preview markup (an <a> in
+    // older/fixture shapes); every other media wrapper is an <a>/<audio>.
+    for (const anchor of block.matchAll(/<(a|audio|div)\b([^>]*)>/g)) {
       const tag = anchor[1].toLowerCase();
       const attributes = anchor[2] ?? '';
       const className = attributeValue(attributes, 'class') ?? '';
+      if (tag === 'div' && !/\btgme_widget_message_roundvideo_player\b/.test(className)) continue;
       if (tag === 'audio') {
         if (/\btgme_widget_message_voice\b/.test(className)) {
           const item = parseVoiceTag(block, anchor.index, attributes);
