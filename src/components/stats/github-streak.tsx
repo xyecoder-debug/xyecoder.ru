@@ -60,12 +60,12 @@ export function GitHubStreak({streak, contributions}: GitHubStreakProps) {
         <EmberShower embers={embers} />
 
         <div className="flex items-center justify-between gap-2 mb-3">
-          <span className="text-sm text-white/60">{t('streakLabel')}</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">{t('streakLabel')}</span>
           <FlameIcon intensity={intensity} onHover={trigger} />
         </div>
 
-        <p className="text-3xl font-bold text-brand-400 font-mono tabular-nums">{count}</p>
-        <p className="text-xs text-white/60 mt-1">{t('streakDays')}</p>
+        <p className="numeral text-4xl font-bold leading-none text-brand-400">{count}</p>
+        <p className="mt-1.5 font-mono text-[10px] tracking-[0.04em] text-white/60">{t('streakDays', {count: streak})}</p>
 
         <div className="mt-auto pt-4">
           <motion.div
@@ -81,7 +81,7 @@ export function GitHubStreak({streak, contributions}: GitHubStreakProps) {
                   className="flex-1 rounded-t-sm"
                   style={{
                     height: `${Math.max((value / peak) * 100, 4)}%`,
-                    backgroundColor: value > 0 ? '#10B981' : 'rgba(255,255,255,0.12)',
+                    backgroundColor: value > 0 ? '#10B981' : 'rgba(128,128,128,0.22)',
                     opacity: value > 0 ? 0.35 + (value / peak) * 0.65 : 1,
                   }}
                 />

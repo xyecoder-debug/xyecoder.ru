@@ -158,12 +158,12 @@ export function CommandPalette() {
         },
       },
       {
-        id: 'warp',
-        label: t('warp'),
+        id: 'fx-pulse',
+        label: t('fxPulse'),
         icon: <Sparkles size={15} />,
-        keywords: 'space ufo warp scene',
+        keywords: 'fx effects pulse burst ambient animation signal',
         run: () => {
-          window.dispatchEvent(new CustomEvent<string>('xyecoder:space', {detail: 'warp'}));
+          window.dispatchEvent(new CustomEvent<string>('xyecoder:fx', {detail: 'pulse'}));
           close();
         },
       },
@@ -294,7 +294,7 @@ export function CommandPalette() {
                     onMouseEnter={() => setIndex(i)}
                     onClick={action.run}
                     className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors ${
-                      i === active ? 'bg-white/[0.07] text-white' : 'text-white/60 hover:bg-white/[0.04]'
+                      i === active ? 'bg-[var(--surface-3)] text-white' : 'text-white/60 hover:bg-[var(--surface-2)]'
                     }`}
                   >
                     <span className={`shrink-0 ${i === active ? 'text-brand-400' : 'text-white/40'}`}>{action.icon}</span>

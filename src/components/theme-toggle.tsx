@@ -30,12 +30,12 @@ export function ThemeToggle() {
       aria-label={t('toggleTheme')}
       title={t('toggleTheme')}
       onClick={() => toggleTheme()}
-      className="relative flex h-7 w-[52px] shrink-0 cursor-pointer items-center rounded-full border border-white/10 bg-white/[0.04] p-0.5 transition-colors hover:border-white/20"
+      className="relative flex h-7 w-[54px] shrink-0 cursor-pointer items-center rounded-full border border-hairline bg-surface-1 p-0.5 transition-colors hover:border-hairline-strong"
     >
       <span
         aria-hidden
         style={{transitionDuration: `${300 * durationScale}ms`}}
-        className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white/[0.08] transition-transform ${
+        className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full border border-hairline bg-surface-3 shadow-[inset_0_1px_0_0_var(--edge-highlight)] transition-transform ${
           isLight ? 'translate-x-6' : 'translate-x-0'
         }`}
       />
@@ -43,7 +43,7 @@ export function ThemeToggle() {
         aria-hidden
         style={{transitionDuration: `${300 * durationScale}ms`}}
         className={`relative z-10 flex h-6 w-6 items-center justify-center transition-colors ${
-          isLight ? 'text-white/35' : 'text-brand-400'
+          isLight ? 'text-ink-3' : 'text-signal'
         }`}
       >
         <Moon size={12} />
@@ -52,7 +52,7 @@ export function ThemeToggle() {
         aria-hidden
         style={{transitionDuration: `${300 * durationScale}ms`}}
         className={`relative z-10 flex h-6 w-6 items-center justify-center transition-colors ${
-          isLight ? 'text-brand-400' : 'text-white/35'
+          isLight ? 'text-signal' : 'text-ink-3'
         }`}
       >
         <Sun size={12} />

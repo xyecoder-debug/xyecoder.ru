@@ -1,10 +1,10 @@
-﻿'use client';
+'use client';
 
 import {useState, useEffect, useCallback} from 'react';
 import {useTranslations} from 'next-intl';
 import {motion} from 'framer-motion';
 import {LanguageSwitcher} from './language-switcher';
-import {Sheet, SheetContent, SheetTrigger} from '@/components/ui/sheet';
+import {Sheet, SheetContent, SheetTitle, SheetTrigger} from '@/components/ui/sheet';
 import {Button} from '@/components/ui/button';
 import {FaGithub} from 'react-icons/fa';
 import {Menu, Search, Send} from 'lucide-react';
@@ -75,22 +75,28 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
   const highlight = () => (
     <motion.span
       layoutId="nav-highlight"
-      className="absolute inset-0 rounded-full bg-white/[0.08]"
+      className="absolute inset-0 rounded-full border border-hairline bg-surface-2 shadow-[inset_0_1px_0_0_var(--edge-highlight)]"
       transition={reduced ? {duration: 0.15} : {type: 'spring', stiffness: 400, damping: 34}}
       aria-hidden
     />
   );
 
   const linkClass = (active: boolean) =>
-    `relative flex h-8 items-center rounded-full px-3 text-sm transition-colors ${
-      active ? 'text-white' : 'text-white/55 hover:text-white/85'
+    `relative flex h-8 items-center rounded-full px-3 text-[13px] tracking-[-0.01em] transition-colors ${
+      active ? 'text-ink-1' : 'text-ink-2 hover:text-ink-1'
     }`;
 
   return (
-    <nav className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-4 md:pt-4">
-      <div className="mx-auto flex h-13 max-w-6xl items-center justify-between gap-3 rounded-full border border-white/10 bg-black/60 px-3 shadow-[0_8px_30px_rgba(0,0,0,0.35)] backdrop-blur-xl md:h-14 md:px-4">
-        <div className="flex min-w-0 items-center gap-2 md:gap-4">
+    <nav className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-5 md:pt-4">
+      <div className="relative mx-auto flex h-13 max-w-6xl items-center justify-between gap-3 rounded-full border border-white/[0.08] bg-black/60 px-2.5 shadow-[var(--shadow-float)] backdrop-blur-2xl backdrop-saturate-150 md:h-14 md:px-3.5">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-[var(--hairline-strong)] to-transparent"
+        />
+
+        <div className="flex min-w-0 items-center gap-1.5 md:gap-3">
           <InteractiveLogo />
+          <span aria-hidden className="hidden h-4 w-px bg-hairline lg:block" />
           <div className="hidden items-center gap-0.5 lg:flex">
             {sections.map((s) => (
               <button key={s} type="button" onClick={() => scrollTo(s)} className={`${linkClass(activeSection === s)} cursor-pointer`}>
@@ -103,25 +109,25 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
                 {isThoughts && highlight()}
                 <span className="relative flex items-center gap-1.5">
                   {t('thoughts')}
-                  <span className="font-mono text-[10px] text-brand-400/80">{thoughtsCount}</span>
+                  <span className="font-mono text-[10px] tabular-nums text-brand-400">{thoughtsCount}</span>
                 </span>
               </Link>
             )}
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-0.5">
           <button
             type="button"
             onClick={openPalette}
             aria-label={t('commandPalette')}
             title={t('commandPalette')}
-            className="cursor-pointer p-1.5 text-white/50 transition-colors hover:text-brand-400"
+            className="cursor-pointer rounded-full p-2 text-ink-2 transition-colors hover:bg-surface-2 hover:text-signal"
           >
-            <Search size={15} />
+            <Search size={14} />
           </button>
           <ThemeToggle />
-          <div className="mx-1 hidden h-4 w-px bg-white/10 sm:block" />
+          <span aria-hidden className="mx-1 hidden h-4 w-px bg-hairline sm:block" />
           <div className="hidden sm:block">
             <LanguageSwitcher />
           </div>
@@ -130,21 +136,34 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
             {mounted ? (
               <Sheet open={open} onOpenChange={setOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-white" aria-label="Menu">
-                    <Menu className="h-5 w-5" />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 rounded-full text-ink-1 hover:bg-surface-2 hover:text-ink-1"
+                    aria-label="Menu"
+                  >
+                    <Menu className="h-[18px] w-[18px]" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="right" className="border-white/10 bg-black px-6">
-                  <div className="mt-8 flex flex-col gap-4">
-                    {sections.map((s) => (
+                <SheetContent
+                  side="right"
+                  aria-describedby={undefined}
+                  className="w-[86%] max-w-sm border-l border-hairline bg-black/90 px-6 backdrop-blur-2xl"
+                >
+                  <SheetTitle className="sr-only">Menu</SheetTitle>
+                  <div className="mt-10 flex flex-col">
+                    {sections.map((s, i) => (
                       <button
                         key={s}
                         type="button"
                         onClick={() => scrollTo(s)}
-                        className={`text-start text-lg transition-colors ${
-                          activeSection === s ? 'text-brand-400' : 'text-white/55 hover:text-white/85'
+                        className={`group flex items-baseline gap-4 border-b border-hairline py-3.5 text-start text-lg tracking-[-0.02em] transition-colors ${
+                          activeSection === s ? 'text-signal' : 'text-ink-2 hover:text-ink-1'
                         }`}
                       >
+                        <span className="font-mono text-[10px] tabular-nums text-ink-3">
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
                         {t(s)}
                       </button>
                     ))}
@@ -152,33 +171,54 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
                       <Link
                         href="/thoughts"
                         onClick={() => setOpen(false)}
-                        className={`inline-flex items-center gap-2 text-lg transition-colors ${
-                          isThoughts ? 'text-brand-400' : 'text-white/55 hover:text-white/85'
+                        className={`group flex items-baseline gap-4 border-b border-hairline py-3.5 text-lg tracking-[-0.02em] transition-colors ${
+                          isThoughts ? 'text-signal' : 'text-ink-2 hover:text-ink-1'
                         }`}
                       >
+                        <span className="font-mono text-[10px] tabular-nums text-ink-3">
+                          {String(sections.length + 1).padStart(2, '0')}
+                        </span>
                         {t('thoughts')}
-                        <span className="font-mono text-xs text-brand-400/80">{thoughtsCount}</span>
+                        <span className="font-mono text-xs text-brand-400">{thoughtsCount}</span>
                       </Link>
                     )}
                   </div>
 
-                  <div className="mt-8 border-t border-white/10 pt-6 sm:hidden">
+                  <div className="mt-8 border-t border-hairline pt-6 sm:hidden">
                     <LanguageSwitcher />
                   </div>
 
-                  <div className="mt-6 flex items-center gap-3 border-t border-white/10 pt-6">
-                    <a href={siteConfig.social.telegramChannel} target="_blank" rel="noopener noreferrer" className="p-2 text-white/60 transition-colors hover:text-brand-400" aria-label="Telegram">
-                      <Send size={17} />
+                  <div className="mt-auto flex items-center gap-2 border-t border-hairline pt-6">
+                    <a
+                      href={siteConfig.social.telegramChannel}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full p-2 text-ink-2 transition-colors hover:bg-surface-2 hover:text-signal"
+                      aria-label="Telegram"
+                    >
+                      <Send size={16} />
                     </a>
-                    <a href={siteConfig.social.github} target="_blank" rel="noopener noreferrer" className="p-2 text-white/60 transition-colors hover:text-white" aria-label="GitHub">
-                      <FaGithub size={18} />
+                    <a
+                      href={siteConfig.social.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full p-2 text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink-1"
+                      aria-label="GitHub"
+                    >
+                      <FaGithub size={17} />
                     </a>
                   </div>
                 </SheetContent>
               </Sheet>
             ) : (
-              <Button variant="ghost" size="icon" className="h-8 w-8 text-white" aria-label="Menu" disabled>
-                <Menu className="h-5 w-5" />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 rounded-full text-ink-1"
+                aria-label="Menu"
+                disabled
+              >
+                <Menu className="h-[18px] w-[18px]" />
               </Button>
             )}
           </div>

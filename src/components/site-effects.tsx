@@ -5,6 +5,7 @@ import {AnimatePresence, motion} from 'framer-motion';
 import {useTranslations} from 'next-intl';
 import {dispatchCat, isCrtOn, setCrt} from '@/lib/effects';
 import {useMotion} from '@/hooks/use-motion';
+import {fxBus} from '@/components/fx';
 
 const KONAMI = [
   'ArrowUp',
@@ -50,8 +51,18 @@ export function SiteEffects() {
     }
 
     window.addEventListener('keydown', onKeyDown);
+
+    function onFx(event: Event) {
+      const detail = (event as CustomEvent<string>).detail;
+      if (detail === 'pause') fxBus.setEnabled(false);
+      else if (detail === 'resume') fxBus.setEnabled(true);
+      else if (detail === 'pulse') fxBus.pulse();
+    }
+
+    window.addEventListener('xyecoder:fx', onFx);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('xyecoder:fx', onFx);
       if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, []);

@@ -14,7 +14,7 @@ const BAR_WIDTH = 8;
 const BAR_GAP = 2;
 const CHART_HEIGHT = 64;
 const WINDOW_DAYS = 90;
-const BAR_COLORS = ['rgba(255,255,255,0.06)', '#064e3b', '#047857', '#10B981', '#34d399'];
+const BAR_COLORS = ['rgba(128,128,128,0.14)', '#064e3b', '#047857', '#10B981', '#34d399'];
 
 type Day = {date: string; count: number};
 
@@ -106,7 +106,7 @@ export function ContributionChart({days}: {days: Day[]}) {
     <AnimatedReveal ref={countRef} className="h-full">
       <StatCard ref={containerRef} className="relative">
         <div className="mb-4 flex items-baseline gap-2">
-          <span className="text-sm text-white/60">{t('activityLabel')}</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">{t('activityLabel')}</span>
           <span className="text-xs text-white/55">
             {t('last365Short')} · {t('avgLine')}
           </span>
@@ -116,7 +116,7 @@ export function ContributionChart({days}: {days: Day[]}) {
           <span className="text-4xl font-bold text-brand-400 font-mono tabular-nums">
             {count.toLocaleString(locale)}
           </span>
-          <span className="text-sm text-white/60">{t('activityTotal')}</span>
+          <span className="text-sm text-white/60">{t('activityTotal', {count: recentTotal})}</span>
         </div>
 
         <div className="flex-1 flex flex-col justify-center">
@@ -143,7 +143,7 @@ export function ContributionChart({days}: {days: Day[]}) {
                 x2={svgWidth}
                 y1={avgY}
                 y2={avgY}
-                stroke="rgba(255,255,255,0.25)"
+                className="stroke-[var(--hairline-strong)]"
                 strokeWidth={1}
                 strokeDasharray="3 3"
                 vectorEffect="non-scaling-stroke"
@@ -190,8 +190,8 @@ export function ContributionChart({days}: {days: Day[]}) {
         <div className="flex gap-3 pt-3 mt-3 border-t border-white/[0.06]">
           {stats.map((s) => (
             <div key={s.label} className="flex-1 text-center">
-              <p className="text-sm font-mono font-semibold text-white/80">{s.value}</p>
-              <p className="text-xs text-white/55 mt-0.5">{s.label}</p>
+              <p className="font-mono text-sm font-semibold tabular-nums text-white/80">{s.value}</p>
+              <p className="mt-0.5 font-mono text-[10px] tracking-[0.04em] text-white/55">{s.label}</p>
             </div>
           ))}
         </div>

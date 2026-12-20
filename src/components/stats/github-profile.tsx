@@ -16,11 +16,11 @@ type Props = {
 function Metric({icon, value, label}: {icon: React.ReactNode; value: number; label: string}) {
   const {count, ref} = useCountUp(value);
   return (
-    <div ref={ref} className="flex items-center gap-3">
+    <div ref={ref} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
       <span className="text-brand-400/80">{icon}</span>
       <div>
-        <p className="font-mono text-xl font-semibold text-white tabular-nums leading-none">{count}</p>
-        <p className="mt-1 text-[11px] text-white/45">{label}</p>
+        <p className="numeral text-2xl font-semibold leading-none text-white">{count}</p>
+        <p className="mt-1 font-mono text-[10px] tracking-[0.04em] text-white/45">{label}</p>
       </div>
     </div>
   );
@@ -33,9 +33,9 @@ export function GitHubProfile({publicRepos, followers, following}: Props) {
   return (
     <AnimatedReveal ref={ref} className="h-full">
       <StatCard className="justify-between">
-        <span className="text-sm text-white/60">{t('profileLabel')}</span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">{t('profileLabel')}</span>
 
-        <div className="my-4 flex flex-col gap-3">
+        <div className="my-4 flex flex-col divide-y divide-white/[0.06]">
           <Metric icon={<FolderGit2 className="h-4 w-4" />} value={publicRepos} label={t('reposMetric')} />
           <Metric icon={<Users className="h-4 w-4" />} value={followers} label={t('followersMetric')} />
           <Metric icon={<UserPlus className="h-4 w-4" />} value={following} label={t('followingMetric')} />

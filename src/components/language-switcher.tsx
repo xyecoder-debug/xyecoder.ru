@@ -39,17 +39,17 @@ export function LanguageSwitcher() {
       <SelectTrigger
         size="sm"
         aria-label="Select language"
-        className="border-white/10 bg-white/[0.06] text-white hover:bg-white/10 focus-visible:ring-brand-500/50 gap-1.5"
+        className="h-7 gap-1.5 rounded-full border-hairline bg-surface-1 px-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-2 hover:border-hairline-strong hover:bg-surface-2 hover:text-ink-1 focus-visible:border-signal/50 focus-visible:ring-signal/30 dark:bg-surface-1 dark:hover:bg-surface-2"
       >
-        <Globe className="w-3.5 h-3.5 text-white/40" />
+        <Globe className="h-3 w-3 text-ink-3" />
         <SelectValue />
       </SelectTrigger>
-      <SelectContent className="bg-neutral-900 border-white/10">
+      <SelectContent className="rounded-xl border-white/10 bg-[#0c0c0c] text-white shadow-[0_18px_40px_-20px_rgba(0,0,0,0.8)]">
         {routing.locales.map((l) => (
           <SelectItem
             key={l}
             value={l}
-            className="text-white/80 focus:bg-white/10 focus:text-white"
+            className="rounded-lg font-mono text-[11px] tracking-[0.08em] text-white/80 focus:bg-[var(--surface-2)] focus:text-[var(--ink-1)]"
           >
             {localeLabels[l]}
           </SelectItem>

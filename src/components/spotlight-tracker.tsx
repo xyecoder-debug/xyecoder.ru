@@ -33,6 +33,9 @@ export function SpotlightTracker() {
     }
 
     function onPointerMove(event: PointerEvent) {
+      // Touch has no hover state; the coarse-pointer check above misses
+      // hybrid laptops, so ignore touch pointers explicitly.
+      if (event.pointerType === 'touch') return;
       pending = event;
       if (!frame) frame = requestAnimationFrame(apply);
     }
