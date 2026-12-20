@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useRef, useState, type MouseEvent as ReactMouseEvent} from 'react';
+import {useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent} from 'react';
 import {useTranslations} from 'next-intl';
 import {AnimatePresence, motion} from 'framer-motion';
 import {Dialog as DialogPrimitive} from 'radix-ui';
@@ -9,7 +9,7 @@ import {FaGithub} from 'react-icons/fa';
 import {LanguageSwitcher} from './language-switcher';
 import {siteConfig} from '@/config/site';
 import {Link, usePathname} from '@/i18n/navigation';
-import {MOTION_DURATIONS, MOTION_EASE, motionDuration, motionStagger} from '@/lib/motion';
+import {MOTION_DURATIONS, MOTION_EASE, motionDuration} from '@/lib/motion';
 import {useMotion} from '@/hooks/use-motion';
 
 // Swipe-to-dismiss: raw pointer travel, or a short travel with enough speed.
@@ -18,6 +18,12 @@ const CLOSE_VELOCITY = 520;
 const CLOSE_VELOCITY_OFFSET = 28;
 // Resistance while pulling past the panel edge (0 = frozen, 1 = follows 1:1).
 const DRAG_ELASTIC = 0.55;
+// Row reveal: one even wave, short uniform step, capped so the last row
+// starts almost with the first. Seconds.
+const ROW_STAGGER = 0.024;
+const ROW_STAGGER_MAX = 0.12;
+// Exit is a single quick slide and never waits for the row wave.
+const EXIT_DURATION = 0.18;
 
 type MobileMenuProps = {
   sections: readonly string[];
@@ -144,35 +150,32 @@ export function MobileMenu({
     {id: 'feed', label: t('feed'), active: isFeed, href: '/feed'},
   ];
 
+  // Entry/exit only animate transform (and opacity under minimal motion):
+  // compositor-friendly, no scale, no blur, no re-rasterized layer.
   const entryDuration = motionDuration(
     reduced ? MOTION_DURATIONS.micro : MOTION_DURATIONS.base,
     durationScale,
   );
-  const itemDuration = motionDuration(
-    reduced ? MOTION_DURATIONS.micro : MOTION_DURATIONS.fast,
-    durationScale,
-  );
   const exitDuration = motionDuration(
-    reduced ? MOTION_DURATIONS.micro : MOTION_DURATIONS.fast,
+    reduced ? MOTION_DURATIONS.micro : EXIT_DURATION,
     durationScale,
   );
   const overlayDuration = motionDuration(
     reduced ? MOTION_DURATIONS.micro : MOTION_DURATIONS.fast,
     durationScale,
   );
+  const rowDuration = motionDuration(
+    reduced ? MOTION_DURATIONS.micro : MOTION_DURATIONS.fast,
+    durationScale,
+  );
 
-  function itemMotion(index: number) {
+  // Rows are plain CSS keyframes (see globals.css): no per-frame JS, only
+  // transform/opacity, one even wave with a capped uniform step.
+  function rowStyle(index: number): CSSProperties {
     return {
-      initial: reduced ? {opacity: 0} : {opacity: 0, x: 10},
-      animate: {opacity: 1, x: 0},
-      transition: {
-        duration: itemDuration,
-        ease: MOTION_EASE,
-        delay: reduced
-          ? 0
-          : motionDuration(motionStagger(index), durationScale) + entryDuration * 0.35,
-      },
-    };
+      '--row-duration': `${rowDuration}s`,
+      '--row-delay': `${reduced ? 0 : Math.min(index * ROW_STAGGER, ROW_STAGGER_MAX) * durationScale}s`,
+    } as CSSProperties;
   }
 
   function close() {
@@ -220,7 +223,7 @@ export function MobileMenu({
                 animate={{opacity: 1}}
                 exit={{opacity: 0}}
                 transition={{duration: overlayDuration, ease: MOTION_EASE}}
-                className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] data-[state=closed]:pointer-events-none"
+                className="fixed inset-0 z-40 bg-black/45 data-[state=closed]:pointer-events-none"
               />
             </DialogPrimitive.Overlay>
 
@@ -257,21 +260,20 @@ export function MobileMenu({
                   }
                 }}
                 onClickCapture={onClickCapture}
-                initial={reduced ? {opacity: 0} : {opacity: 0, x: 26, scale: 0.97}}
-                animate={{opacity: 1, x: 0, scale: 1}}
-                exit={{
-                  opacity: 0,
-                  x: reduced ? 0 : 64,
-                  scale: reduced ? 1 : 0.98,
-                  transition: {duration: exitDuration, ease: MOTION_EASE},
-                }}
+                initial={reduced ? {opacity: 0} : {opacity: 1, x: '100%'}}
+                animate={{opacity: 1, x: 0}}
+                exit={
+                  reduced
+                    ? {opacity: 0, transition: {duration: exitDuration, ease: MOTION_EASE}}
+                    : {x: '100%', transition: {duration: exitDuration, ease: MOTION_EASE}}
+                }
                 transition={{duration: entryDuration, ease: MOTION_EASE}}
-                style={{touchAction: 'pan-y', transformOrigin: 'top right'}}
-                className="fixed top-[68px] right-3 z-50 flex max-h-[calc(100dvh-84px)] w-[min(88vw,340px)] flex-col overflow-hidden rounded-[20px] border border-hairline bg-[var(--surface-solid)] text-ink-1 shadow-[var(--shadow-float)] outline-none md:top-[76px] md:right-5 md:max-h-[calc(100dvh-92px)] data-[state=closed]:pointer-events-none"
+                style={{touchAction: 'pan-y', willChange: 'transform'}}
+                className="fixed inset-y-0 right-0 z-50 flex h-dvh w-[min(88vw,360px)] flex-col overflow-hidden rounded-l-[20px] border-l border-hairline bg-[var(--surface-solid)] text-ink-1 shadow-[var(--shadow-float)] outline-none data-[state=closed]:pointer-events-none"
               >
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,var(--edge-highlight),transparent_45%)]"
+                  className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 bg-[linear-gradient(180deg,var(--edge-highlight),transparent)]"
                 />
                 <span
                   aria-hidden
@@ -281,7 +283,7 @@ export function MobileMenu({
                 <DialogPrimitive.Title className="sr-only">Menu</DialogPrimitive.Title>
 
                 {/* Header: mono kicker, item count, close affordance. */}
-                <div className="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
+                <div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-4 pb-3">
                   <div className="flex min-w-0 items-center gap-2">
                     <span aria-hidden className="h-1.5 w-1.5 shrink-0 bg-signal shadow-[0_0_8px_var(--signal-glow)]" />
                     <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-2">
@@ -304,14 +306,14 @@ export function MobileMenu({
                 </div>
 
                 {/* Scrollable body: the nav index plus the language capsule. */}
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
                   <nav aria-label="Menu" className="border-t border-hairline">
                     <ul>
                       {entries.map((entry, index) => (
-                        <motion.li
+                        <li
                           key={entry.id}
-                          {...itemMotion(index)}
-                          className="border-b border-hairline last:border-b-0"
+                          style={rowStyle(index)}
+                          className="mobile-menu-row border-b border-hairline last:border-b-0"
                         >
                           {entry.href ? (
                             <Link
@@ -335,25 +337,28 @@ export function MobileMenu({
                               <RowBody entry={entry} index={index} />
                             </button>
                           )}
-                        </motion.li>
+                        </li>
                       ))}
                     </ul>
                   </nav>
 
-                  <motion.div {...itemMotion(entries.length)} className="border-t border-hairline px-4 py-3 sm:hidden">
+                  <div
+                    style={rowStyle(entries.length)}
+                    className="mobile-menu-row mt-auto border-t border-hairline px-4 py-3 sm:hidden"
+                  >
                     <div className="flex items-center justify-between gap-3">
                       <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-3">
                         lang
                       </span>
                       <LanguageSwitcher />
                     </div>
-                  </motion.div>
+                  </div>
                 </div>
 
                 {/* Footer: socials plus the dismiss hints. */}
-                <motion.div
-                  {...itemMotion(entries.length + 1)}
-                  className="flex items-center justify-between gap-3 border-t border-hairline px-4 py-3"
+                <div
+                  style={rowStyle(entries.length + 1)}
+                  className="mobile-menu-row flex shrink-0 items-center justify-between gap-3 border-t border-hairline px-4 py-3"
                 >
                   <div className="flex items-center gap-1">
                     <a
@@ -381,7 +386,7 @@ export function MobileMenu({
                   >
                     esc · swipe →
                   </span>
-                </motion.div>
+                </div>
               </motion.div>
             </DialogPrimitive.Content>
           </DialogPrimitive.Portal>
