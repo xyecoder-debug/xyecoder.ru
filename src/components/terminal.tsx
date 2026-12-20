@@ -10,6 +10,7 @@ import {projects} from '@/lib/data';
 import {getTheme, toggleTheme} from '@/lib/effects';
 import {SnakeGame} from '@/components/terminal-snake';
 import {MatrixRain} from '@/components/fx/matrix-rain';
+import {isEasterEggId, runEasterEgg} from '@/components/easter-eggs/bus';
 
 type TerminalLine = {
   type: 'command' | 'response';
@@ -394,6 +395,16 @@ export function Terminal({lines, className}: Props) {
         }
         case 'reset': {
           reset();
+          break;
+        }
+        case 'glitch':
+        case 'reboot':
+        case 'rain':
+        case 'party':
+        case 'fortune':
+        case 'credits': {
+          // Hidden eggs: the host renders them, the terminal state stays intact.
+          if (isEasterEggId(command)) runEasterEgg(command);
           break;
         }
         case 'sl': {

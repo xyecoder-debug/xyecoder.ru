@@ -9,6 +9,7 @@ import {getMessages} from 'next-intl/server';
 import {NuqsAdapter} from 'nuqs/adapters/next/app';
 import {ContextMenu} from '@/components/context-menu';
 import {EasterEggSettings} from '@/components/easter-egg-settings';
+import {EasterEggHost} from '@/components/easter-eggs/host';
 import {SiteEffects} from '@/components/site-effects';
 import {SpotlightTracker} from '@/components/spotlight-tracker';
 import {PageTransition} from '@/components/page-transition';
@@ -135,6 +136,7 @@ export default async function LocaleLayout({children, params}: Props) {
             <CommandPalette />
             <SpotlightTracker />
             <SiteEffects />
+            <EasterEggHost />
           </NextIntlClientProvider>
         </NuqsAdapter>
       </body>

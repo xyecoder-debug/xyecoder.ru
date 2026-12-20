@@ -7,13 +7,18 @@ import {
   ArrowUpRight,
   Cat,
   Check,
+  CloudRain,
   Copy,
   Languages,
   Moon,
+  PartyPopper,
+  Quote,
+  RotateCcw,
   Search,
   Send,
   Sparkles,
   Terminal,
+  ScrollText,
 } from 'lucide-react';
 import {FaGithub} from 'react-icons/fa';
 import {usePathname, useRouter} from '@/i18n/navigation';
@@ -21,6 +26,16 @@ import {siteConfig} from '@/config/site';
 import {toggleTheme} from '@/lib/effects';
 import {motionScrollBehavior, setMotionMode} from '@/lib/motion';
 import {useMotion} from '@/hooks/use-motion';
+import {EASTER_EGG_IDS, runEasterEgg, type EasterEggId} from '@/components/easter-eggs/bus';
+
+const EGG_ICONS: Record<EasterEggId, ReactNode> = {
+  glitch: <Sparkles size={15} />,
+  reboot: <RotateCcw size={15} />,
+  rain: <CloudRain size={15} />,
+  party: <PartyPopper size={15} />,
+  fortune: <Quote size={15} />,
+  credits: <ScrollText size={15} />,
+};
 
 type Action = {
   id: string;
@@ -33,6 +48,7 @@ type Action = {
 
 export function CommandPalette() {
   const t = useTranslations('palette');
+  const tEgg = useTranslations('easterEggs');
   const nav = useTranslations('nav');
   const locale = useLocale();
   const router = useRouter();
@@ -205,8 +221,18 @@ export function CommandPalette() {
           window.open(siteConfig.social.telegramChannel, '_blank', 'noopener');
         },
       },
+      ...EASTER_EGG_IDS.map((id) => ({
+        id: `egg-${id}`,
+        label: tEgg(id),
+        icon: EGG_ICONS[id],
+        keywords: `easter egg secret hidden ${id}`,
+        run: () => {
+          runEasterEgg(id);
+          close();
+        },
+      })),
     ];
-  }, [close, level, locale, nav, pathname, router, t]);
+  }, [close, level, locale, nav, pathname, router, t, tEgg]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

@@ -169,7 +169,9 @@ export function attractParticles(
 
 /**
  * Push particles away from `(px, py)` inside `radius`: the impulse falls off
- * linearly with distance and is scaled by `strength` and `dt`.
+ * linearly with distance and is scaled by `strength` and `dt`. An optional
+ * `swirl` (0..1) bends the push sideways into a small vortex around the
+ * pointer, so the field reacts instead of just parting.
  */
 export function repelParticles(
   field: ParticleField,
@@ -178,6 +180,7 @@ export function repelParticles(
   radius: number,
   strength: number,
   dt: number,
+  swirl = 0,
 ): void {
   const radiusSq = radius * radius;
   for (let i = 0; i < field.count; i++) {
@@ -187,8 +190,10 @@ export function repelParticles(
     if (distanceSq >= radiusSq || distanceSq === 0) continue;
     const distance = Math.sqrt(distanceSq);
     const force = (1 - distance / radius) * strength * dt;
-    field.vx[i] += (dx / distance) * force;
-    field.vy[i] += (dy / distance) * force;
+    const nx = dx / distance;
+    const ny = dy / distance;
+    field.vx[i] += nx * force - ny * force * swirl;
+    field.vy[i] += ny * force + nx * force * swirl;
   }
 }
 

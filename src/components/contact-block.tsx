@@ -13,7 +13,7 @@ const rowClass =
   'group relative flex w-full items-center gap-3 rounded-lg border border-hairline bg-surface-1 px-3 py-2.5 text-left transition-[border-color,background-color,box-shadow,transform] duration-300 hover:border-signal/40 hover:bg-signal-soft hover:shadow-[0_10px_30px_-18px_var(--signal)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/40 active:scale-[0.98]';
 
 const iconBoxClass =
-  'grid h-7 w-7 shrink-0 place-items-center rounded-md border border-hairline bg-surface-2 text-ink-2 transition-colors duration-300 group-hover:border-signal/30 group-hover:text-signal';
+  'icon-micro grid h-7 w-7 shrink-0 place-items-center rounded-md border border-hairline bg-surface-2 text-ink-2 transition-colors duration-300 group-hover:-translate-y-0.5 group-hover:rotate-[-4deg] group-hover:border-signal/30 group-hover:text-signal group-active:scale-90';
 
 const labelClass = 'block truncate text-[13px] leading-tight text-ink-1';
 

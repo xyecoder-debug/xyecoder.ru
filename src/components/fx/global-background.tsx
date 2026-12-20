@@ -21,10 +21,17 @@ const SEED = 0x4e4554;
 const LINK_RADIUS = 172;
 const LINK_RADIUS_SQ = LINK_RADIUS * LINK_RADIUS;
 /** Pointer influence radius for accent links and the glow. */
-const POINTER_RADIUS = 180;
+const POINTER_RADIUS = 190;
 const POINTER_RADIUS_SQ = POINTER_RADIUS * POINTER_RADIUS;
 /** Repulsion stays inside the influence radius so the glow keeps some company. */
-const POINTER_REPEL_RADIUS = 150;
+const POINTER_REPEL_RADIUS = 155;
+/** Sideways bend of the repulsion: the field parts into a soft vortex. */
+const POINTER_SWIRL = 0.55;
+
+/** Expanding pixel rings left by presses and taps. */
+const RIPPLE_COUNT = 4;
+/** Seconds a ripple takes to expand and fade. */
+const RIPPLE_DURATION = 0.9;
 
 /** Concurrent light pulses traveling along links. */
 const PULSE_COUNT = 8;
@@ -50,6 +57,14 @@ type PulseField = {
   speed: Float32Array;
 };
 
+type RippleField = {
+  count: number;
+  x: Float32Array;
+  y: Float32Array;
+  /** Remaining life in `[0, 1]`; 0 means the slot is free. */
+  life: Float32Array;
+};
+
 type NetworkState = {
   width: number;
   height: number;
@@ -59,6 +74,7 @@ type NetworkState = {
   field: ParticleField;
   rng: () => number;
   pulses: PulseField;
+  ripples: RippleField;
   pointerX: number;
   pointerY: number;
   pointerStrength: number;
@@ -96,6 +112,30 @@ function stepPulses(state: NetworkState, dt: number): void {
   }
 }
 
+/** Reuse the most faded ripple slot for a new press/tap ring. */
+function spawnRipple(state: NetworkState, x: number, y: number): void {
+  const {ripples} = state;
+  let slot = 0;
+  let lowest = Infinity;
+  for (let k = 0; k < ripples.count; k++) {
+    if (ripples.life[k] < lowest) {
+      lowest = ripples.life[k];
+      slot = k;
+    }
+  }
+  ripples.x[slot] = x;
+  ripples.y[slot] = y;
+  ripples.life[slot] = 1;
+}
+
+function stepRipples(state: NetworkState, dt: number): void {
+  const {ripples} = state;
+  for (let k = 0; k < ripples.count; k++) {
+    if (ripples.life[k] <= 0) continue;
+    ripples.life[k] = Math.max(0, ripples.life[k] - dt / RIPPLE_DURATION);
+  }
+}
+
 function buildState(width: number, height: number, dpr: number, quality: MotionQuality): NetworkState {
   const count = particleCountFor(quality, width, height);
   const rng = mulberry32(SEED);
@@ -115,6 +155,12 @@ function buildState(width: number, height: number, dpr: number, quality: MotionQ
     t: new Float32Array(PULSE_COUNT),
     speed: new Float32Array(PULSE_COUNT),
   };
+  const ripples: RippleField = {
+    count: RIPPLE_COUNT,
+    x: new Float32Array(RIPPLE_COUNT),
+    y: new Float32Array(RIPPLE_COUNT),
+    life: new Float32Array(RIPPLE_COUNT),
+  };
   const state: NetworkState = {
     width,
     height,
@@ -124,6 +170,7 @@ function buildState(width: number, height: number, dpr: number, quality: MotionQ
     field,
     rng,
     pulses,
+    ripples,
     pointerX: -1e4,
     pointerY: -1e4,
     pointerStrength: 0,
@@ -183,7 +230,7 @@ function paintPointerLinks(
   const py = state.pointerY;
   ctx.strokeStyle = palette.accent;
   ctx.lineWidth = 0.8;
-  ctx.globalAlpha = 0.12 * strength;
+  ctx.globalAlpha = 0.16 * strength;
   ctx.beginPath();
   for (let i = 0; i < count; i++) {
     const dxi = x[i] - px;
@@ -283,14 +330,44 @@ function paintPointerGlow(
   const px = Math.round(state.pointerX);
   const py = Math.round(state.pointerY);
   ctx.fillStyle = palette.accent;
-  ctx.globalAlpha = 0.05 * strength;
-  ctx.fillRect(px - 6, py - 6, 12, 12);
-  ctx.globalAlpha = 0.08 * strength;
-  ctx.fillRect(px - 4, py - 4, 8, 8);
-  ctx.globalAlpha = 0.13 * strength;
-  ctx.fillRect(px - 2, py - 2, 4, 4);
-  ctx.globalAlpha = 0.24 * strength;
+  ctx.globalAlpha = 0.06 * strength;
+  ctx.fillRect(px - 7, py - 7, 14, 14);
+  ctx.globalAlpha = 0.1 * strength;
+  ctx.fillRect(px - 5, py - 5, 10, 10);
+  ctx.globalAlpha = 0.16 * strength;
+  ctx.fillRect(px - 3, py - 3, 6, 6);
+  ctx.globalAlpha = 0.3 * strength;
   ctx.fillRect(px - 1, py - 1, 2, 2);
+}
+
+/** Press rings: four pixel-aligned edge segments expanding out of the point. */
+function paintRipples(
+  ctx: CanvasRenderingContext2D,
+  state: NetworkState,
+  palette: FxFrameContext['palette'],
+): void {
+  const {count, x, y, life} = state.ripples;
+  ctx.fillStyle = palette.accent;
+  for (let k = 0; k < count; k++) {
+    const remaining = life[k];
+    if (remaining <= 0) continue;
+    const progress = 1 - remaining;
+    const size = Math.round(10 + progress * 76);
+    const half = size >> 1;
+    const segment = Math.max(3, Math.round(size * 0.3));
+    const cx = Math.round(x[k]);
+    const cy = Math.round(y[k]);
+    ctx.globalAlpha = remaining * 0.3;
+    // Corner-gapped square: reads as a pixel ring, not a smooth vector circle.
+    ctx.fillRect(cx - half, cy - half, segment, 1);
+    ctx.fillRect(cx + half - segment, cy - half, segment, 1);
+    ctx.fillRect(cx - half, cy + half, segment, 1);
+    ctx.fillRect(cx + half - segment, cy + half, segment, 1);
+    ctx.fillRect(cx - half, cy - half, 1, segment);
+    ctx.fillRect(cx - half, cy + half - segment, 1, segment);
+    ctx.fillRect(cx + half, cy - half, 1, segment);
+    ctx.fillRect(cx + half, cy + half - segment, 1, segment);
+  }
 }
 
 function paintNetwork(ctx: CanvasRenderingContext2D, state: NetworkState, fx: FxFrameContext): void {
@@ -302,6 +379,7 @@ function paintNetwork(ctx: CanvasRenderingContext2D, state: NetworkState, fx: Fx
   if (!fx.reduced) paintPulses(ctx, state, fx.palette);
   paintParticles(ctx, state, fx.palette);
   if (pointerStrength > 0.01) paintPointerGlow(ctx, state, fx.palette, pointerStrength);
+  paintRipples(ctx, state, fx.palette);
 }
 
 /**
@@ -346,13 +424,13 @@ export function GlobalBackground({className}: {className?: string}) {
         state.pointerX = fx.pointer.x;
         state.pointerY = fx.pointer.y;
       }
-      const follow = 1 - Math.exp(-9 * dt);
+      const follow = 1 - Math.exp(-11 * dt);
       if (inside) {
         state.pointerX += (fx.pointer.x - state.pointerX) * follow;
         state.pointerY += (fx.pointer.y - state.pointerY) * follow;
       }
       const targetStrength = inside ? 1 : 0;
-      state.pointerStrength += (targetStrength - state.pointerStrength) * (1 - Math.exp(-7 * dt));
+      state.pointerStrength += (targetStrength - state.pointerStrength) * (1 - Math.exp(-6 * dt));
       if (state.pointerStrength < 0.001) state.pointerStrength = 0;
 
       if (state.pointerStrength > 0.01) {
@@ -361,22 +439,26 @@ export function GlobalBackground({className}: {className?: string}) {
           state.pointerX,
           state.pointerY,
           POINTER_REPEL_RADIUS,
-          60 * state.pointerStrength,
+          78 * state.pointerStrength,
           dt,
+          POINTER_SWIRL,
         );
       }
 
       if (pulseRef.current > 0) {
         state.pulse = Math.max(state.pulse, pulseRef.current);
+        // Presses and taps leave an expanding pixel ring at the contact point.
+        if (fx.pointer.x > -1e3) spawnRipple(state, state.pointerX, state.pointerY);
         pulseRef.current = 0;
       }
+      stepRipples(state, dt);
 
       driftParticleField(field, fx.time, dt, width, height, {
         damping: 0.5,
         wander: 5,
         wanderSpeed: 0.25,
         maxSpeed: 40,
-        burst: state.pulse,
+        burst: state.pulse * 1.35,
       });
       if (state.pulse > 0.005) state.pulse *= Math.exp(-2.4 * dt);
 

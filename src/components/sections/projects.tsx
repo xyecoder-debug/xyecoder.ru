@@ -1,13 +1,16 @@
 ﻿'use client';
 
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useTranslations} from 'next-intl';
+import {AnimatePresence, motion} from 'framer-motion';
 import {ArrowUpRight, ChevronDown, Star, GitFork} from 'lucide-react';
 import {FaGithub} from 'react-icons/fa';
 import {projects, githubProfileUrl, githubUsername, publicRepoCount} from '@/lib/data';
 import type {Project} from '@/lib/data';
 import {SectionHeading} from '@/components/ui/section-heading';
 import {ProjectCover} from '@/components/project-cover';
+import {useMotion} from '@/hooks/use-motion';
+import {MOTION_DURATIONS, MOTION_EASE, motionDuration, revealTransition} from '@/lib/motion';
 
 function projectDescription(project: Project, t: (key: string) => string) {
   return project.descriptionKey ? t(project.descriptionKey) : project.description ?? t('noDescription');
@@ -27,6 +30,28 @@ export function Projects() {
   const [active, setActive] = useState(0);
   const [expanded, setExpanded] = useState<number | null>(null);
   const current = projects[Math.min(active, Math.max(0, projects.length - 1))];
+  const previewIndex = Math.min(active, Math.max(0, projects.length - 1));
+  const {reduced, durationScale} = useMotion();
+  const swapDuration = motionDuration(
+    reduced ? MOTION_DURATIONS.micro : MOTION_DURATIONS.base,
+    durationScale,
+  );
+  const infoExitDuration = motionDuration(MOTION_DURATIONS.fast, durationScale);
+
+  // Decode every real preview once, up front: the preview panel swaps under
+  // the pointer and must never flash an empty frame while an image loads.
+  const preloaded = useRef<HTMLImageElement[]>([]);
+  useEffect(() => {
+    preloaded.current = projects
+      .map((project) => project.preview)
+      .filter((src): src is string => Boolean(src))
+      .map((src) => {
+        const image = new Image();
+        image.decoding = 'async';
+        image.src = src;
+        return image;
+      });
+  }, []);
 
   // On phones a first tap expands the row in place; a second tap follows the
   // link. On desktop the row stays a normal link and hover drives the preview.
@@ -74,7 +99,14 @@ export function Projects() {
                   const isExpanded = expanded === i;
                   const isActive = active === i;
                   return (
-                    <li key={project.title}>
+                    <motion.li
+                      key={project.title}
+                      initial={reduced ? false : {opacity: 0, y: 10}}
+                      whileInView={reduced ? undefined : {opacity: 1, y: 0}}
+                      viewport={{once: true, margin: '0px 0px -60px 0px'}}
+                      transition={revealTransition(i, durationScale)}
+                      className="reveal-item"
+                    >
                       <a
                         href={project.url ?? undefined}
                         target={project.url ? '_blank' : undefined}
@@ -166,7 +198,7 @@ export function Projects() {
                           </div>
                         </div>
                       </a>
-                    </li>
+                    </motion.li>
                   );
                 })}
               </ol>
@@ -211,56 +243,91 @@ export function Projects() {
             <div className="hidden lg:col-span-5 lg:block">
               <div className="sticky top-24">
                 <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02]">
-                  <div className="relative aspect-[4/3]">
+                  <div className="relative aspect-[4/3] overflow-hidden">
                     <div className="absolute inset-0 bg-gradient-to-br from-brand-500/[0.07] to-transparent" />
-                    <ProjectCover
-                      key={current.title}
-                      project={current}
-                      index={Math.min(active, projects.length - 1)}
-                      variant="preview"
-                      className="project-cover-in"
-                    />
-                  </div>
-                  <div key={current.title} className="preview-info-in border-t border-white/10 p-5">
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-brand-400/80">
-                        {current.language ?? 'code'}
-                      </p>
-                      <span className="font-mono text-[10px] tabular-nums text-white/30">
-                        {String(Math.min(active, projects.length - 1) + 1).padStart(2, '0')} /{' '}
-                        {String(projects.length).padStart(2, '0')}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-lg font-semibold tracking-tight text-white">{current.title}</p>
-                    <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-white/60">
-                      {projectDescription(current, t)}
-                    </p>
-                    <div className="mt-3 flex items-center gap-4 font-mono text-[10px] text-white/40">
-                      <span className="inline-flex items-center gap-1">
-                        <Star className="h-3 w-3" />
-                        {current.stars}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <GitFork className="h-3 w-3" />
-                        {current.forks}
-                      </span>
-                      {current.tech.slice(0, 3).map((tech) => (
-                        <span key={tech} className="truncate text-white/30">
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                    {current.url && (
-                      <a
-                        href={current.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-3 inline-flex items-center gap-1 font-mono text-[11px] text-brand-400 transition-colors hover:text-brand-300"
+                    {/* Continuous swap: the outgoing layer keeps full opacity
+                        underneath (its exit only drifts scale) while the new
+                        layer fades in on top, so no frame is ever empty. */}
+                    <AnimatePresence initial={false}>
+                      <motion.div
+                        key={current.title}
+                        className="absolute inset-0"
+                        initial={{opacity: 0, scale: reduced ? 1 : 1.02}}
+                        animate={{
+                          opacity: 1,
+                          scale: 1,
+                          transition: {duration: swapDuration, ease: MOTION_EASE},
+                        }}
+                        exit={{
+                          opacity: 1,
+                          scale: reduced ? 1 : 1.025,
+                          // Outlives the enter on purpose: the old layer is
+                          // only dropped after the new one is fully opaque.
+                          transition: {duration: swapDuration * 1.15, ease: 'linear'},
+                        }}
                       >
-                        {t('viewProject')}
-                        <ArrowUpRight className="h-3 w-3" />
-                      </a>
-                    )}
+                        <ProjectCover project={current} index={previewIndex} variant="preview" />
+                      </motion.div>
+                    </AnimatePresence>
+                  </div>
+                  <div className="grid border-t border-white/10 p-5">
+                    <AnimatePresence initial={false}>
+                      <motion.div
+                        key={current.title}
+                        className="col-start-1 row-start-1"
+                        initial={{opacity: 0, y: reduced ? 0 : 8}}
+                        animate={{
+                          opacity: 1,
+                          y: 0,
+                          transition: {duration: swapDuration, ease: MOTION_EASE},
+                        }}
+                        exit={{
+                          opacity: 0,
+                          y: reduced ? 0 : -6,
+                          transition: {duration: infoExitDuration, ease: MOTION_EASE},
+                        }}
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-brand-400/80">
+                            {current.language ?? 'code'}
+                          </p>
+                          <span className="font-mono text-[10px] tabular-nums text-white/30">
+                            {String(previewIndex + 1).padStart(2, '0')} /{' '}
+                            {String(projects.length).padStart(2, '0')}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-lg font-semibold tracking-tight text-white">{current.title}</p>
+                        <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-white/60">
+                          {projectDescription(current, t)}
+                        </p>
+                        <div className="mt-3 flex items-center gap-4 font-mono text-[10px] text-white/40">
+                          <span className="inline-flex items-center gap-1">
+                            <Star className="h-3 w-3" />
+                            {current.stars}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <GitFork className="h-3 w-3" />
+                            {current.forks}
+                          </span>
+                          {current.tech.slice(0, 3).map((tech) => (
+                            <span key={tech} className="truncate text-white/30">
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                        {current.url && (
+                          <a
+                            href={current.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-3 inline-flex items-center gap-1 font-mono text-[11px] text-brand-400 transition-colors hover:text-brand-300"
+                          >
+                            {t('viewProject')}
+                            <ArrowUpRight className="h-3 w-3" />
+                          </a>
+                        )}
+                      </motion.div>
+                    </AnimatePresence>
                   </div>
                 </div>
               </div>

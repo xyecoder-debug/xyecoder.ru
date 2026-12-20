@@ -7,6 +7,7 @@ import {Terminal, Code2, ShieldCheck, Network} from 'lucide-react';
 import {journeyEntries, type JourneyEntry} from '@/config/journey';
 import {SectionHeading} from '@/components/ui/section-heading';
 import {useMotion} from '@/hooks/use-motion';
+import {MOTION_EASE} from '@/lib/motion';
 import {cn} from '@/lib/utils';
 
 const icons = {
@@ -26,6 +27,18 @@ const SPINE_STYLE = {
   insetInlineStart: 'calc(var(--node) / 2 - 0.5px)',
   top: 'calc(var(--node) / 2)',
   bottom: 'calc(var(--node) / -2)',
+} as const;
+
+// Ruler ticks on the empty spine, centered on the line: a 5px wide strip of
+// 1px marks every 10px reads as a scale without adding nodes.
+const TICK_STYLE = {
+  ...SPINE_STYLE,
+  insetInlineStart: 'calc(var(--node) / 2)',
+  width: '5px',
+  transform: 'translateX(-50%)',
+  backgroundImage:
+    'repeating-linear-gradient(to bottom, var(--hairline-strong) 0 1px, transparent 1px 10px)',
+  opacity: 0.45,
 } as const;
 
 export function Journey() {
@@ -89,6 +102,14 @@ function JourneyStep({
   const segmentFill = useTransform(fill, (value) =>
     Math.min(1, Math.max(0, value * segments - index)),
   );
+  // Glowing head riding the fill front, plus a node halo that lights up as the
+  // front passes it. Both are pure transforms/opacity on the compositor.
+  const headTop = useTransform(
+    segmentFill,
+    (value) => `calc(var(--node) / 2 + 100% * ${value.toFixed(4)})`,
+  );
+  const headOpacity = useTransform(segmentFill, (value) => (value > 0.02 && value < 0.98 ? 1 : 0));
+  const nodeGlow = useTransform(segmentFill, (value) => Math.min(1, value * 2.5));
   const speed = reduced ? 'duration-150' : 'duration-300';
 
   return (
@@ -99,35 +120,52 @@ function JourneyStep({
       transition={{
         duration: 0.35 * durationScale,
         delay: reduced ? 0 : index * 0.06 * durationScale,
-        ease: [0.16, 1, 0.3, 1],
+        ease: MOTION_EASE,
       }}
       className={cn('group relative flex items-start gap-x-4 sm:gap-x-5', !isLast && 'pb-8 sm:pb-10')}
     >
       {!isLast && (
         <>
           <span aria-hidden className="absolute w-px bg-hairline" style={SPINE_STYLE} />
+          <span aria-hidden className="absolute" style={TICK_STYLE} />
           <motion.span
             aria-hidden
-            className="absolute w-px origin-top bg-signal/80"
+            className="absolute w-px origin-top bg-gradient-to-b from-signal/35 to-signal/80"
             style={{...SPINE_STYLE, scaleY: reduced ? 1 : segmentFill}}
           />
+          {!reduced && (
+            <motion.span
+              aria-hidden
+              className="absolute h-[3px] w-[3px] bg-signal shadow-[0_0_7px_var(--signal)]"
+              style={{
+                insetInlineStart: 'calc(var(--node) / 2 - 1.5px)',
+                top: headTop,
+                opacity: headOpacity,
+              }}
+            />
+          )}
         </>
       )}
 
       <span
         aria-hidden
         className={cn(
-          'relative z-10 flex h-[var(--node)] w-[var(--node)] shrink-0 items-center justify-center rounded-[7px] border border-hairline bg-[var(--surface-solid)] text-signal/75',
-          'shadow-[2px_2px_0_0_var(--hairline)] transition-[color,border-color,transform,box-shadow] ease-out',
+          'relative z-10 flex h-[var(--node)] w-[var(--node)] shrink-0 items-center justify-center overflow-hidden rounded-[7px] border border-hairline bg-[var(--surface-solid)] text-signal/75',
+          'shadow-[2px_2px_0_0_var(--hairline)] transition-[color,border-color,transform,box-shadow] ease-out active:scale-95',
           'group-hover:-translate-y-0.5 group-hover:border-signal/40 group-hover:text-signal group-hover:shadow-[2px_2px_0_0_var(--signal-soft)]',
           'group-focus-within:-translate-y-0.5 group-focus-within:border-signal/40 group-focus-within:text-signal group-focus-within:shadow-[2px_2px_0_0_var(--signal-soft)]',
           speed,
         )}
       >
+        <motion.span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-signal/10"
+          style={{opacity: reduced ? 0 : nodeGlow}}
+        />
         <Icon
           aria-hidden
           className={cn(
-            'h-4 w-4 transition-transform ease-out group-hover:scale-110 group-focus-within:scale-110',
+            'relative h-4 w-4 transition-transform ease-out group-hover:scale-110 group-focus-within:scale-110',
             speed,
           )}
           strokeWidth={1.75}

@@ -27,7 +27,7 @@ function TechItemLabel({item}: {item: TechItem}) {
   const content = (
     <>
       {Icon && (
-        <Icon className="h-3.5 w-3.5 shrink-0 opacity-70 transition-[transform,opacity] duration-300 group-hover:scale-110 group-hover:opacity-100" />
+        <Icon className="icon-micro h-3.5 w-3.5 shrink-0 opacity-70 transition-[transform,opacity] duration-300 group-hover:scale-110 group-hover:-rotate-6 group-hover:opacity-100 group-active:scale-90" />
       )}
       <span className="whitespace-nowrap">{t(item.key)}</span>
     </>

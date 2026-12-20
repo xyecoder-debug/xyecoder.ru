@@ -45,8 +45,11 @@ export function ProjectCover({project, index, variant = 'preview', className = '
           alt=""
           width={640}
           height={480}
-          loading="lazy"
+          // The full preview swaps in under the pointer, so it must already be
+          // decoded: eager there, lazy for the mobile list thumbnails.
+          loading={variant === 'thumb' ? 'lazy' : 'eager'}
           decoding="async"
+          draggable={false}
           className={`h-full w-full object-cover ${
             variant === 'thumb' ? 'object-top' : 'object-center'
           }`}
@@ -85,7 +88,7 @@ export function ProjectCover({project, index, variant = 'preview', className = '
           maskImage: 'radial-gradient(140% 110% at 18% 8%, #000 12%, transparent 76%)',
         }}
       />
-      {/* scanline texture */}
+      {/* hairline texture */}
       <span
         className="absolute inset-0 opacity-35"
         style={{

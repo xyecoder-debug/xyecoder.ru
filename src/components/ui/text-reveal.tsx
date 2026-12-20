@@ -39,19 +39,23 @@ export function TextReveal({
 }: TextRevealProps) {
   const {durationScale, reduced} = useMotion();
   const tokens = split === 'chars' ? Array.from(text) : text.split(/\s+/).filter(Boolean);
+  // Long strings get a smaller step so the whole cascade still lands within a
+  // blink; short headings keep the full per-token rhythm.
+  const staggerStep =
+    tokens.length > 1 ? Math.min(MOTION_STAGGER, 0.26 / tokens.length) : MOTION_STAGGER;
 
   const container = {
     hidden: {},
     show: {
       transition: {
-        staggerChildren: reduced ? 0 : MOTION_STAGGER * durationScale,
+        staggerChildren: reduced ? 0 : staggerStep * durationScale,
         delayChildren: reduced ? 0 : motionStagger(index) * durationScale,
       },
     },
   };
 
   const item = {
-    hidden: reduced ? {opacity: 0} : {opacity: 0, y: 8},
+    hidden: reduced ? {opacity: 0} : {opacity: 0, y: 10},
     show: {
       opacity: 1,
       y: 0,
