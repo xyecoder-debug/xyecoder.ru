@@ -11,7 +11,7 @@ import {
   formatWeekday,
   groupPostsByDate,
   hostnameOf,
-  isNearTop,
+  isNearBottom,
   isSafeTextHtml,
   manifestSuggestsNewContent,
   mediaAspectRatio,
@@ -25,6 +25,7 @@ import {
   postAnchorId,
   prepareTextHtml,
   sanitizeTextHtml,
+  sortPostsChronological,
   stripHtml,
   visibleCountForIndex,
   type FeedPost,
@@ -90,8 +91,60 @@ describe('groupPostsByDate', () => {
     expect(groupPostsByDate(posts, 'en')[2].label).toBe('Undated');
   });
 
+  it('groups oldest first for chronological rendering, undated leading', () => {
+    const posts = [
+      makePost({id: 3, date: '2026-12-20T13:00:00.000Z'}),
+      makePost({id: 1, date: '2026-12-19T22:00:00.000Z'}),
+      makePost({id: 2, date: '2026-12-20T08:00:00.000Z'}),
+      makePost({id: 4, date: null}),
+    ];
+    const groups = groupPostsByDate(posts, 'ru', 'oldest');
+    expect(groups.map((group) => group.key)).toEqual(['undated', '2026-12-19', '2026-12-20']);
+    expect(groups[1].posts.map((post) => post.id)).toEqual([1]);
+    expect(groups[2].posts.map((post) => post.id)).toEqual([2, 3]);
+    expect(groups[2].label).toBe('20 декабря 2026');
+  });
+
   it('returns an empty list for an empty feed', () => {
     expect(groupPostsByDate([], 'ru')).toEqual([]);
+    expect(groupPostsByDate([], 'ru', 'oldest')).toEqual([]);
+  });
+});
+
+describe('chronological order', () => {
+  it('sorts oldest first, ties by id, undated leading', () => {
+    const posts = [
+      makePost({id: 9, date: '2026-12-20T13:00:00.000Z'}),
+      makePost({id: 2, date: '2026-12-18T09:00:00.000Z'}),
+      makePost({id: 5, date: '2026-12-20T13:00:00.000Z'}),
+      makePost({id: 7, date: null}),
+    ];
+    expect(sortPostsChronological(posts).map((post) => post.id)).toEqual([7, 2, 5, 9]);
+  });
+
+  it('renders the newest posts last and prepends older batches above', () => {
+    // 25 posts newest first, the way the feed keeps them in state.
+    const posts = Array.from({length: 25}, (_, index) => {
+      const id = 25 - index;
+      const day = String(id).padStart(2, '0');
+      return makePost({id, date: `2026-12-${day}T10:00:00.000Z`});
+    });
+    const flatten = (batch: number) =>
+      groupPostsByDate(posts.slice(0, batch), 'ru', 'oldest').flatMap((group) =>
+        group.posts.map((post) => post.id),
+      );
+
+    const first = flatten(10);
+    expect(first).toEqual([16, 17, 18, 19, 20, 21, 22, 23, 24, 25]);
+    expect(first[first.length - 1]).toBe(25);
+
+    const second = flatten(20);
+    // Growing `visible` only ever PREPENDS: the first window stays the tail.
+    expect(second.slice(second.length - first.length)).toEqual(first);
+    expect(second[0]).toBe(6);
+
+    const dates = groupPostsByDate(posts.slice(0, 20), 'ru', 'oldest').map((group) => group.key);
+    expect([...dates].sort()).toEqual(dates);
   });
 });
 
@@ -161,10 +214,12 @@ describe('progressive loading', () => {
     expect(visibleCountForIndex(-1, 3)).toBe(3);
   });
 
-  it('knows when the reader is at the top', () => {
-    expect(isNearTop(0)).toBe(true);
-    expect(isNearTop(120)).toBe(true);
-    expect(isNearTop(121)).toBe(false);
+  it('knows when the end of the feed is at the viewport bottom', () => {
+    expect(isNearBottom(900, 900)).toBe(true);
+    expect(isNearBottom(1050, 900)).toBe(true);
+    expect(isNearBottom(1100, 900)).toBe(false);
+    // The feed scrolled above the viewport (footer) still counts as the end.
+    expect(isNearBottom(300, 900)).toBe(true);
   });
 });
 

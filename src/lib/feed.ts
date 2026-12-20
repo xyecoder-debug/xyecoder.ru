@@ -85,8 +85,8 @@ export const FEED_BATCH_SIZE = 10;
 export const FEED_MANIFEST_URL = '/telegram/manifest.json';
 export const FEED_DATA_URL = '/telegram/feed.json';
 export const FEED_POLL_INTERVAL = 60_000;
-/** Distance from the top that still counts as "reading the newest posts". */
-export const FEED_TOP_THRESHOLD = 120;
+/** Distance from the bottom that still counts as "reading the newest posts". */
+export const FEED_BOTTOM_THRESHOLD = 160;
 
 // ---- Deterministic locale tables ----------------------------------------
 
@@ -212,6 +212,11 @@ export function sortPosts(posts: FeedPost[]): FeedPost[] {
   return [...posts].sort(comparePosts);
 }
 
+/** Oldest first (reading order); undated posts lead; ties break on id. */
+export function sortPostsChronological(posts: FeedPost[]): FeedPost[] {
+  return [...posts].sort((a, b) => comparePosts(b, a));
+}
+
 export type FeedDayGroup = {
   key: string;
   iso: string | null;
@@ -220,12 +225,21 @@ export type FeedDayGroup = {
   posts: FeedPost[];
 };
 
-export function groupPostsByDate(posts: FeedPost[], locale: string): FeedDayGroup[] {
+/**
+ * Day groups in the requested order. The feed keeps its posts newest first
+ * internally; `order: 'oldest'` is what the page renders, so the newest post
+ * ends up at the bottom like a normal chronological feed.
+ */
+export function groupPostsByDate(
+  posts: FeedPost[],
+  locale: string,
+  order: 'newest' | 'oldest' = 'newest',
+): FeedDayGroup[] {
   const key = localeKey(locale);
   const groups: FeedDayGroup[] = [];
   const byKey = new Map<string, FeedDayGroup>();
 
-  for (const post of sortPosts(posts)) {
+  for (const post of order === 'oldest' ? sortPostsChronological(posts) : sortPosts(posts)) {
     const dayKey = dateKey(post.date) ?? 'undated';
     let group = byKey.get(dayKey);
     if (!group) {
@@ -337,8 +351,16 @@ export function visibleCountForIndex(
   return Math.min(total, initial + batches * step);
 }
 
-export function isNearTop(scrollY: number, threshold = FEED_TOP_THRESHOLD): boolean {
-  return scrollY <= threshold;
+/**
+ * Is the bottom of the feed close to (or above) the bottom edge of the
+ * viewport? `feedBottom` is the feed's bottom edge in viewport coordinates.
+ */
+export function isNearBottom(
+  feedBottom: number,
+  viewportHeight: number,
+  threshold = FEED_BOTTOM_THRESHOLD,
+): boolean {
+  return feedBottom - viewportHeight <= threshold;
 }
 
 // ---- Manifest ----------------------------------------------------------

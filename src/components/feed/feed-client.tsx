@@ -1,8 +1,8 @@
 'use client';
 
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {useLocale, useTranslations} from 'next-intl';
-import {ArrowUp, ArrowUpRight, ChevronDown} from 'lucide-react';
+import {ArrowDown, ArrowUpRight, ChevronUp} from 'lucide-react';
 import {useMotion} from '@/hooks/use-motion';
 import {motionScrollBehavior} from '@/lib/motion';
 import {
@@ -14,7 +14,7 @@ import {
   formatDateLabel,
   formatTime,
   groupPostsByDate,
-  isNearTop,
+  isNearBottom,
   mergeFeedPosts,
   normalizeFeedData,
   parseTelegramManifest,
@@ -31,6 +31,32 @@ import {Lightbox} from './lightbox';
 type Props = {
   channel: FeedChannel;
 };
+
+type ScrollAnchor = {postId: number; top: number};
+type PinTarget = {postId: number; behavior: ScrollBehavior};
+
+function postElement(id: number): HTMLElement | null {
+  const element = document.getElementById(postAnchorId(id));
+  return element instanceof HTMLElement ? element : null;
+}
+
+/**
+ * The topmost post intersecting the viewport: the content the reader is
+ * actually looking at. Used to keep the viewport still when posts are
+ * prepended, edited or removed. Null when no post is on screen.
+ */
+function captureVisibleAnchor(): ScrollAnchor | null {
+  const viewport = window.innerHeight;
+  for (const node of document.querySelectorAll<HTMLElement>('[data-feed-post]')) {
+    const rect = node.getBoundingClientRect();
+    if (rect.bottom <= 0) continue;
+    if (rect.top >= viewport) break;
+    const id = Number(node.id.slice('post-'.length));
+    if (!Number.isFinite(id)) return null;
+    return {postId: id, top: rect.top};
+  }
+  return null;
+}
 
 function DateSeparator({label, weekday, count}: {label: string; weekday: string; count: number}) {
   return (
@@ -74,62 +100,90 @@ export function FeedClient({channel}: Props) {
     hashTargetRef.current = hashTarget;
   }, [hashTarget]);
 
-  // ---- Hot updates: poll the manifest, swap feed.json only on a new version.
-  const applyIncoming = useCallback((incoming: FeedPost[], windowMinId?: number | null) => {
-    if (incoming.length === 0) return;
-    const current = postsRef.current;
-    const result = mergeFeedPosts(current, incoming, {windowMinId});
-    const added = new Set(result.addedIds);
-    const removed = new Set(result.removedIds);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  // Restored after the next commit: `anchor` keeps a post at the same
+  // viewport offset, `pin` reveals the newest post instead.
+  const anchorRef = useRef<ScrollAnchor | null>(null);
+  const pinRef = useRef<PinTarget | null>(null);
 
-    // Edits and deletions apply immediately, even when nothing was added.
-    if (result.editedIds.length > 0 || removed.size > 0) {
-      setPosts(result.posts.filter((post) => !added.has(post.id)));
-      if (result.editedIds.length > 0) {
-        setEditedIds((previous) => {
-          const next = new Set(previous);
-          for (const id of result.editedIds) next.add(id);
-          return next;
-        });
+  // The newest post is at the bottom now: "caught up" means the end of the
+  // list is at (or above) the bottom edge of the viewport.
+  const nearFeedBottom = useCallback(() => {
+    const list = listRef.current;
+    if (!list) return false;
+    return isNearBottom(list.getBoundingClientRect().bottom, window.innerHeight);
+  }, []);
+
+  // ---- Hot updates: poll the manifest, swap feed.json only on a new version.
+  const applyIncoming = useCallback(
+    (incoming: FeedPost[], windowMinId?: number | null, {initial = false} = {}) => {
+      if (incoming.length === 0) return;
+      const current = postsRef.current;
+      const result = mergeFeedPosts(current, incoming, {windowMinId});
+      const added = new Set(result.addedIds);
+      const removed = new Set(result.removedIds);
+      const anchor = captureVisibleAnchor();
+
+      const changedInPlace = result.editedIds.length > 0 || removed.size > 0;
+      // Edits and deletions apply immediately, even when nothing was added.
+      if (changedInPlace) {
+        setPosts(result.posts.filter((post) => !added.has(post.id)));
+        if (result.editedIds.length > 0) {
+          setEditedIds((previous) => {
+            const next = new Set(previous);
+            for (const id of result.editedIds) next.add(id);
+            return next;
+          });
+        }
+        if (removed.size > 0) {
+          setFreshIds((previous) => {
+            const next = new Set(previous);
+            for (const id of removed) next.delete(id);
+            return next;
+          });
+          setEditedIds((previous) => {
+            const next = new Set(previous);
+            for (const id of removed) next.delete(id);
+            return next;
+          });
+          setQueued((previous) => previous.filter((post) => !removed.has(post.id)));
+          setLightbox((previous) =>
+            previous && removed.has(previous.postId) ? null : previous,
+          );
+        }
       }
-      if (removed.size > 0) {
+
+      if (added.size === 0) {
+        if (changedInPlace) anchorRef.current = anchor;
+        return;
+      }
+
+      // A deep link to a post that only exists in the runtime feed must win
+      // over the "new posts" pill, otherwise it could never be scrolled to.
+      const targeted =
+        hashTargetRef.current !== null &&
+        result.posts.some((post) => added.has(post.id) && post.id === hashTargetRef.current);
+
+      if (nearFeedBottom() || targeted || initial) {
+        const newest = result.posts[0];
+        if (nearFeedBottom() && !initial && newest) {
+          pinRef.current = {postId: newest.id, behavior: 'instant'};
+        } else if (anchor) {
+          anchorRef.current = anchor;
+        }
+        setPosts(result.posts);
         setFreshIds((previous) => {
           const next = new Set(previous);
-          for (const id of removed) next.delete(id);
+          for (const id of added) next.add(id);
           return next;
         });
-        setEditedIds((previous) => {
-          const next = new Set(previous);
-          for (const id of removed) next.delete(id);
-          return next;
-        });
-        setQueued((previous) => previous.filter((post) => !removed.has(post.id)));
-        setLightbox((previous) =>
-          previous && removed.has(previous.postId) ? null : previous,
-        );
+      } else {
+        const additions = result.posts.filter((post) => added.has(post.id));
+        setQueued((previous) => mergeFeedPosts(previous, additions).posts);
       }
-    }
-
-    if (added.size === 0) return;
-
-    // A deep link to a post that only exists in the runtime feed must win
-    // over the "new posts" pill, otherwise it could never be scrolled to.
-    const targeted =
-      hashTargetRef.current !== null &&
-      result.posts.some((post) => added.has(post.id) && post.id === hashTargetRef.current);
-
-    if (isNearTop(window.scrollY) || targeted) {
-      setPosts(result.posts);
-      setFreshIds((previous) => {
-        const next = new Set(previous);
-        for (const id of added) next.add(id);
-        return next;
-      });
-    } else {
-      const additions = result.posts.filter((post) => added.has(post.id));
-      setQueued((previous) => mergeFeedPosts(previous, additions).posts);
-    }
-  }, []);
+    },
+    [nearFeedBottom],
+  );
 
   useEffect(() => {
     let disposed = false;
@@ -163,8 +217,9 @@ export function FeedClient({channel}: Props) {
         const feed = normalizeFeedData(await feedResponse.json());
         if (disposed) return;
         version = manifest.version;
+        const initial = !syncedOnce;
         syncedOnce = true;
-        applyIncoming(feed.posts, feed.windowMinId);
+        applyIncoming(feed.posts, feed.windowMinId, {initial});
         if (feed.fetchedAt) setUpdatedAt(feed.fetchedAt);
         setSyncState('ok');
       } catch {
@@ -193,6 +248,29 @@ export function FeedClient({channel}: Props) {
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [applyIncoming]);
+
+  // Apply the pending anchor/pin after the DOM changed but before paint, so
+  // the viewport never shows the jumped frame.
+  useLayoutEffect(() => {
+    const pin = pinRef.current;
+    pinRef.current = null;
+    const anchor = anchorRef.current;
+    anchorRef.current = null;
+
+    if (pin) {
+      const target = postElement(pin.postId);
+      if (target) target.scrollIntoView({block: 'nearest', behavior: pin.behavior});
+      else window.scrollTo({top: document.documentElement.scrollHeight, behavior: pin.behavior});
+      return;
+    }
+    if (!anchor) return;
+    const element = postElement(anchor.postId);
+    if (!element) return;
+    // Self-correcting: if native scroll anchoring already compensated, the
+    // measured delta is zero and nothing is scrolled twice.
+    const delta = element.getBoundingClientRect().top - anchor.top;
+    if (Math.abs(delta) > 0.5) window.scrollBy({top: delta, left: 0, behavior: 'instant'});
+  }, [posts, visible]);
 
   // ---- Deep links: #post-<id> must render its batch before scrolling.
   useEffect(() => {
@@ -229,8 +307,11 @@ export function FeedClient({channel}: Props) {
     setFocusPostId(null);
   }, [focusPostId, posts]);
 
-  // ---- Progressive loading.
+  // ---- Progressive loading: `visible` counts from the newest post, so
+  // showing more always PREPENDS an older batch above the current list.
   const loadMore = () => {
+    anchorRef.current = captureVisibleAnchor();
+    pinRef.current = null;
     const next = posts.slice(visible, expandVisibleCount(visible, posts.length));
     setFreshIds((previous) => {
       const updated = new Set(previous);
@@ -243,6 +324,8 @@ export function FeedClient({channel}: Props) {
   const revealQueued = () => {
     if (queued.length === 0) return;
     const merged = mergeFeedPosts(posts, queued);
+    const newest = merged.posts[0];
+    if (newest) pinRef.current = {postId: newest.id, behavior: motionScrollBehavior(level)};
     setPosts(merged.posts);
     setFreshIds((previous) => {
       const updated = new Set(previous);
@@ -250,8 +333,6 @@ export function FeedClient({channel}: Props) {
       return updated;
     });
     setQueued([]);
-    window.scrollTo({top: 0, behavior: motionScrollBehavior(level)});
-    const newest = merged.posts[0];
     if (newest) setFocusPostId(newest.id);
   };
 
@@ -272,8 +353,10 @@ export function FeedClient({channel}: Props) {
     });
   }, []);
 
+  // Reading order: oldest first, newest last. The window still starts at the
+  // newest post, so it grows upwards.
   const groups = useMemo(
-    () => groupPostsByDate(posts.slice(0, visible), locale),
+    () => groupPostsByDate(posts.slice(0, visible), locale, 'oldest'),
     [posts, visible, locale],
   );
 
@@ -331,7 +414,25 @@ export function FeedClient({channel}: Props) {
           </a>
         </div>
       ) : (
-        <div className="relative">
+        <div ref={listRef} className="relative">
+          {visible < posts.length && (
+            <div className="flex items-center gap-3 py-6">
+              <span aria-hidden className="h-px flex-1 bg-hairline" />
+              <button
+                type="button"
+                onClick={loadMore}
+                className="group inline-flex items-center gap-2 rounded-full border border-hairline px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-2 transition-[border-color,color,transform] duration-300 hover:border-signal/40 hover:text-signal active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/40"
+              >
+                <ChevronUp className="h-3 w-3 transition-transform duration-300 group-hover:-translate-y-0.5" aria-hidden />
+                {t('loadMore')}
+                <span className="tabular-nums text-ink-3 transition-colors group-hover:text-signal/70">
+                  {t('remaining', {count: posts.length - visible})}
+                </span>
+              </button>
+              <span aria-hidden className="h-px flex-1 bg-hairline" />
+            </div>
+          )}
+
           {groups.map((group) => (
             <section key={group.key} aria-label={group.label}>
               <DateSeparator
@@ -352,24 +453,6 @@ export function FeedClient({channel}: Props) {
               </div>
             </section>
           ))}
-
-          {visible < posts.length && (
-            <div className="flex items-center gap-3 py-6">
-              <span aria-hidden className="h-px flex-1 bg-hairline" />
-              <button
-                type="button"
-                onClick={loadMore}
-                className="group inline-flex items-center gap-2 rounded-full border border-hairline px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-2 transition-[border-color,color,transform] duration-300 hover:border-signal/40 hover:text-signal active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/40"
-              >
-                {t('loadMore')}
-                <span className="tabular-nums text-ink-3 transition-colors group-hover:text-signal/70">
-                  {t('remaining', {count: posts.length - visible})}
-                </span>
-                <ChevronDown className="h-3 w-3 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
-              </button>
-              <span aria-hidden className="h-px flex-1 bg-hairline" />
-            </div>
-          )}
 
           {visible >= posts.length && (
             <div className="flex items-center gap-3 border-t border-hairline py-5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
@@ -399,7 +482,7 @@ export function FeedClient({channel}: Props) {
           >
             <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-signal" />
             {t('newPosts', {count: queued.length})}
-            <ArrowUp className="h-3.5 w-3.5 text-signal" aria-hidden />
+            <ArrowDown className="h-3.5 w-3.5 text-signal" aria-hidden />
           </button>
         </div>
       )}
