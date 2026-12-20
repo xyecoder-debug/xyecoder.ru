@@ -4,10 +4,9 @@ import {useState, useEffect, useCallback} from 'react';
 import {useTranslations} from 'next-intl';
 import {motion} from 'framer-motion';
 import {LanguageSwitcher} from './language-switcher';
-import {Sheet, SheetContent, SheetTitle, SheetTrigger} from '@/components/ui/sheet';
+import {MobileMenu} from './mobile-menu';
 import {Button} from '@/components/ui/button';
-import {FaGithub} from 'react-icons/fa';
-import {Menu, Search, Send} from 'lucide-react';
+import {Menu, Search} from 'lucide-react';
 import {Link, usePathname, useRouter} from '@/i18n/navigation';
 import {InteractiveLogo} from '@/components/interactive-logo';
 import {ThemeToggle} from '@/components/theme-toggle';
@@ -30,7 +29,6 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
   const isThoughts = pathname.startsWith('/thoughts');
   const isFeed = pathname.startsWith('/feed');
   const [activeSection, setActiveSection] = useState<string | null>(null);
-  const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -68,7 +66,6 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
     } else {
       router.push(`/#${id}`);
     }
-    setOpen(false);
   }
 
   const openPalette = () => window.dispatchEvent(new Event('xyecoder:palette'));
@@ -151,99 +148,17 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
 
           <div className="lg:hidden">
             {mounted ? (
-              <Sheet open={open} onOpenChange={setOpen}>
-                <SheetTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 rounded-full text-ink-1 hover:bg-surface-2 hover:text-ink-1"
-                    aria-label="Menu"
-                  >
-                    <Menu className="h-[18px] w-[18px]" />
-                  </Button>
-                </SheetTrigger>
-                <SheetContent
-                  side="right"
-                  aria-describedby={undefined}
-                  className="w-[86%] max-w-sm border-l border-hairline bg-black/90 px-5 backdrop-blur-2xl"
-                >
-                  <SheetTitle className="sr-only">Menu</SheetTitle>
-                  <div className="mt-8 flex flex-col">
-                    {sections.map((s, i) => (
-                      <button
-                        key={s}
-                        type="button"
-                        onClick={() => scrollTo(s)}
-                        className={`group flex items-baseline gap-4 border-b border-hairline py-3 text-start text-lg tracking-[-0.02em] transition-colors ${
-                          activeSection === s ? 'text-signal' : 'text-ink-2 hover:text-ink-1'
-                        }`}
-                      >
-                        <span className="font-mono text-[11px] tabular-nums text-ink-3">
-                          {String(i + 1).padStart(2, '0')}
-                        </span>
-                        {t(s)}
-                      </button>
-                    ))}
-                    {thoughtsCount > 0 && (
-                      <Link
-                        href="/thoughts"
-                        onClick={() => setOpen(false)}
-                        className={`group flex items-baseline gap-4 border-b border-hairline py-3 text-lg tracking-[-0.02em] transition-colors ${
-                          isThoughts ? 'text-signal' : 'text-ink-2 hover:text-ink-1'
-                        }`}
-                      >
-                        <span className="font-mono text-[11px] tabular-nums text-ink-3">
-                          {String(sections.length + 1).padStart(2, '0')}
-                        </span>
-                        {t('thoughts')}
-                        <span className="font-mono text-xs text-brand-400">{thoughtsCount}</span>
-                      </Link>
-                    )}
-                    <Link
-                      href="/feed"
-                      onClick={() => setOpen(false)}
-                      className={`group flex items-baseline gap-4 border-b border-hairline py-3 text-lg tracking-[-0.02em] transition-colors ${
-                        isFeed ? 'text-signal' : 'text-ink-2 hover:text-ink-1'
-                      }`}
-                    >
-                      <span className="font-mono text-[11px] tabular-nums text-ink-3">
-                        {String(sections.length + (thoughtsCount > 0 ? 2 : 1)).padStart(2, '0')}
-                      </span>
-                      {t('feed')}
-                    </Link>
-                  </div>
-
-                  <div className="mt-6 border-t border-hairline pt-5 sm:hidden">
-                    <LanguageSwitcher />
-                  </div>
-
-                  <div className="mt-auto flex items-center gap-2 border-t border-hairline pt-5">
-                    <a
-                      href={siteConfig.social.telegramChannel}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="rounded-full p-2 text-ink-2 transition-colors hover:bg-surface-2 hover:text-signal"
-                      aria-label="Telegram"
-                    >
-                      <Send size={16} />
-                    </a>
-                    <a
-                      href={siteConfig.social.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="rounded-full p-2 text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink-1"
-                      aria-label="GitHub"
-                    >
-                      <FaGithub size={17} />
-                    </a>
-                  </div>
-                </SheetContent>
-              </Sheet>
+              <MobileMenu
+                sections={sections}
+                thoughtsCount={thoughtsCount}
+                activeSection={activeSection}
+                onSelectSection={scrollTo}
+              />
             ) : (
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 rounded-full text-ink-1"
+                className="h-11 w-11 rounded-full text-ink-1"
                 aria-label="Menu"
                 disabled
               >
