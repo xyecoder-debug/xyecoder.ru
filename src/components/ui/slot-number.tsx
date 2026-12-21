@@ -2,7 +2,6 @@
 
 import {useCallback, useEffect, useRef, useState, type CSSProperties} from 'react';
 import {useMotion} from '@/hooks/use-motion';
-import {unlockAchievement} from '@/components/easter-eggs/achievements';
 import {SLOT_STRIP, parseSlotValue, slotSettleIndex} from '@/lib/slots';
 import {cn} from '@/lib/utils';
 
@@ -63,7 +62,6 @@ export function SlotNumber({value, label, className}: SlotNumberProps) {
   }, [label, value]);
 
   const spin = useCallback(() => {
-    unlockAchievement('slots');
     if (reduced) {
       announce();
       return;

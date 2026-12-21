@@ -4,6 +4,5 @@ export {createFx, fxBus} from './engine';
 export {useFxCanvas} from './use-fx';
 export {readFxPalette} from './palette';
 export {GlobalBackground} from './global-background';
-export {MatrixRain} from './matrix-rain';
 export type {FxFrameContext, FxOptions, FxController} from './engine';
 export type {FxPalette} from './palette';

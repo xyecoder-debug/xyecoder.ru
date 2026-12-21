@@ -343,14 +343,6 @@ html[data-theme='light'] ::selection {
   animation: cat-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.cat-lift {
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.cat-lift.is-awake {
-  transform: translateY(-5px);
-}
-
 /* Dark theme shows the white reference cat, light theme the black one. */
 .cat-image-light {
   display: none;
@@ -394,20 +386,6 @@ html[data-theme='light'] .cat-z {
   text-shadow: 0 0 6px rgba(0, 0, 0, 0.22), 0 0 16px rgba(0, 0, 0, 0.1);
 }
 
-.cat-zzz-static {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
-  font-size: 14px;
-  letter-spacing: 0.14em;
-  color: rgba(255, 255, 255, 0.95);
-}
-
-html[data-theme='light'] .cat-zzz-static {
-  color: rgba(12, 12, 12, 0.92);
-}
-
 .cat-heart {
   animation: cat-heart-pop 1.7s ease-out forwards;
 }
@@ -417,15 +395,17 @@ html[data-motion-level='minimal'] .cat-breathe {
 }
 
 html[data-motion-level='minimal'] .cat-z {
-  animation-duration: 4s;
+  animation: cat-z-calm 2.7s ease-out forwards;
+}
+
+/* Reduced motion: the letter stays put and only its opacity eases out. */
+@keyframes cat-z-calm {
+  from { opacity: 0.9; }
+  to { opacity: 0; }
 }
 
 html[data-motion-level='minimal'] .cat-pop {
   animation: none;
-}
-
-html[data-motion-level='minimal'] .cat-lift {
-  transition-duration: 0.15s;
 }
 
 html[data-motion-level='minimal'] .cat-heart {
@@ -442,35 +422,6 @@ html[data-motion-level='minimal'] .cat-heart {
   display: none;
 }
 
-.cat-eye {
-  position: absolute;
-}
-
-/* The pupil sits under the lid (the lid unrolls over it when the cat sleeps)
-   and shifts a clamped pixel offset toward the pointer. */
-.cat-pupil {
-  position: absolute;
-  left: 38%;
-  top: 22%;
-  width: 24%;
-  height: 56%;
-  border-radius: 999px;
-  background: var(--signal);
-  opacity: 0.8;
-  transform: translate(var(--cat-look-x, 0px), var(--cat-look-y, 0px));
-  transition:
-    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.3s ease;
-}
-
-.cat-asleep .cat-pupil {
-  opacity: 0;
-}
-
-html[data-motion-level='minimal'] .cat-pupil {
-  transition: none;
-}
-
 html[data-theme='light'] .cat-eyes-light {
   display: block;
 }
@@ -479,9 +430,9 @@ html[data-theme='light'] .cat-eyes-dark {
   display: none;
 }
 
+/* The eyelid unrolls over the eye hole when the cat dozes off. */
 .cat-eyelid {
   position: absolute;
-  inset: 0;
   border-radius: 999px;
   transform: scaleY(0);
   transform-origin: 50% 50%;
@@ -613,68 +564,6 @@ html[data-motion-level='minimal'] .cat-moon {
   transition-duration: 0.01s;
 }
 
-/* 404 kitten: pixel speech bubble, a blink on hover/focus and one jump before
-   the link goes home. */
-.kitten-eye {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.kitten-nose {
-  fill: #f9a8d4;
-}
-
-.kitten-bubble {
-  opacity: 0;
-  transform: translateY(3px) scale(0.94);
-  transform-origin: 100% 100%;
-  transition: opacity 0.18s ease, transform 0.18s ease;
-}
-
-.kitten:hover .kitten-bubble,
-.kitten:focus-visible .kitten-bubble {
-  opacity: 1;
-  transform: none;
-}
-
-.kitten:hover .kitten-eye,
-.kitten:focus-visible .kitten-eye {
-  animation: kitten-blink 1.6s steps(1) infinite;
-}
-
-@keyframes kitten-blink {
-  0%, 44%, 50%, 100% { transform: scaleY(1); }
-  47% { transform: scaleY(0.1); }
-}
-
-@keyframes kitten-jump {
-  0% { transform: translateY(0) scale(1, 1); }
-  28% { transform: translateY(2px) scale(1.06, 0.9); }
-  55% { transform: translateY(-14px) scale(0.97, 1.05); }
-  100% { transform: translateY(-2px) scale(1, 1); }
-}
-
-.kitten.is-jumping .kitten-art {
-  animation: kitten-jump 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
-
-.kitten.is-jumping .kitten-bubble {
-  opacity: 0;
-}
-
-html[data-motion-level='minimal'] .kitten:hover .kitten-eye,
-html[data-motion-level='minimal'] .kitten:focus-visible .kitten-eye {
-  animation: none;
-}
-
-html[data-motion-level='minimal'] .kitten-bubble {
-  transition-duration: 0.01s;
-}
-
-html[data-motion-level='minimal'] .kitten.is-jumping .kitten-art {
-  animation: none;
-}
-
 /* Prose dark theme for Thoughts */
 .prose-thoughts {
   --tw-prose-body: rgba(255, 255, 255, 0.7);
@@ -767,15 +656,6 @@ html[data-theme='light'] .prose-thoughts {
 }
 
 /* Lightbox styles removed - handled inline by ThoughtContent component */
-
-@keyframes badge-ping {
-  0%, 100% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 0.4;
-  }
-}
 
 [dir="rtl"] .tracking-wider,
 [dir="rtl"] .tracking-widest {
@@ -1434,43 +1314,9 @@ html[data-motion-level='minimal'] .setup-card:hover {
 }
 
 /* ---- Pointer easter eggs ------------------------------------------------
-   Paw prints behind the pointer and pixel sparks on a background double
-   click. Both layers are pointer-transparent and aria-hidden; every node is
-   animated and cleaned up by CSS, never by a per-frame JS loop. */
-
-.paw-trail {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.paw-print {
-  position: absolute;
-  will-change: opacity;
-}
-
-.paw-print-glyph {
-  display: block;
-  color: var(--ink-3);
-  animation: paw-fade 1.25s ease-out forwards;
-}
-
-@keyframes paw-fade {
-  0% {
-    opacity: 0;
-    transform: scale(0.7);
-  }
-  12% {
-    opacity: 0.9;
-    transform: scale(0.92);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.12);
-  }
-}
+   Pixel sparks on a background double click. The layer is pointer-transparent
+   and aria-hidden; every node is animated and cleaned up by CSS, never by a
+   per-frame JS loop. */
 
 .spark-layer {
   position: fixed;
@@ -1548,71 +1394,9 @@ html[data-motion-level='minimal'] .spark-core {
 }
 
 /* ---- Easter egg micro-interactions -------------------------------------
-   Heading scatter and slot-number rolls. Both animate transforms only, so
-   nothing reflows; the readable text always stays in the DOM outside the
-   animated, aria-hidden layers. */
-
-/* Double-click a SectionHeading: its token layer tears apart and reassembles.
-   Random per-token offsets come from inline --gx/--gy/--gs/--gd set once by
-   the handler; the keyframes do the rest without per-frame JS. steps(1) keeps
-   the motion choppy and pixel-like instead of a smooth slide. */
-.is-glitching h2 .reveal-text > span {
-  animation: heading-glitch 0.5s steps(1, end) var(--gd, 0ms) both;
-  text-shadow:
-    2px 0 0 var(--signal),
-    -2px 0 0 rgba(244, 114, 182, 0.75);
-  will-change: transform;
-}
-
-@keyframes heading-glitch {
-  0% {
-    transform: translate3d(0, 0, 0) skewX(0);
-    opacity: 1;
-  }
-  12% {
-    transform: translate3d(var(--gx, 3px), var(--gy, -2px), 0) skewX(var(--gs, 4deg));
-    opacity: 0.5;
-  }
-  28% {
-    transform: translate3d(calc(var(--gx, 3px) * -0.7), calc(var(--gy, -2px) * -0.5), 0)
-      skewX(calc(var(--gs, 4deg) * -0.6));
-    opacity: 1;
-  }
-  46% {
-    transform: translate3d(calc(var(--gx, 3px) * 0.8), calc(var(--gy, -2px) * 0.6), 0)
-      skewX(var(--gs, 4deg));
-    opacity: 0.65;
-  }
-  64% {
-    transform: translate3d(calc(var(--gx, 3px) * -0.4), var(--gy, -2px), 0)
-      skewX(calc(var(--gs, 4deg) * 0.4));
-    opacity: 1;
-  }
-  82% {
-    transform: translate3d(calc(var(--gx, 3px) * 0.25), 0, 0);
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(0, 0, 0) skewX(0);
-    opacity: 1;
-  }
-}
-
-/* Reduced motion: one soft fade instead of the scatter. */
-html[data-motion-level='minimal'] .is-glitching h2 .reveal-text > span {
-  animation: heading-glitch-fade 0.32s ease both;
-  text-shadow: none;
-  will-change: auto;
-}
-
-@keyframes heading-glitch-fade {
-  from {
-    opacity: 0.35;
-  }
-  to {
-    opacity: 1;
-  }
-}
+   Slot-number rolls (and the retained .reveal-text tokens they sit next to)
+   animate transforms only, so nothing reflows; the readable text always stays
+   in the DOM outside the animated, aria-hidden layers. */
 
 /* Slot numbers: each digit column keeps its width from an invisible copy of
    the value; the strip rolls inside a one-line window and settles on the real
@@ -1658,105 +1442,8 @@ html[data-motion-level='minimal'] .is-glitching h2 .reveal-text > span {
 }
 
 /* ---- Final easter eggs -------------------------------------------------
-   Supercat, purr, the theme hold ring and the hidden amber CRT palette.
-   Everything is additive: existing selectors are untouched. */
-
-/* Konami supercat: a rotating rainbow aura, a pixel rainbow trailing from
-   the tail and a faster float. All of it hangs off the .cat-super class, so
-   the cat's resting look is exactly the same when the beat ends. */
-.cat-super-aura {
-  position: absolute;
-  inset: 8% 12% 6%;
-  z-index: 0;
-  border-radius: 9999px;
-  background: conic-gradient(from 0deg, #f87171, #fbbf24, #34d399, #38bdf8, #a78bfa, #f472b6, #f87171);
-  -webkit-mask-image: radial-gradient(closest-side, transparent 46%, #000 60%, transparent 86%);
-  mask-image: radial-gradient(closest-side, transparent 46%, #000 60%, transparent 86%);
-  filter: blur(9px) saturate(1.35);
-  opacity: 0.75;
-  animation: cat-aura-spin 1.4s steps(8) infinite;
-  will-change: transform;
-}
-
-@keyframes cat-aura-spin {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
-.cat-super-tail {
-  position: absolute;
-  right: 20%;
-  bottom: 32%;
-  width: 6px;
-  height: 6px;
-  background: #f87171;
-  box-shadow:
-    8px -6px 0 #fbbf24,
-    15px -14px 0 #34d399,
-    21px -24px 0 #38bdf8,
-    25px -35px 0 #a78bfa;
-  animation: cat-tail-wag 0.42s steps(2) infinite;
-}
-
-@keyframes cat-tail-wag {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
-}
-
-.cat-super .cat-breathe {
-  animation-duration: 1.2s;
-}
-
-.cat-super .cat-image {
-  filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.35));
-}
-
-.cat-super .cat-heart {
-  color: #f472b6;
-}
-
-html[data-motion-level='minimal'] .cat-super-aura {
-  animation: none;
-  opacity: 0.45;
-}
-
-html[data-motion-level='minimal'] .cat-super .cat-breathe {
-  animation-duration: 7s;
-}
-
-/* Purr: a tiny pixel shiver while the cat is held. It shares the breathing
-   element, so the second animation simply wins on transform for the duration. */
-@keyframes cat-purr {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  25% {
-    transform: translate3d(0.6px, -0.4px, 0) rotate(-0.35deg);
-  }
-  50% {
-    transform: translate3d(-0.5px, 0.3px, 0) rotate(0.3deg);
-  }
-  75% {
-    transform: translate3d(0.4px, 0.5px, 0) rotate(-0.2deg);
-  }
-}
-
-.cat-purr.cat-breathe {
-  animation:
-    cat-breathe 4.6s ease-in-out infinite,
-    cat-purr 160ms linear infinite;
-}
-
-html[data-motion-level='minimal'] .cat-purr.cat-breathe {
-  animation: cat-breathe 7s ease-in-out infinite;
-}
+   The theme hold ring and the hidden amber CRT palette. Everything is
+   additive: existing selectors are untouched. */
 
 /* Theme toggle hold: a thin ring fades in across the 800 ms press. */
 .theme-hold-ring {

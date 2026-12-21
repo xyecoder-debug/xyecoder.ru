@@ -7,10 +7,8 @@ import {routing} from '@/i18n/routing';
 import {NextIntlClientProvider} from 'next-intl';
 import {getMessages} from 'next-intl/server';
 import {NuqsAdapter} from 'nuqs/adapters/next/app';
-import {ContextMenu} from '@/components/context-menu';
 import {EasterEggSettings} from '@/components/easter-egg-settings';
 import {EasterEggHost} from '@/components/easter-eggs/host';
-import {PawTrail} from '@/components/easter-eggs/paw-trail';
 import {SparkBurst} from '@/components/easter-eggs/spark-burst';
 import {SiteEffects} from '@/components/site-effects';
 import {ConsoleGreeting} from '@/components/console-greeting';
@@ -135,12 +133,10 @@ export default async function LocaleLayout({children, params}: Props) {
           <NextIntlClientProvider messages={messages}>
             <MotionSync />
             <PageTransition>{children}</PageTransition>
-            <ContextMenu />
             <EasterEggSettings />
             <CommandPalette />
             <SpotlightTracker />
             <SiteEffects />
-            <PawTrail />
             <SparkBurst />
             <ConsoleGreeting />
             <EasterEggHost />

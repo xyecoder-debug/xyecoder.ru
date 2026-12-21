@@ -11,14 +11,7 @@ import {getTheme, toggleTheme} from '@/lib/effects';
 import {SnakeGame} from '@/components/terminal-snake';
 import {PongGame} from '@/components/terminal-pong';
 import {TerminalFailure} from '@/components/terminal-failure';
-import {MatrixRain} from '@/components/fx/matrix-rain';
 import {isEasterEggId, runEasterEgg} from '@/components/easter-eggs/bus';
-import {
-  ACHIEVEMENT_IDS,
-  isCollectorEligible,
-  readAchievements,
-  unlockAchievement,
-} from '@/components/easter-eggs/achievements';
 
 type TerminalLine = {
   type: 'command' | 'response';
@@ -44,7 +37,6 @@ const COMMANDS = [
   'projects',
   'contact',
   'uptime',
-  'matrix',
   'theme',
   'clear',
   'secret',
@@ -178,7 +170,6 @@ function TerminalShell({
 export function Terminal({lines, className}: Props) {
   const t = useTranslations('terminal');
   const tTech = useTranslations('tech');
-  const tEgg = useTranslations('easterEggs');
   const {reduced, mode, durationScale, ambientScale, quality} = useMotion();
 
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -191,12 +182,10 @@ export function Terminal({lines, className}: Props) {
   const [historyIndex, setHistoryIndex] = useState<number | null>(null);
   const [activeGame, setActiveGame] = useState<'snake' | 'pong' | null>(null);
   const [failureOpen, setFailureOpen] = useState(false);
-  const [matrixOpen, setMatrixOpen] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const idRef = useRef(0);
-  const matrixDone = useRef(false);
   const tabState = useRef<{base: string; index: number} | null>(null);
   const draftRef = useRef('');
   const startRef = useRef(Date.now());
@@ -230,8 +219,6 @@ export function Terminal({lines, className}: Props) {
     setHistoryIndex(null);
     setActiveGame(null);
     setFailureOpen(false);
-    setMatrixOpen(false);
-    matrixDone.current = false;
     setProgress(0);
     setBooted(false);
     setShowBoot(true);
@@ -251,7 +238,7 @@ export function Terminal({lines, className}: Props) {
       }
     }
     el.scrollTop = el.scrollHeight;
-  }, [entries, input, progress, activeGame, matrixOpen]);
+  }, [entries, input, progress, activeGame]);
 
   // A game unmounts the prompt; when it exits, hand focus back to the input
   // (history and the draft stay untouched because they live above the game).
@@ -300,7 +287,6 @@ export function Terminal({lines, className}: Props) {
             'helpLine10',
             'helpLine11',
             'helpLine12',
-            'helpLine13',
           ] as const) {
             push(out, 'muted', t(key));
           }
@@ -371,11 +357,6 @@ export function Terminal({lines, className}: Props) {
           const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
           const s = String(seconds % 60).padStart(2, '0');
           push(out, 'output', `${t('uptimePrefix')} ${h}:${m}:${s}`);
-          break;
-        }
-        case 'matrix': {
-          matrixDone.current = false;
-          setMatrixOpen(true);
           break;
         }
         case 'theme': {
@@ -461,7 +442,7 @@ export function Terminal({lines, className}: Props) {
             push(
               out,
               'muted',
-              'global-network · matrix-rain',
+              'global-network',
             );
             push(
               out,
@@ -499,59 +480,11 @@ export function Terminal({lines, className}: Props) {
           }
           break;
         }
-        case 'achievements': {
-          const unlocked = readAchievements();
-          const eligible = isCollectorEligible(unlocked);
-          // Unlocking the collector badge here is safe: execute runs in an event
-          // handler, and the host's toast listens for the same event.
-          if (eligible) unlockAchievement('collector');
-          const shown =
-            eligible && !unlocked.includes('collector')
-              ? [...unlocked, 'collector' as const]
-              : unlocked;
-          push(
-            out,
-            'node',
-            undefined,
-            <div className="my-2 space-y-2" data-achievements>
-              <p className="text-brand-400/90">
-                {tEgg('achievementTitle')}{' '}
-                <span className="text-white/45">
-                  · {shown.length}/{ACHIEVEMENT_IDS.length}
-                </span>
-              </p>
-              <ul className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
-                {ACHIEVEMENT_IDS.map((id) => {
-                  const has = shown.includes(id);
-                  return (
-                    <li
-                      key={id}
-                      data-achievement={id}
-                      data-unlocked={has ? 'true' : 'false'}
-                      className={`flex items-center gap-1.5 font-mono text-[11px] ${
-                        has ? 'text-brand-300' : 'text-white/30'
-                      }`}
-                    >
-                      <span aria-hidden>{has ? '★' : '☆'}</span>
-                      <span className="truncate">{has ? tEgg(id) : tEgg('locked')}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-              {eligible && <p className="text-brand-300" data-collector-line>{tEgg('collectorLine')}</p>}
-            </div>,
-          );
-          break;
-        }
         case 'reset': {
           reset();
           break;
         }
         case 'glitch':
-        case 'reboot':
-        case 'rain':
-        case 'party':
-        case 'fortune':
         case 'credits': {
           // Hidden eggs: the host renders them, the terminal state stays intact.
           if (isEasterEggId(command)) runEasterEgg(command);
@@ -579,7 +512,7 @@ export function Terminal({lines, className}: Props) {
       if (out.length > 0) setEntries((current) => [...current, ...out]);
       setCommandHistory((current) => [...current, value]);
     },
-    [push, reduced, mode, quality, t, tEgg, tTech],
+    [push, reduced, mode, quality, t, tTech],
   );
 
   const submit = useCallback(() => {
@@ -640,13 +573,6 @@ export function Terminal({lines, className}: Props) {
       setInput(matches[index]);
     }
   }
-
-  const closeMatrix = () => {
-    if (matrixDone.current) return;
-    matrixDone.current = true;
-    setMatrixOpen(false);
-    setEntries((current) => [...current, {id: nextId(), kind: 'muted', text: t('matrixDone')}]);
-  };
 
   const exitGame = useCallback(
     (game: 'snake' | 'pong') => {
@@ -751,7 +677,6 @@ export function Terminal({lines, className}: Props) {
         )}
       </TerminalShell>
 
-      {matrixOpen && <MatrixRain onClose={closeMatrix} label={t('matrixOverlay')} />}
       {failureOpen && <TerminalFailure onClose={closeFailure} />}
     </div>
   );

@@ -2,7 +2,6 @@
 
 import {useEffect} from 'react';
 import {useTranslations} from 'next-intl';
-import {unlockAchievement} from '@/components/easter-eggs/achievements';
 import {runEasterEgg} from '@/components/easter-eggs/bus';
 import {toggleTheme} from '@/lib/effects';
 
@@ -16,10 +15,7 @@ const DIM = '#71717a';
 type ConsoleApi = {
   help: () => void;
   cat: () => void;
-  matrix: () => void;
   theme: () => void;
-  party: () => void;
-  fortune: () => void;
   glitch: () => void;
   credits: () => void;
 };
@@ -51,10 +47,7 @@ export function ConsoleGreeting() {
       const rows: [string, string][] = [
         ['help', t('cmdHelp')],
         ['cat', t('cmdCat')],
-        ['matrix', t('cmdMatrix')],
         ['theme', t('cmdTheme')],
-        ['party', t('cmdParty')],
-        ['fortune', t('cmdFortune')],
         ['glitch', t('cmdGlitch')],
         ['credits', t('cmdCredits')],
       ];
@@ -80,40 +73,12 @@ export function ConsoleGreeting() {
       printHelp();
     }
 
-    const mark = () => unlockAchievement('console');
     const api: ConsoleApi = {
-      help: () => {
-        printHelp();
-        mark();
-      },
-      cat: () => {
-        printCat();
-        mark();
-      },
-      matrix: () => {
-        runEasterEgg('rain');
-        mark();
-      },
-      theme: () => {
-        toggleTheme();
-        mark();
-      },
-      party: () => {
-        runEasterEgg('party');
-        mark();
-      },
-      fortune: () => {
-        runEasterEgg('fortune');
-        mark();
-      },
-      glitch: () => {
-        runEasterEgg('glitch');
-        mark();
-      },
-      credits: () => {
-        runEasterEgg('credits');
-        mark();
-      },
+      help: printHelp,
+      cat: printCat,
+      theme: () => toggleTheme(),
+      glitch: () => runEasterEgg('glitch'),
+      credits: () => runEasterEgg('credits'),
     };
     window.xyecoder = api;
     return () => {
