@@ -27,7 +27,6 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
   const {level, reduced, durationScale} = useMotion();
   const isHome = pathname === '/';
   const isThoughts = pathname.startsWith('/thoughts');
-  const isFeed = pathname.startsWith('/feed');
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
 
@@ -123,10 +122,6 @@ export function Navbar({thoughtsCount = 0}: NavbarProps) {
                 </span>
               </Link>
             )}
-            <Link href="/feed" className={linkClass(isFeed)}>
-              {isFeed && highlight()}
-              <span className="relative">{t('feed')}</span>
-            </Link>
           </div>
         </div>
 
