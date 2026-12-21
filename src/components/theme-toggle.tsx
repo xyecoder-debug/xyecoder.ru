@@ -4,7 +4,6 @@ import {useCallback, useEffect, useRef, useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {Moon, Sun} from 'lucide-react';
 import {getTheme, toggleSecretTheme, toggleTheme, type Theme} from '@/lib/effects';
-import {unlockAchievement} from '@/components/easter-eggs/achievements';
 import {useMotion} from '@/hooks/use-motion';
 import {MOTION_DURATIONS} from '@/lib/motion';
 
@@ -123,10 +122,7 @@ export function ThemeToggle() {
         setHolding(false);
         suppressClick.current = true;
         const {x, y} = center(element);
-        reveal(() => {
-          const next = toggleSecretTheme();
-          if (next === 'crt') unlockAchievement('theme');
-        }, x, y);
+        reveal(() => toggleSecretTheme(), x, y);
       }, HOLD_MS);
     },
     [clearHold, reveal],
@@ -167,7 +163,12 @@ export function ThemeToggle() {
       onKeyUp={(event) => {
         if (event.key === ' ') clearHold();
       }}
-      onContextMenu={(event) => event.preventDefault()}
+      onContextMenu={(event) => {
+        // A real right click keeps the browser menu; the touch long-press is
+        // part of the hold gesture that reveals the hidden palette.
+        if (event.button === 2) return;
+        event.preventDefault();
+      }}
       data-theme-toggle
       className="group relative flex h-7 w-[54px] shrink-0 cursor-pointer touch-manipulation items-center rounded-full border border-hairline bg-surface-1 p-0.5 transition-[border-color,background-color,transform] duration-200 before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-[''] hover:border-hairline-strong active:scale-[0.96]"
     >

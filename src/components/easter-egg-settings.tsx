@@ -3,16 +3,10 @@
 import {useCallback, useEffect, useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {motion, AnimatePresence} from 'framer-motion';
-import {Award, Moon, Sparkles, Sun, X} from 'lucide-react';
+import {Moon, Sparkles, Sun, X} from 'lucide-react';
 import {getTheme, toggleTheme, type Theme} from '@/lib/effects';
 import {setMotionMode, type MotionMode} from '@/lib/motion';
 import {useMotion} from '@/hooks/use-motion';
-import {
-  ACHIEVEMENT_EVENT,
-  ACHIEVEMENT_IDS,
-  readAchievements,
-  type AchievementId,
-} from '@/components/easter-eggs/achievements';
 
 const MOTION_OPTIONS: {value: MotionMode; label: 'motionFull' | 'motionMinimal' | 'motionSystem'}[] = [
   {value: 'full', label: 'motionFull'},
@@ -39,29 +33,15 @@ function Toggle({checked}: {checked: boolean}) {
 
 export function EasterEggSettings() {
   const t = useTranslations('preferences');
-  const tEgg = useTranslations('easterEggs');
   const {mode, durationScale} = useMotion();
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>('dark');
-  const [achievements, setAchievements] = useState<AchievementId[]>([]);
 
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
     if (!open) return;
     setTheme(getTheme());
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const sync = () => setAchievements(readAchievements());
-    sync();
-    window.addEventListener(ACHIEVEMENT_EVENT, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(ACHIEVEMENT_EVENT, sync);
-      window.removeEventListener('storage', sync);
-    };
   }, [open]);
 
   useEffect(() => {
@@ -178,40 +158,6 @@ export function EasterEggSettings() {
                         {t(option.label)}
                       </button>
                     ))}
-                  </div>
-                </div>
-
-                <div className="rounded-lg px-3 py-2.5">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="flex min-w-0 items-center gap-3">
-                      <span className="text-brand-400/80">
-                        <Award size={15} />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-sm text-white/70">{tEgg('achievementTitle')}</span>
-                        <span className="mt-0.5 block font-mono text-[10px] text-white/45">
-                          {achievements.length} / {ACHIEVEMENT_IDS.length}
-                        </span>
-                      </span>
-                    </span>
-                  </div>
-                  <div className="mt-2.5 grid grid-cols-2 gap-1.5">
-                    {ACHIEVEMENT_IDS.map((id) => {
-                      const unlocked = achievements.includes(id);
-                      return (
-                        <span
-                          key={id}
-                          title={unlocked ? tEgg(id) : tEgg('locked')}
-                          className={`truncate rounded-md border px-2 py-1.5 font-mono text-[10px] ${
-                            unlocked
-                              ? 'border-brand-400/40 bg-brand-500/10 text-brand-300'
-                              : 'border-white/10 text-white/25'
-                          }`}
-                        >
-                          {unlocked ? tEgg(id) : tEgg('locked')}
-                        </span>
-                      );
-                    })}
                   </div>
                 </div>
               </div>
