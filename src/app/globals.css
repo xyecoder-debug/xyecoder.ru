@@ -430,23 +430,65 @@ html[data-theme='light'] .cat-eyes-dark {
   display: none;
 }
 
+.cat-eye {
+  position: absolute;
+}
+
+/* Static pupil inside the semi-transparent slit; the lid hides it at night. */
+.cat-pupil {
+  position: absolute;
+  left: 38%;
+  top: 22%;
+  width: 24%;
+  height: 56%;
+  border-radius: 999px;
+  background: var(--signal);
+  opacity: 0.8;
+}
+
+.cat-asleep .cat-pupil {
+  opacity: 0;
+}
+
 /* The eyelid unrolls over the eye hole when the cat dozes off. */
 .cat-eyelid {
   position: absolute;
+  inset: 0;
   border-radius: 999px;
   transform: scaleY(0);
   transform-origin: 50% 50%;
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
 }
 
+/* The silhouette is white (#fff) on dark and black (#000) on light, but the
+   PNGs are semi-transparent, so the opaque lid uses the colour they actually
+   composite to on the page - otherwise its pill edge shows as a rim. */
 .cat-eyes-dark .cat-eyelid {
-  background: #fff;
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.14);
+  background: #fdfdfd;
 }
 
 .cat-eyes-light .cat-eyelid {
-  background: #000;
-  box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.16);
+  background: #0d0d0d;
+}
+
+/* The closed eye is a thin line on the body-coloured lid, not an outline. */
+.cat-eyelid::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 66%;
+  height: 2px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+}
+
+.cat-eyes-dark .cat-eyelid::after {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.cat-eyes-light .cat-eyelid::after {
+  background: rgba(255, 255, 255, 0.32);
 }
 
 .cat-asleep .cat-eyelid {

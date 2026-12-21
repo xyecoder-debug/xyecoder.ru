@@ -23,7 +23,8 @@ const HEART_SLOTS = [
 
 // Eye holes measured on each source image (the cat is a one-colour silhouette
 // with semi-transparent eye slits). The overlay box mirrors the image geometry,
-// so these percentages stay glued to the eyes at every rendered size.
+// so these percentages stay glued to the eyes at every rendered size. Each eye
+// holds a static pupil and a body-coloured lid that unrolls over it when asleep.
 const EYELIDS: Record<'dark' | 'light', [Eyelid, Eyelid]> = {
   dark: [
     {left: '55.2%', top: '60%', width: '12.4%', height: '7.4%'},
@@ -159,7 +160,10 @@ export function PixelCat({className = ''}: {className?: string}) {
                 className="cat-eyes cat-eyes-dark absolute bottom-0 left-1/2 aspect-[259/190] h-full -translate-x-1/2"
               >
                 {EYELIDS.dark.map((eye, index) => (
-                  <span key={index} className="cat-eyelid" style={eye} />
+                  <span key={index} className="cat-eye" style={eye}>
+                    <span className="cat-pupil" />
+                    <span className="cat-eyelid" />
+                  </span>
                 ))}
               </span>
               <span
@@ -167,7 +171,10 @@ export function PixelCat({className = ''}: {className?: string}) {
                 className="cat-eyes cat-eyes-light absolute bottom-0 left-1/2 aspect-[387/264] h-full -translate-x-1/2"
               >
                 {EYELIDS.light.map((eye, index) => (
-                  <span key={index} className="cat-eyelid" style={eye} />
+                  <span key={index} className="cat-eye" style={eye}>
+                    <span className="cat-pupil" />
+                    <span className="cat-eyelid" />
+                  </span>
                 ))}
               </span>
             </span>
