@@ -1,9 +1,21 @@
 'use client';
 
-import {useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {motion} from 'framer-motion';
 import {useTranslations} from 'next-intl';
+import {FxCanvas, type FxFrameContext} from '@/components/fx';
 import {useMotion} from '@/hooks/use-motion';
+import {mulberry32} from '@/lib/fx/math';
+
+const REBOOT_KEYS = [
+  'rebootLine1',
+  'rebootLine2',
+  'rebootLine3',
+  'rebootLine4',
+  'rebootLine5',
+  'rebootLine6',
+  'rebootLine7',
+] as const;
 
 const CREDIT_KEYS = [
   'creditLine1',
@@ -17,6 +29,8 @@ const CREDIT_KEYS = [
 
 const LOGO_TEXT = 'xyecoder.ru';
 const SLICES = 6;
+const RAIN_CELL = 14;
+const PARTY_COLORS = ['#34d399', '#f59e0b', '#ef4444', '#3b82f6', '#a855f7', '#f472b6'];
 
 /** One-shot overlay timer. The callback is kept fresh so parent renders never reset it. */
 function useAutoDone(delay: number, onDone: () => void) {
@@ -91,6 +105,205 @@ export function GlitchOverlay({onDone}: {onDone: () => void}) {
         );
       })}
       <span className="absolute left-0 h-px w-full bg-signal/70" style={{top: `${(frame * 23) % 100}%`}} />
+    </motion.div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* reboot: a virtual terminal boots again; the real history is untouched.     */
+/* -------------------------------------------------------------------------- */
+
+export function RebootOverlay({onDone}: {onDone: () => void}) {
+  const t = useTranslations('easterEggs');
+  const {reduced, durationScale} = useMotion();
+  const [visible, setVisible] = useState(1);
+  const duration = reduced ? 1100 : 2500;
+
+  useAutoDone(duration, onDone);
+
+  useEffect(() => {
+    if (visible >= REBOOT_KEYS.length) return;
+    const timer = window.setTimeout(() => setVisible((value) => value + 1), reduced ? 80 : 180);
+    return () => window.clearTimeout(timer);
+  }, [visible, reduced]);
+
+  return (
+    <motion.div
+      initial={{opacity: 0}}
+      animate={{opacity: 1}}
+      exit={{opacity: 0}}
+      transition={{duration: 0.15 * durationScale}}
+      className="pointer-events-none fixed inset-0 z-[90] flex items-center justify-center p-4"
+    >
+      <motion.div
+        initial={{opacity: 0, scale: 0.98, y: 8}}
+        animate={{opacity: 1, scale: 1, y: 0}}
+        exit={{opacity: 0, scale: 0.98}}
+        transition={{duration: 0.18 * durationScale}}
+        className="w-full max-w-sm overflow-hidden rounded-xl border border-white/10 bg-[#0c0c0c] font-mono text-xs shadow-2xl shadow-brand-500/10"
+      >
+        <div className="flex items-center gap-1.5 border-b border-white/10 px-3 py-2">
+          <span className="h-2 w-2 rounded-full bg-red-500/70" />
+          <span className="h-2 w-2 rounded-full bg-yellow-500/70" />
+          <span className="h-2 w-2 rounded-full bg-green-500/70" />
+          <span className="ml-2 text-[10px] text-white/40">{t('reboot')}</span>
+        </div>
+        <div className="space-y-1 p-4 text-white/60">
+          {REBOOT_KEYS.slice(0, visible).map((key, index) => (
+            <p key={key} className={index === visible - 1 ? 'text-brand-300' : undefined}>
+              {t(key)}
+            </p>
+          ))}
+          <span className="inline-block h-3 w-1.5 animate-pulse bg-brand-400 align-middle" />
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* rain: temporary pixel rain, drawn on the shared FX canvas engine.          */
+/* -------------------------------------------------------------------------- */
+
+type RainState = {
+  width: number;
+  height: number;
+  columns: number;
+  y: Float32Array;
+  speed: Float32Array;
+  trail: Int32Array;
+  rng: () => number;
+};
+
+function buildRain(width: number, height: number): RainState {
+  const columns = Math.max(1, Math.ceil(width / RAIN_CELL));
+  const rng = mulberry32(0x9e3779b9);
+  const y = new Float32Array(columns);
+  const speed = new Float32Array(columns);
+  const trail = new Int32Array(columns);
+  for (let column = 0; column < columns; column++) {
+    y[column] = rng() * height;
+    speed[column] = 90 + rng() * 240;
+    trail[column] = 3 + Math.floor(rng() * 5);
+  }
+  return {width, height, columns, y, speed, trail, rng};
+}
+
+export function RainOverlay({onDone}: {onDone: () => void}) {
+  const {reduced} = useMotion();
+  const stateRef = useRef<RainState | null>(null);
+
+  useAutoDone(reduced ? 3500 : 7000, onDone);
+
+  const frame = useCallback((fx: FxFrameContext) => {
+    const {ctx, width, height} = fx;
+    if (width < 2 || height < 2) return;
+    let state = stateRef.current;
+    if (!state || state.width !== width || state.height !== height) {
+      state = buildRain(width, height);
+      stateRef.current = state;
+    }
+    ctx.clearRect(0, 0, width, height);
+    const size = Math.max(2, Math.round(3 * fx.detail));
+    for (let column = 0; column < state.columns; column++) {
+      if (fx.dt > 0 && !fx.reduced) state.y[column] += state.speed[column] * fx.dt;
+      if (state.y[column] > height + state.trail[column] * RAIN_CELL) {
+        state.y[column] = -state.rng() * height * 0.5;
+        state.speed[column] = 90 + state.rng() * 240;
+        state.trail[column] = 3 + Math.floor(state.rng() * 5);
+      }
+      const head = state.y[column];
+      for (let index = 0; index < state.trail[column]; index++) {
+        const y = head - index * RAIN_CELL;
+        if (y < -RAIN_CELL || y > height) continue;
+        ctx.globalAlpha = 0.8 * (1 - index / state.trail[column]);
+        ctx.fillStyle = index === 0 ? fx.palette.accent : fx.palette.ink;
+        ctx.fillRect(column * RAIN_CELL + 2, y, size, size);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }, []);
+
+  return (
+    <motion.div
+      aria-hidden
+      initial={{opacity: 0}}
+      animate={{opacity: 0.85}}
+      exit={{opacity: 0}}
+      transition={{duration: reduced ? 0.08 : 0.3}}
+      className="pointer-events-none fixed inset-0 z-[90]"
+    >
+      <FxCanvas id="easter-rain" frame={frame} maxDpr={2} ambient={false} />
+    </motion.div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* party: confetti on the same canvas engine (Konami lands here).             */
+/* -------------------------------------------------------------------------- */
+
+type Confetti = {x: number; y: number; vx: number; vy: number; size: number; color: string; alpha: number};
+type PartyState = {width: number; height: number; pieces: Confetti[]; rng: () => number};
+
+function buildParty(width: number, height: number): PartyState {
+  const rng = mulberry32(0xc0ffee);
+  const pieces: Confetti[] = [];
+  for (let index = 0; index < 90; index++) {
+    pieces.push({
+      x: rng() * width,
+      y: rng() * height,
+      vx: (rng() - 0.5) * 40,
+      vy: 50 + rng() * 130,
+      size: 2 + Math.floor(rng() * 3),
+      color: PARTY_COLORS[Math.floor(rng() * PARTY_COLORS.length)],
+      alpha: 0.55 + rng() * 0.45,
+    });
+  }
+  return {width, height, pieces, rng};
+}
+
+export function PartyOverlay({onDone}: {onDone: () => void}) {
+  const {reduced} = useMotion();
+  const stateRef = useRef<PartyState | null>(null);
+
+  useAutoDone(reduced ? 1600 : 3000, onDone);
+
+  const frame = useCallback((fx: FxFrameContext) => {
+    const {ctx, width, height} = fx;
+    if (width < 2 || height < 2) return;
+    let state = stateRef.current;
+    if (!state || state.width !== width || state.height !== height) {
+      state = buildParty(width, height);
+      stateRef.current = state;
+    }
+    ctx.clearRect(0, 0, width, height);
+    for (const piece of state.pieces) {
+      if (fx.dt > 0 && !fx.reduced) {
+        piece.x += piece.vx * fx.dt;
+        piece.y += piece.vy * fx.dt;
+        if (piece.y > height + 8) {
+          piece.y = -8;
+          piece.x = state.rng() * width;
+          piece.vy = 50 + state.rng() * 130;
+        }
+      }
+      ctx.globalAlpha = piece.alpha;
+      ctx.fillStyle = piece.color;
+      ctx.fillRect(piece.x, piece.y, piece.size, piece.size * 2);
+    }
+    ctx.globalAlpha = 1;
+  }, []);
+
+  return (
+    <motion.div
+      aria-hidden
+      initial={{opacity: 0}}
+      animate={{opacity: 1}}
+      exit={{opacity: 0}}
+      transition={{duration: reduced ? 0.08 : 0.2}}
+      className="pointer-events-none fixed inset-0 z-[90]"
+    >
+      <FxCanvas id="easter-party" frame={frame} maxDpr={2} ambient={false} />
     </motion.div>
   );
 }

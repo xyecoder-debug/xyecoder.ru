@@ -510,6 +510,68 @@ html[data-motion-level='minimal'] .cat-moon {
   transition-duration: 0.01s;
 }
 
+/* 404 kitten: pixel speech bubble, a blink on hover/focus and one jump before
+   the link goes home. */
+.kitten-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.kitten-nose {
+  fill: #f9a8d4;
+}
+
+.kitten-bubble {
+  opacity: 0;
+  transform: translateY(3px) scale(0.94);
+  transform-origin: 100% 100%;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.kitten:hover .kitten-bubble,
+.kitten:focus-visible .kitten-bubble {
+  opacity: 1;
+  transform: none;
+}
+
+.kitten:hover .kitten-eye,
+.kitten:focus-visible .kitten-eye {
+  animation: kitten-blink 1.6s steps(1) infinite;
+}
+
+@keyframes kitten-blink {
+  0%, 44%, 50%, 100% { transform: scaleY(1); }
+  47% { transform: scaleY(0.1); }
+}
+
+@keyframes kitten-jump {
+  0% { transform: translateY(0) scale(1, 1); }
+  28% { transform: translateY(2px) scale(1.06, 0.9); }
+  55% { transform: translateY(-14px) scale(0.97, 1.05); }
+  100% { transform: translateY(-2px) scale(1, 1); }
+}
+
+.kitten.is-jumping .kitten-art {
+  animation: kitten-jump 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.kitten.is-jumping .kitten-bubble {
+  opacity: 0;
+}
+
+html[data-motion-level='minimal'] .kitten:hover .kitten-eye,
+html[data-motion-level='minimal'] .kitten:focus-visible .kitten-eye {
+  animation: none;
+}
+
+html[data-motion-level='minimal'] .kitten-bubble {
+  transition-duration: 0.01s;
+}
+
+html[data-motion-level='minimal'] .kitten.is-jumping .kitten-art {
+  animation: none;
+}
+
 /* Prose dark theme for Thoughts */
 .prose-thoughts {
   --tw-prose-body: rgba(255, 255, 255, 0.7);
@@ -602,6 +664,15 @@ html[data-theme='light'] .prose-thoughts {
 }
 
 /* Lightbox styles removed - handled inline by ThoughtContent component */
+
+@keyframes badge-ping {
+  0%, 100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
 
 [dir="rtl"] .tracking-wider,
 [dir="rtl"] .tracking-widest {
@@ -1260,9 +1331,43 @@ html[data-motion-level='minimal'] .setup-card:hover {
 }
 
 /* ---- Pointer easter eggs ------------------------------------------------
-   Pixel sparks on a background double click. The layer is pointer-transparent
-   and aria-hidden; every node is animated and cleaned up by CSS, never by a
-   per-frame JS loop. */
+   Paw prints behind the pointer and pixel sparks on a background double
+   click. Both layers are pointer-transparent and aria-hidden; every node is
+   animated and cleaned up by CSS, never by a per-frame JS loop. */
+
+.paw-trail {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.paw-print {
+  position: absolute;
+  will-change: opacity;
+}
+
+.paw-print-glyph {
+  display: block;
+  color: var(--ink-3);
+  animation: paw-fade 1.25s ease-out forwards;
+}
+
+@keyframes paw-fade {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  12% {
+    opacity: 0.9;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
 
 .spark-layer {
   position: fixed;
@@ -1340,9 +1445,71 @@ html[data-motion-level='minimal'] .spark-core {
 }
 
 /* ---- Easter egg micro-interactions -------------------------------------
-   Slot-number rolls (and the retained .reveal-text tokens they sit next to)
-   animate transforms only, so nothing reflows; the readable text always stays
-   in the DOM outside the animated, aria-hidden layers. */
+   Heading scatter and slot-number rolls. Both animate transforms only, so
+   nothing reflows; the readable text always stays in the DOM outside the
+   animated, aria-hidden layers. */
+
+/* Double-click a SectionHeading: its token layer tears apart and reassembles.
+   Random per-token offsets come from inline --gx/--gy/--gs/--gd set once by
+   the handler; the keyframes do the rest without per-frame JS. steps(1) keeps
+   the motion choppy and pixel-like instead of a smooth slide. */
+.is-glitching h2 .reveal-text > span {
+  animation: heading-glitch 0.5s steps(1, end) var(--gd, 0ms) both;
+  text-shadow:
+    2px 0 0 var(--signal),
+    -2px 0 0 rgba(244, 114, 182, 0.75);
+  will-change: transform;
+}
+
+@keyframes heading-glitch {
+  0% {
+    transform: translate3d(0, 0, 0) skewX(0);
+    opacity: 1;
+  }
+  12% {
+    transform: translate3d(var(--gx, 3px), var(--gy, -2px), 0) skewX(var(--gs, 4deg));
+    opacity: 0.5;
+  }
+  28% {
+    transform: translate3d(calc(var(--gx, 3px) * -0.7), calc(var(--gy, -2px) * -0.5), 0)
+      skewX(calc(var(--gs, 4deg) * -0.6));
+    opacity: 1;
+  }
+  46% {
+    transform: translate3d(calc(var(--gx, 3px) * 0.8), calc(var(--gy, -2px) * 0.6), 0)
+      skewX(var(--gs, 4deg));
+    opacity: 0.65;
+  }
+  64% {
+    transform: translate3d(calc(var(--gx, 3px) * -0.4), var(--gy, -2px), 0)
+      skewX(calc(var(--gs, 4deg) * 0.4));
+    opacity: 1;
+  }
+  82% {
+    transform: translate3d(calc(var(--gx, 3px) * 0.25), 0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) skewX(0);
+    opacity: 1;
+  }
+}
+
+/* Reduced motion: one soft fade instead of the scatter. */
+html[data-motion-level='minimal'] .is-glitching h2 .reveal-text > span {
+  animation: heading-glitch-fade 0.32s ease both;
+  text-shadow: none;
+  will-change: auto;
+}
+
+@keyframes heading-glitch-fade {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
 
 /* Slot numbers: each digit column keeps its width from an invisible copy of
    the value; the strip rolls inside a one-line window and settles on the real

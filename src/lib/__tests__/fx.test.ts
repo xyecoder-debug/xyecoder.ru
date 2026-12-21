@@ -11,6 +11,7 @@ import {
   stepParticleField,
   type ParticleField,
 } from '@/lib/fx/particles';
+import {MATRIX_GLYPHS, glyphAt} from '@/lib/fx/glyphs';
 
 /** Pull `count` values out of a generator. */
 function take(rng: () => number, count: number): number[] {
@@ -157,6 +158,32 @@ describe('easeInOutCubic', () => {
 
 
 
+
+describe('glyph pools', () => {
+  it('MATRIX_GLYPHS is a non-empty pool of unique strings', () => {
+    expect(MATRIX_GLYPHS.length).toBeGreaterThan(0);
+    for (const glyph of MATRIX_GLYPHS) {
+      expect(typeof glyph).toBe('string');
+      expect(glyph.length).toBeGreaterThan(0);
+    }
+    expect(new Set(MATRIX_GLYPHS).size).toBe(MATRIX_GLYPHS.length);
+  });
+
+
+
+
+  it('glyphAt returns a member of MATRIX_GLYPHS, deterministically', () => {
+    for (const seed of [0, 1, 7, 42, 999]) {
+      expect(glyphAt(seed)).toBe(glyphAt(seed));
+      expect(MATRIX_GLYPHS).toContain(glyphAt(seed));
+    }
+  });
+
+  it('glyphAt covers more than one glyph across seeds', () => {
+    const glyphs = new Set(Array.from({length: 64}, (_, seed) => glyphAt(seed)));
+    expect(glyphs.size).toBeGreaterThan(1);
+  });
+});
 
 describe('createParticleField', () => {
   it('allocates finite typed arrays of the requested length', () => {

@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect, useRef, useState, type CSSProperties} from 'react';
+import {unlockAchievement} from './achievements';
 
 const SPARKS_PER_BURST = 9;
 const BURST_LIFE_MS = 700;
@@ -76,6 +77,7 @@ export function SparkBurst() {
 
   useEffect(() => {
     const pending = timers.current;
+    let fired = false;
 
     function onDoubleClick(event: MouseEvent) {
       const target = event.target;
@@ -87,6 +89,10 @@ export function SparkBurst() {
         setBursts((current) => current.filter((item) => item.id !== burst.id));
       }, BURST_LIFE_MS);
       pending.add(timer);
+      if (!fired) {
+        fired = true;
+        unlockAchievement('spark');
+      }
     }
 
     window.addEventListener('dblclick', onDoubleClick);

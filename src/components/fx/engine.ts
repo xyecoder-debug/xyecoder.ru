@@ -48,8 +48,8 @@ export type FxOptions = {
   onPulse?: () => void;
   /**
    * Whether this effect belongs to the ambient layer (default `true`).
-   * Ambient effects stop when `fxBus` is disabled; non-ambient overlays keep
-   * running.
+   * Ambient effects stop when `fxBus` is disabled; non-ambient overlays such as
+   * the matrix rain keep running.
    */
   ambient?: boolean;
 };
@@ -317,7 +317,7 @@ export function createFx(canvas: HTMLCanvasElement, options: FxOptions): FxContr
   }
 
   function resolveState(): FxState {
-    // Ambient effects obey the global switch; overlay effects do not.
+    // Ambient effects obey the global switch; overlay effects (matrix) do not.
     if (ambient && !fxBus.enabled) return 'off';
     if (!onscreen || !documentVisible) return 'paused';
     if (motion.reduced) return 'static';
