@@ -7,9 +7,13 @@ import {
   ArrowUpRight,
   Cat,
   Check,
+  CloudRain,
   Copy,
   Languages,
   Moon,
+  PartyPopper,
+  Quote,
+  RotateCcw,
   Search,
   Send,
   Sparkles,
@@ -26,6 +30,10 @@ import {EASTER_EGG_IDS, runEasterEgg, type EasterEggId} from '@/components/easte
 
 const EGG_ICONS: Record<EasterEggId, ReactNode> = {
   glitch: <Sparkles size={15} />,
+  reboot: <RotateCcw size={15} />,
+  rain: <CloudRain size={15} />,
+  party: <PartyPopper size={15} />,
+  fortune: <Quote size={15} />,
   credits: <ScrollText size={15} />,
 };
 

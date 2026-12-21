@@ -4,6 +4,7 @@ import {useState, useEffect, useRef} from 'react';
 import {motion} from 'framer-motion';
 import {siteConfig} from '@/config/site';
 import {useMotion} from '@/hooks/use-motion';
+import {PixelKitten} from '@/components/pixel-kitten';
 
 const ASCII_GHOST = `
     .-""""-.
@@ -22,6 +23,8 @@ type Copy = {
   titleSuffix: string;
   kernelSuggestion: string;
   homeLabel: string;
+  kittenLabel: string;
+  kittenMeow: string;
 };
 
 // The root 404 renders outside the locale layout, so no next-intl here: this
@@ -31,11 +34,15 @@ const COPY: Record<Locale, Copy> = {
     titleSuffix: 'process exited with code 1',
     kernelSuggestion: '[  42.071] Kernel suggestion: have you tried the homepage?',
     homeLabel: 'cd ~',
+    kittenLabel: 'Kitten: back home',
+    kittenMeow: 'meow',
   },
   ru: {
     titleSuffix: 'процесс завершился с кодом 1',
     kernelSuggestion: '[  42.071] Подсказка ядра: а главную страницу не пробовали?',
     homeLabel: 'cd ~ # на главную',
+    kittenLabel: 'Котёнок: на главную',
+    kittenMeow: 'мяу',
   },
 };
 
@@ -65,10 +72,12 @@ const LINES: Line[] = [
 
 type Props = {
   homeHref: string;
+  /** Localized kitten strings; the root 404 falls back to the COPY map. */
+  kitten?: {label: string; meow: string};
 };
 
-export function NotFoundTerminal({homeHref}: Props) {
-  const {durationScale, ambientScale} = useMotion();
+export function NotFoundTerminal({homeHref, kitten}: Props) {
+  const {durationScale, ambientScale, reduced} = useMotion();
   const [visibleCount, setVisibleCount] = useState(0);
   const [showGhost, setShowGhost] = useState(false);
   const [pid, setPid] = useState<number | null>(null);
@@ -116,6 +125,12 @@ export function NotFoundTerminal({homeHref}: Props) {
   return (
     <div className="relative z-10 min-h-screen text-white flex flex-col items-center justify-center px-4 py-16">
       <div className="relative w-full max-w-2xl">
+        <PixelKitten
+          href={homeHref}
+          label={kitten?.label ?? copy.kittenLabel}
+          meow={kitten?.meow ?? copy.kittenMeow}
+          reduced={reduced}
+        />
         <div className="rounded-lg border border-white/10 bg-black/60 backdrop-blur-sm overflow-hidden shadow-2xl shadow-red-500/5">
           <div className="flex items-center gap-2 px-4 py-3 border-b border-white/10 bg-white/5">
             <div className="w-3 h-3 rounded-full bg-red-500/80" />
