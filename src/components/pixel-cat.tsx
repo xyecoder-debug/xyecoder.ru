@@ -117,9 +117,15 @@ export function PixelCat({className = ''}: {className?: string}) {
           ))}
         </span>
 
-        <span key={pulse} className="cat-pop block h-[136px] sm:h-[156px] md:h-[168px]">
+        <span key={pulse} className="cat-pop block h-[152px] sm:h-[156px] md:h-[168px]">
           <span className="cat-breathe block h-full">
             <span className={`cat-body block h-full ${stretching && !reduced ? 'cat-stretch' : ''}`}>
+              {/* The PNGs are background-trimmed but not re-centred: the dark
+                  art's visible bbox is x14..258 of 259, i.e. its centre sits
+                  2.5% of the width right of the image centre, so it is shifted
+                  2.5% further left than a plain -50% (the light art is off by
+                  only -0.4%). Percent translate is relative to the image's
+                  own rendered width, so it holds at every breakpoint. */}
               <img
                 src="/cat/cat-dark.png"
                 alt=""
@@ -127,7 +133,7 @@ export function PixelCat({className = ''}: {className?: string}) {
                 width={259}
                 height={190}
                 draggable={false}
-                className="cat-image cat-image-dark absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2 select-none"
+                className="cat-image cat-image-dark absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-[52.5%] select-none"
               />
               <img
                 src="/cat/cat-light.png"
@@ -136,7 +142,7 @@ export function PixelCat({className = ''}: {className?: string}) {
                 width={387}
                 height={264}
                 draggable={false}
-                className="cat-image cat-image-light absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2 select-none"
+                className="cat-image cat-image-light absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-[49.6%] select-none"
               />
             </span>
           </span>
