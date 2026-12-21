@@ -103,7 +103,6 @@ export function MobileMenu({
   const lastDragEndRef = useRef(0);
 
   const isThoughts = pathname.startsWith('/thoughts');
-  const isFeed = pathname.startsWith('/feed');
 
   // A route change should never leave the menu hanging open.
   useEffect(() => {
@@ -147,7 +146,6 @@ export function MobileMenu({
           },
         ]
       : []),
-    {id: 'feed', label: t('feed'), active: isFeed, href: '/feed'},
   ];
 
   // Entry/exit only animate transform (and opacity under minimal motion):

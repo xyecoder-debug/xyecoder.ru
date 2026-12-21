@@ -28,12 +28,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const thoughts = await getAllThoughts(defaultLocale);
 
   entries.push({
-    url: `${SITE_URL}/${defaultLocale}/feed/`,
-    lastModified: new Date(),
-    alternates: {languages: alternateLanguages('/feed')},
-  });
-
-  entries.push({
     url: `${SITE_URL}/${defaultLocale}/thoughts/`,
     lastModified: new Date(),
     alternates: {languages: alternateLanguages('/thoughts')},

@@ -10,7 +10,6 @@ import {Projects} from '@/components/sections/projects';
 import {OpenSource} from '@/components/sections/open-source';
 import {Journey} from '@/components/sections/journey';
 import {Stats} from '@/components/sections/stats';
-import {TelegramFeed} from '@/components/sections/telegram-feed';
 import {Footer} from '@/components/sections/footer';
 import {getThoughtsCount} from '@/lib/thoughts';
 
@@ -70,7 +69,6 @@ export default async function HomePage({params}: Props) {
         <OpenSource locale={locale} />
         <Journey />
         <Stats />
-        <TelegramFeed />
         <Footer />
       </div>
     </main>
