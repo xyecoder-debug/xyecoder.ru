@@ -843,6 +843,10 @@ html[data-theme='light'] .bg-black\/90 {
   background-color: rgba(255, 255, 255, 0.94) !important;
 }
 
+html[data-theme='light'] .bg-black\/95 {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+}
+
 html[data-theme='light'] .bg-\[\#080808\],
 html[data-theme='light'] .bg-\[\#0c0c0c\] {
   background-color: #ffffff !important;
@@ -1651,4 +1655,302 @@ html[data-motion-level='minimal'] .is-glitching h2 .reveal-text > span {
   to {
     transform: translateY(var(--slot-end));
   }
+}
+
+/* ---- Final easter eggs -------------------------------------------------
+   Supercat, purr, the theme hold ring and the hidden amber CRT palette.
+   Everything is additive: existing selectors are untouched. */
+
+/* Konami supercat: a rotating rainbow aura, a pixel rainbow trailing from
+   the tail and a faster float. All of it hangs off the .cat-super class, so
+   the cat's resting look is exactly the same when the beat ends. */
+.cat-super-aura {
+  position: absolute;
+  inset: 8% 12% 6%;
+  z-index: 0;
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, #f87171, #fbbf24, #34d399, #38bdf8, #a78bfa, #f472b6, #f87171);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 46%, #000 60%, transparent 86%);
+  mask-image: radial-gradient(closest-side, transparent 46%, #000 60%, transparent 86%);
+  filter: blur(9px) saturate(1.35);
+  opacity: 0.75;
+  animation: cat-aura-spin 1.4s steps(8) infinite;
+  will-change: transform;
+}
+
+@keyframes cat-aura-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.cat-super-tail {
+  position: absolute;
+  right: 20%;
+  bottom: 32%;
+  width: 6px;
+  height: 6px;
+  background: #f87171;
+  box-shadow:
+    8px -6px 0 #fbbf24,
+    15px -14px 0 #34d399,
+    21px -24px 0 #38bdf8,
+    25px -35px 0 #a78bfa;
+  animation: cat-tail-wag 0.42s steps(2) infinite;
+}
+
+@keyframes cat-tail-wag {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.cat-super .cat-breathe {
+  animation-duration: 1.2s;
+}
+
+.cat-super .cat-image {
+  filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.35));
+}
+
+.cat-super .cat-heart {
+  color: #f472b6;
+}
+
+html[data-motion-level='minimal'] .cat-super-aura {
+  animation: none;
+  opacity: 0.45;
+}
+
+html[data-motion-level='minimal'] .cat-super .cat-breathe {
+  animation-duration: 7s;
+}
+
+/* Purr: a tiny pixel shiver while the cat is held. It shares the breathing
+   element, so the second animation simply wins on transform for the duration. */
+@keyframes cat-purr {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(0.6px, -0.4px, 0) rotate(-0.35deg);
+  }
+  50% {
+    transform: translate3d(-0.5px, 0.3px, 0) rotate(0.3deg);
+  }
+  75% {
+    transform: translate3d(0.4px, 0.5px, 0) rotate(-0.2deg);
+  }
+}
+
+.cat-purr.cat-breathe {
+  animation:
+    cat-breathe 4.6s ease-in-out infinite,
+    cat-purr 160ms linear infinite;
+}
+
+html[data-motion-level='minimal'] .cat-purr.cat-breathe {
+  animation: cat-breathe 7s ease-in-out infinite;
+}
+
+/* Theme toggle hold: a thin ring fades in across the 800 ms press. */
+.theme-hold-ring {
+  opacity: 0;
+  transition: opacity 800ms linear;
+}
+
+.theme-hold-ring.is-holding {
+  opacity: 1;
+}
+
+html[data-motion-level='minimal'] .theme-hold-ring {
+  transition-duration: 0.01s;
+}
+
+/* ---- Amber CRT: the hidden third theme --------------------------------
+   Entered by holding the theme toggle for 800 ms, left the same way. Same
+   remapping strategy as the light theme: design tokens first, then the few
+   literal utilities that cannot read them. Text contrast on #120d04:
+   body 15.9:1, ink-1 16.8:1, ink-2 11.3:1, ink-3 7.8:1, signal 11.6:1,
+   black on amber 12.6:1 - all above WCAG AA. */
+html[data-theme='crt'] {
+  color-scheme: dark;
+
+  --accent-rgb: 251, 191, 36;
+
+  --surface-1: rgba(251, 191, 36, 0.04);
+  --surface-2: rgba(251, 191, 36, 0.06);
+  --surface-3: rgba(251, 191, 36, 0.09);
+  --hairline: rgba(251, 191, 36, 0.16);
+  --hairline-strong: rgba(251, 191, 36, 0.3);
+  --ink-1: #ffedc9;
+  --ink-2: #e0c290;
+  --ink-3: #bda06f;
+  --signal: #fbbf24;
+  --signal-soft: rgba(251, 191, 36, 0.14);
+  --signal-glow: rgba(245, 158, 11, 0.2);
+  --fx-ink: rgba(255, 237, 201, 0.72);
+  --fx-accent: #fbbf24;
+  --fx-accent-soft: rgba(251, 191, 36, 0.14);
+  --fx-grid: rgba(251, 191, 36, 0.12);
+  --fx-surface: rgba(251, 191, 36, 0.035);
+
+  --surface-solid: #171006;
+  --edge-highlight: rgba(251, 191, 36, 0.09);
+  --shadow-soft: 0 24px 60px -44px rgba(0, 0, 0, 0.95);
+  --shadow-float: 0 18px 50px -24px rgba(0, 0, 0, 0.95);
+
+  --background: #120d04;
+  --foreground: #f7e7c6;
+}
+
+html[data-theme='crt'] body {
+  background-color: #120d04;
+  color: #f7e7c6;
+}
+
+html[data-theme='crt'] ::selection {
+  background-color: rgba(251, 191, 36, 0.32);
+  color: #1a1204;
+}
+
+html[data-theme='crt'] .bg-black {
+  background-color: #120d04 !important;
+}
+
+html[data-theme='crt'] .bg-black\/40 {
+  background-color: rgba(18, 13, 4, 0.55) !important;
+}
+
+html[data-theme='crt'] .bg-black\/50 {
+  background-color: rgba(18, 13, 4, 0.72) !important;
+}
+
+html[data-theme='crt'] .bg-black\/60 {
+  background-color: rgba(18, 13, 4, 0.84) !important;
+}
+
+html[data-theme='crt'] .bg-black\/70 {
+  background-color: rgba(18, 13, 4, 0.88) !important;
+}
+
+html[data-theme='crt'] .bg-black\/80,
+html[data-theme='crt'] .bg-black\/90 {
+  background-color: rgba(18, 13, 4, 0.94) !important;
+}
+
+html[data-theme='crt'] .bg-black\/95 {
+  background-color: rgba(18, 13, 4, 0.95) !important;
+}
+
+html[data-theme='crt'] .bg-\[\#080808\],
+html[data-theme='crt'] .bg-\[\#0c0c0c\] {
+  background-color: #171006 !important;
+}
+
+html[data-theme='crt'] .from-\[\#0a0a0a\],
+html[data-theme='crt'] .via-\[\#0a0a0a\]\/70,
+html[data-theme='crt'] .via-\[\#0a0a0a\]\/60 {
+  --tw-gradient-from: #171006 !important;
+  --tw-gradient-via: #171006 !important;
+}
+
+html[data-theme='crt'] .from-black\/60 {
+  --tw-gradient-from: rgba(18, 13, 4, 0.9) !important;
+}
+
+html[data-theme='crt'] .text-white {
+  color: #fff3d8 !important;
+}
+
+html[data-theme='crt'] .border-white\/5,
+html[data-theme='crt'] .border-white\/10 {
+  border-color: rgba(251, 191, 36, 0.15) !important;
+}
+
+html[data-theme='crt'] .border-white\/15,
+html[data-theme='crt'] .border-white\/20,
+html[data-theme='crt'] .border-white\/30,
+html[data-theme='crt'] .border-white\/40 {
+  border-color: rgba(251, 191, 36, 0.28) !important;
+}
+
+html[data-theme='crt'] .border-white\/\[0\.06\],
+html[data-theme='crt'] .border-white\/\[0\.08\],
+html[data-theme='crt'] .border-white\/\[0\.15\] {
+  border-color: rgba(251, 191, 36, 0.12) !important;
+}
+
+html[data-theme='crt'] .bg-white\/5 {
+  background-color: rgba(251, 191, 36, 0.05) !important;
+}
+
+html[data-theme='crt'] .bg-white\/10 {
+  background-color: rgba(251, 191, 36, 0.08) !important;
+}
+
+html[data-theme='crt'] .bg-white\/\[0\.01\],
+html[data-theme='crt'] .bg-white\/\[0\.02\],
+html[data-theme='crt'] .bg-white\/\[0\.03\],
+html[data-theme='crt'] .bg-white\/\[0\.04\],
+html[data-theme='crt'] .bg-white\/\[0\.05\],
+html[data-theme='crt'] .bg-white\/\[0\.06\] {
+  background-color: rgba(251, 191, 36, 0.045) !important;
+}
+
+html[data-theme='crt'] .bg-white\/\[0\.08\],
+html[data-theme='crt'] .bg-white\/\[0\.12\] {
+  background-color: rgba(251, 191, 36, 0.09) !important;
+}
+
+html[data-theme='crt'] .text-brand-400,
+html[data-theme='crt'] .text-brand-300 {
+  color: #fbbf24 !important;
+}
+
+html[data-theme='crt'] [class^='text-brand-400/'],
+html[data-theme='crt'] [class*=' text-brand-400/'] {
+  color: #f59e0b !important;
+}
+
+html[data-theme='crt'] .bg-brand-500 {
+  background-color: #f59e0b !important;
+}
+
+html[data-theme='crt'] [class*='bg-brand-500/'] {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+}
+
+html[data-theme='crt'] [class*='border-brand-4'] {
+  border-color: rgba(251, 191, 36, 0.4) !important;
+}
+
+html[data-theme='crt'] [class*='hover:text-white']:hover {
+  color: #fff3d8 !important;
+}
+
+html[data-theme='crt'] [class*='hover:text-brand-400']:hover,
+html[data-theme='crt'] [class*='hover:text-brand-300']:hover,
+html[data-theme='crt'] .group:hover [class*='group-hover:text-brand-400'],
+html[data-theme='crt'] .group:hover [class*='group-hover:text-brand-300'] {
+  color: #fbbf24 !important;
+}
+
+html[data-theme='crt'] [class*='hover:bg-white']:hover {
+  background-color: rgba(251, 191, 36, 0.07) !important;
+}
+
+html[data-theme='crt'] [class*='hover:border-white']:hover {
+  border-color: rgba(251, 191, 36, 0.32) !important;
+}
+
+html[data-theme='crt'] .prose-thoughts {
+  --tw-prose-links: #fbbf24;
+  --tw-prose-quote-borders: #fbbf24;
+  --tw-prose-code: #fbbf24;
 }

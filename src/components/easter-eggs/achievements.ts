@@ -20,11 +20,28 @@ export const ACHIEVEMENT_IDS = [
   'spark',
   'slots',
   'console',
+  'konami',
+  'theme',
+  'pet',
+  'collector',
 ] as const;
 export type AchievementId = (typeof ACHIEVEMENT_IDS)[number];
 
+/**
+ * Everything the collector badge asks for. `collector` itself is excluded:
+ * it is the reward for the others, so it can never be its own requirement.
+ */
+export const COLLECTABLE_ACHIEVEMENT_IDS: AchievementId[] = ACHIEVEMENT_IDS.filter(
+  (id) => id !== 'collector',
+);
+
 export function isAchievementId(value: unknown): value is AchievementId {
   return typeof value === 'string' && (ACHIEVEMENT_IDS as readonly string[]).includes(value);
+}
+
+/** True once every badge except `collector` is unlocked. */
+export function isCollectorEligible(unlocked: readonly AchievementId[]): boolean {
+  return COLLECTABLE_ACHIEVEMENT_IDS.every((id) => unlocked.includes(id));
 }
 
 /** Read the stored badges; malformed or blocked storage resolves to an empty list. */

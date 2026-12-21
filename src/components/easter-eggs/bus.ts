@@ -8,6 +8,9 @@ import {unlockAchievement} from './achievements';
 
 export const EASTER_EGG_EVENT = 'xyecoder:easter-egg';
 
+/** Fired when the Konami sequence lands: the pixel cat goes super for a beat. */
+export const SUPERCAT_EVENT = 'xyecoder:supercat';
+
 export const EASTER_EGG_IDS = ['glitch', 'reboot', 'rain', 'party', 'fortune', 'credits'] as const;
 export type EasterEggId = (typeof EASTER_EGG_IDS)[number];
 

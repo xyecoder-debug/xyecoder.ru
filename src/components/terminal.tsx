@@ -13,6 +13,12 @@ import {PongGame} from '@/components/terminal-pong';
 import {TerminalFailure} from '@/components/terminal-failure';
 import {MatrixRain} from '@/components/fx/matrix-rain';
 import {isEasterEggId, runEasterEgg} from '@/components/easter-eggs/bus';
+import {
+  ACHIEVEMENT_IDS,
+  isCollectorEligible,
+  readAchievements,
+  unlockAchievement,
+} from '@/components/easter-eggs/achievements';
 
 type TerminalLine = {
   type: 'command' | 'response';
@@ -172,6 +178,7 @@ function TerminalShell({
 export function Terminal({lines, className}: Props) {
   const t = useTranslations('terminal');
   const tTech = useTranslations('tech');
+  const tEgg = useTranslations('easterEggs');
   const {reduced, mode, durationScale, ambientScale, quality} = useMotion();
 
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -479,10 +486,61 @@ export function Terminal({lines, className}: Props) {
             const theme = toggleTheme();
             push(out, 'output', theme === 'light' ? t('themeLight') : t('themeDark'));
           } else {
+            const currentTheme = getTheme();
             push(out, 'output', t('effectsTitle'));
-            push(out, 'muted', `${t('effectsTheme')}: ${t(getTheme() === 'light' ? 'themeLight' : 'themeDark')}`);
+            push(
+              out,
+              'muted',
+              `${t('effectsTheme')}: ${t(
+                currentTheme === 'light' ? 'themeLight' : currentTheme === 'crt' ? 'themeCrt' : 'themeDark',
+              )}`,
+            );
             push(out, 'muted', `${t('effectsMotion')}: ${reduced ? t('effectsReduced') : t('effectsFull')} (${mode})`);
           }
+          break;
+        }
+        case 'achievements': {
+          const unlocked = readAchievements();
+          const eligible = isCollectorEligible(unlocked);
+          // Unlocking the collector badge here is safe: execute runs in an event
+          // handler, and the host's toast listens for the same event.
+          if (eligible) unlockAchievement('collector');
+          const shown =
+            eligible && !unlocked.includes('collector')
+              ? [...unlocked, 'collector' as const]
+              : unlocked;
+          push(
+            out,
+            'node',
+            undefined,
+            <div className="my-2 space-y-2" data-achievements>
+              <p className="text-brand-400/90">
+                {tEgg('achievementTitle')}{' '}
+                <span className="text-white/45">
+                  · {shown.length}/{ACHIEVEMENT_IDS.length}
+                </span>
+              </p>
+              <ul className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
+                {ACHIEVEMENT_IDS.map((id) => {
+                  const has = shown.includes(id);
+                  return (
+                    <li
+                      key={id}
+                      data-achievement={id}
+                      data-unlocked={has ? 'true' : 'false'}
+                      className={`flex items-center gap-1.5 font-mono text-[11px] ${
+                        has ? 'text-brand-300' : 'text-white/30'
+                      }`}
+                    >
+                      <span aria-hidden>{has ? '★' : '☆'}</span>
+                      <span className="truncate">{has ? tEgg(id) : tEgg('locked')}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+              {eligible && <p className="text-brand-300" data-collector-line>{tEgg('collectorLine')}</p>}
+            </div>,
+          );
           break;
         }
         case 'reset': {
@@ -521,7 +579,7 @@ export function Terminal({lines, className}: Props) {
       if (out.length > 0) setEntries((current) => [...current, ...out]);
       setCommandHistory((current) => [...current, value]);
     },
-    [push, reduced, mode, quality, t, tTech],
+    [push, reduced, mode, quality, t, tEgg, tTech],
   );
 
   const submit = useCallback(() => {

@@ -5,19 +5,9 @@ import {AnimatePresence, motion} from 'framer-motion';
 import {useTranslations} from 'next-intl';
 import {useMotion} from '@/hooks/use-motion';
 import {fxBus} from '@/components/fx';
-
-const KONAMI = [
-  'ArrowUp',
-  'ArrowUp',
-  'ArrowDown',
-  'ArrowDown',
-  'ArrowLeft',
-  'ArrowRight',
-  'ArrowLeft',
-  'ArrowRight',
-  'b',
-  'a',
-];
+import {unlockAchievement} from '@/components/easter-eggs/achievements';
+import {SUPERCAT_EVENT} from '@/components/easter-eggs/bus';
+import {KONAMI_LENGTH, advanceKonami} from '@/lib/konami';
 
 export function SiteEffects() {
   const t = useTranslations('terminal');
@@ -29,23 +19,20 @@ export function SiteEffects() {
     let index = 0;
 
     function onKeyDown(event: KeyboardEvent) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
         return;
       }
-      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-      if (key === KONAMI[index]) {
-        index += 1;
-        if (index === KONAMI.length) {
-          index = 0;
-          window.dispatchEvent(new CustomEvent<string>('xyecoder:easter-egg', {detail: 'party'}));
-          setToast(true);
-          if (timerRef.current) clearTimeout(timerRef.current);
-          timerRef.current = setTimeout(() => setToast(false), 3200);
-        }
-      } else {
-        index = key === KONAMI[0] ? 1 : 0;
-      }
+      index = advanceKonami(index, event.key);
+      if (index < KONAMI_LENGTH) return;
+      index = 0;
+      unlockAchievement('konami');
+      window.dispatchEvent(new CustomEvent(SUPERCAT_EVENT));
+      window.dispatchEvent(new CustomEvent<string>('xyecoder:easter-egg', {detail: 'party'}));
+      setToast(true);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => setToast(false), 3200);
     }
 
     window.addEventListener('keydown', onKeyDown);
