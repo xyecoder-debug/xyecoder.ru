@@ -9,6 +9,8 @@ import {techStack} from '@/config/tech-stack';
 import {projects} from '@/lib/data';
 import {getTheme, toggleTheme} from '@/lib/effects';
 import {SnakeGame} from '@/components/terminal-snake';
+import {PongGame} from '@/components/terminal-pong';
+import {TerminalFailure} from '@/components/terminal-failure';
 import {MatrixRain} from '@/components/fx/matrix-rain';
 import {isEasterEggId, runEasterEgg} from '@/components/easter-eggs/bus';
 
@@ -42,6 +44,7 @@ const COMMANDS = [
   'secret',
   'cat',
   'snake',
+  'pong',
   'fx',
   'effects',
   'reset',
@@ -71,6 +74,24 @@ const TRAIN_ART = String.raw`      ====        ________
   |      |  |    H  |__|     |___|_|_|_|_|_|
   |______|__|____H__________|
         (O)   (O)   (O)   (O)`;
+
+const SANDWICH_ART = String.raw`  ▄▄▄▄▄▄▄▄▄▄▄▄
+ █            █
+ █ ░░░░░░░░░░ █
+ █ ▒▒▒▒▒▒▒▒▒▒ █
+ █ ▓▓▓▓▓▓▓▓▓▓ █
+ █            █
+  ▀▀▀▀▀▀▀▀▀▀▀▀`;
+
+const COFFEE_ART = String.raw`      ( (
+       ) )
+    ┌────────┐
+    │        │]
+    │        │
+    └────────┘
+     ────────`;
+
+const KONAMI_ART = '↑ ↑ ↓ ↓ ← → ← → B A';
 
 function TerminalShell({
   children,
@@ -161,7 +182,8 @@ export function Terminal({lines, className}: Props) {
   const [input, setInput] = useState('');
   const [commandHistory, setCommandHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState<number | null>(null);
-  const [snakeActive, setSnakeActive] = useState(false);
+  const [activeGame, setActiveGame] = useState<'snake' | 'pong' | null>(null);
+  const [failureOpen, setFailureOpen] = useState(false);
   const [matrixOpen, setMatrixOpen] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -199,7 +221,8 @@ export function Terminal({lines, className}: Props) {
     setInput('');
     setCommandHistory([]);
     setHistoryIndex(null);
-    setSnakeActive(false);
+    setActiveGame(null);
+    setFailureOpen(false);
     setMatrixOpen(false);
     matrixDone.current = false;
     setProgress(0);
@@ -212,8 +235,30 @@ export function Terminal({lines, className}: Props) {
 
   useEffect(() => {
     const el = containerRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [entries, input, progress, snakeActive, matrixOpen]);
+    if (!el) return;
+    if (activeGame) {
+      const game = el.querySelector<HTMLElement>('[data-terminal-game]');
+      if (game) {
+        el.scrollTop = Math.max(0, game.offsetTop - 8);
+        return;
+      }
+    }
+    el.scrollTop = el.scrollHeight;
+  }, [entries, input, progress, activeGame, matrixOpen]);
+
+  // A game unmounts the prompt; when it exits, hand focus back to the input
+  // (history and the draft stay untouched because they live above the game).
+  const gameWasActive = useRef(false);
+  useEffect(() => {
+    if (activeGame) {
+      gameWasActive.current = true;
+      return;
+    }
+    if (gameWasActive.current) {
+      gameWasActive.current = false;
+      inputRef.current?.focus({preventScroll: true});
+    }
+  }, [activeGame]);
 
   const push = useCallback(
     (target: Entry[], kind: Entry['kind'], text?: string, node?: ReactNode) => {
@@ -352,7 +397,54 @@ export function Terminal({lines, className}: Props) {
           break;
         }
         case 'snake': {
-          setSnakeActive(true);
+          setActiveGame('snake');
+          break;
+        }
+        case 'pong': {
+          setActiveGame('pong');
+          break;
+        }
+        case 'sudo': {
+          if (args.join(' ').toLowerCase() === 'make me a sandwich') {
+            push(out, 'node', undefined, (
+              <pre className="my-1 overflow-x-auto text-[10px] leading-tight text-brand-400/90 sm:text-xs">{SANDWICH_ART}</pre>
+            ));
+            push(out, 'muted', t('sandwichGranted'));
+          } else {
+            push(out, 'error', t('sudoDenied'));
+            push(out, 'muted', t('sudoHint'));
+          }
+          break;
+        }
+        case '42': {
+          push(out, 'output', t('answer42'));
+          push(out, 'muted', t('answer42b'));
+          break;
+        }
+        case 'coffee': {
+          push(out, 'node', undefined, (
+            <pre className="my-1 text-brand-400/80">{COFFEE_ART}</pre>
+          ));
+          push(out, 'muted', t('coffeeCaption'));
+          break;
+        }
+        case 'rm': {
+          const flags = args.filter((arg) => arg.startsWith('-')).join('');
+          const targets = args.filter((arg) => !arg.startsWith('-'));
+          // The joke is a UI overlay; no filesystem call exists anywhere here.
+          if (targets[0] === '/' && flags.includes('r') && flags.includes('f')) {
+            setFailureOpen(true);
+          } else {
+            push(out, 'error', t('rmDenied'));
+            push(out, 'muted', t('rmHint'));
+          }
+          break;
+        }
+        case 'konami': {
+          push(out, 'node', undefined, (
+            <pre className="my-1 text-brand-400/80">{KONAMI_ART}</pre>
+          ));
+          push(out, 'muted', t('konamiHint'));
           break;
         }
         case 'fx': {
@@ -498,6 +590,22 @@ export function Terminal({lines, className}: Props) {
     setEntries((current) => [...current, {id: nextId(), kind: 'muted', text: t('matrixDone')}]);
   };
 
+  const exitGame = useCallback(
+    (game: 'snake' | 'pong') => {
+      setActiveGame(null);
+      setEntries((current) => [
+        ...current,
+        {id: nextId(), kind: 'muted', text: t(game === 'snake' ? 'snakeExit' : 'pongExit')},
+      ]);
+    },
+    [nextId, t],
+  );
+
+  const closeFailure = useCallback(() => {
+    setFailureOpen(false);
+    setEntries((current) => [...current, {id: nextId(), kind: 'muted', text: t('crashSurvived')}]);
+  }, [nextId, t]);
+
   return (
     <div className={`w-full max-w-2xl mx-auto ${className ?? ''}`}>
       <TerminalShell
@@ -557,16 +665,10 @@ export function Terminal({lines, className}: Props) {
           </motion.div>
         ))}
 
-        {snakeActive && (
-          <SnakeGame
-            onExit={() => {
-              setSnakeActive(false);
-              setEntries((current) => [...current, {id: nextId(), kind: 'muted', text: t('snakeExit')}]);
-            }}
-          />
-        )}
+        {activeGame === 'snake' && <SnakeGame onExit={() => exitGame('snake')} />}
+        {activeGame === 'pong' && <PongGame onExit={() => exitGame('pong')} />}
 
-        {booted && !snakeActive && (
+        {booted && !activeGame && (
           <div className="flex items-center gap-2">
             <span className="text-brand-400">$</span>
             <input
@@ -592,6 +694,7 @@ export function Terminal({lines, className}: Props) {
       </TerminalShell>
 
       {matrixOpen && <MatrixRain onClose={closeMatrix} label={t('matrixOverlay')} />}
+      {failureOpen && <TerminalFailure onClose={closeFailure} />}
     </div>
   );
 }
