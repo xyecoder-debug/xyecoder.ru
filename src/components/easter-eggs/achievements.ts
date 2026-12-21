@@ -6,7 +6,16 @@
 export const ACHIEVEMENTS_KEY = 'xyecoder-achievements';
 export const ACHIEVEMENT_EVENT = 'xyecoder:achievement';
 
-export const ACHIEVEMENT_IDS = ['glitch', 'reboot', 'rain', 'party', 'fortune', 'credits', 'logo'] as const;
+export const ACHIEVEMENT_IDS = [
+  'glitch',
+  'reboot',
+  'rain',
+  'party',
+  'fortune',
+  'credits',
+  'logo',
+  'sleep',
+] as const;
 export type AchievementId = (typeof ACHIEVEMENT_IDS)[number];
 
 export function isAchievementId(value: unknown): value is AchievementId {
