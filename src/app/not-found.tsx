@@ -4,6 +4,7 @@ import {NotFoundTerminal} from '@/components/not-found-terminal';
 import {MotionSync} from '@/components/motion-sync';
 import {GlobalBackground} from '@/components/fx';
 import {MOTION_INIT_SCRIPT} from '@/lib/motion';
+import {THEME_INIT_SCRIPT} from '@/lib/effects';
 import '@/app/globals.css';
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export default function RootNotFound() {
       <body className="antialiased bg-black font-sans">
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var d=document.documentElement;localStorage.removeItem('xyecoder-crt');if(localStorage.getItem('xyecoder-theme')==='light')d.dataset.theme='light';}catch(e){}})();`,
+            __html: THEME_INIT_SCRIPT,
           }}
         />
         <script dangerouslySetInnerHTML={{__html: MOTION_INIT_SCRIPT}} />

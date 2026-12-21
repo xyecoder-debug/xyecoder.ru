@@ -5,6 +5,7 @@ import {useTranslations} from 'next-intl';
 import {useMotion} from '@/hooks/use-motion';
 import {useIdleSleep} from '@/hooks/use-idle-sleep';
 import {unlockAchievement} from '@/components/easter-eggs/achievements';
+import {SUPERCAT_EVENT} from '@/components/easter-eggs/bus';
 import {CatSleepSky} from '@/components/cat-sleep-sky';
 
 const Z_SPAWN_MS = 1000;
@@ -14,6 +15,13 @@ const Z_LIFE_MS = 2700;
 const LOOK_RANGE_PX = 130;
 const LOOK_MAX_X = 3;
 const LOOK_MAX_Y = 2;
+// A press that lasts this long is a pet, not a click.
+const PET_HOLD_MS = 600;
+const PET_FOUNTAIN_MS = 240;
+const PET_FOUNTAIN_MAX = 8;
+// The Konami supercat: a fixed beat, shorter when motion is reduced.
+const SUPER_MS = 4000;
+const SUPER_REDUCED_MS = 1400;
 
 type Heart = {id: number; slot: number};
 type ZGlyph = {id: number};
@@ -60,7 +68,8 @@ function PixelHeart() {
 // otherwise untouched: white cat for the dark theme, black cat for the light one.
 // It breathes, streams Zzz and pops pixel hearts on click; after a minute
 // without any interaction it also falls asleep (closed eyes, a dim starry sky)
-// and stretches awake on the next event.
+// and stretches awake on the next event. Holding it pets it; the Konami code
+// turns it into a briefly super version without touching its resting look.
 export function PixelCat({className = ''}: {className?: string}) {
   const t = useTranslations('terminal');
   const {reduced} = useMotion();
@@ -68,9 +77,16 @@ export function PixelCat({className = ''}: {className?: string}) {
   const [pulse, setPulse] = useState(0);
   const [hearts, setHearts] = useState<Heart[]>([]);
   const [zs, setZs] = useState<ZGlyph[]>([]);
+  const [superCat, setSuperCat] = useState(false);
+  const [petting, setPetting] = useState(false);
   const nextId = useRef(0);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const catRef = useRef<HTMLDivElement>(null);
+  const superTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const petTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const petFountain = useRef<ReturnType<typeof setInterval> | null>(null);
+  // A completed pet ends with a click on release; that click must not pop.
+  const petted = useRef(false);
 
   const later = useCallback((callback: () => void, delay: number) => {
     const timer = setTimeout(() => {
@@ -122,6 +138,31 @@ export function PixelCat({className = ''}: {className?: string}) {
   useEffect(() => {
     if (asleep) unlockAchievement('sleep');
   }, [asleep]);
+
+  // Konami supercat: rainbow aura, faster float and a heart burst, then it
+  // settles back to the resting look. Reduced motion keeps a short glow only.
+  useEffect(() => {
+    function onSuper() {
+      if (superTimer.current) clearTimeout(superTimer.current);
+      setSuperCat(true);
+      if (!reduced) {
+        pop();
+        for (let step = 1; step <= 4; step++) later(() => pop(), step * 260);
+      }
+      superTimer.current = setTimeout(() => {
+        superTimer.current = null;
+        setSuperCat(false);
+      }, reduced ? SUPER_REDUCED_MS : SUPER_MS);
+    }
+    window.addEventListener(SUPERCAT_EVENT, onSuper);
+    return () => {
+      window.removeEventListener(SUPERCAT_EVENT, onSuper);
+      if (superTimer.current) {
+        clearTimeout(superTimer.current);
+        superTimer.current = null;
+      }
+    };
+  }, [reduced, pop, later]);
 
   // Pupils follow a fine pointer with a small clamped offset written straight
   // to CSS variables: no React render per move, just one rAF that coalesces
@@ -191,21 +232,87 @@ export function PixelCat({className = ''}: {className?: string}) {
     };
   }, [asleep]);
 
+  // Petting: a 600 ms press starts the purr and a small heart fountain; any
+  // release, leave or cancel stops it. A sleeping cat is not petted - the press
+  // simply wakes it (the idle hook listens), so the next hold works.
+  const stopPet = useCallback(() => {
+    if (petTimer.current) {
+      clearTimeout(petTimer.current);
+      petTimer.current = null;
+    }
+    if (petFountain.current) {
+      clearInterval(petFountain.current);
+      petFountain.current = null;
+    }
+    setPetting(false);
+  }, []);
+
+  const startPet = useCallback(
+    (event: React.PointerEvent<HTMLButtonElement>) => {
+      if (asleep) return;
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      petted.current = false;
+      if (petTimer.current) clearTimeout(petTimer.current);
+      petTimer.current = setTimeout(() => {
+        petTimer.current = null;
+        petted.current = true;
+        setPetting(true);
+        unlockAchievement('pet');
+        pop();
+        if (reduced) return;
+        let ticks = 0;
+        petFountain.current = setInterval(() => {
+          pop();
+          ticks += 1;
+          if (ticks >= PET_FOUNTAIN_MAX && petFountain.current) {
+            clearInterval(petFountain.current);
+            petFountain.current = null;
+          }
+        }, PET_FOUNTAIN_MS);
+      }, PET_HOLD_MS);
+    },
+    [asleep, pop, reduced],
+  );
+
   useEffect(() => {
     const pending = timers.current;
     return () => {
       for (const timer of pending) clearTimeout(timer);
+      if (petTimer.current) clearTimeout(petTimer.current);
+      if (petFountain.current) clearInterval(petFountain.current);
     };
   }, []);
 
   return (
-    <div ref={catRef} className={`cat-sleep relative ${asleep ? 'cat-asleep' : ''} ${className}`}>
+    <div
+      ref={catRef}
+      className={`cat-sleep relative ${asleep ? 'cat-asleep' : ''} ${superCat ? 'cat-super' : ''} ${className}`}
+    >
       <button
         type="button"
-        onClick={pop}
-        aria-label={asleep ? t('catSleepLabel') : t('catLabel')}
-        className="relative block w-full cursor-pointer rounded-2xl outline-none transition-transform duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-brand-400/40 active:translate-y-0"
+        onClick={() => {
+          if (petted.current) {
+            petted.current = false;
+            return;
+          }
+          pop();
+        }}
+        onPointerDown={startPet}
+        onPointerUp={stopPet}
+        onPointerLeave={stopPet}
+        onPointerCancel={stopPet}
+        onBlur={stopPet}
+        onContextMenu={(event) => event.preventDefault()}
+        aria-label={petting ? t('catPurrLabel') : asleep ? t('catSleepLabel') : t('catLabel')}
+        className="relative block w-full cursor-pointer touch-manipulation select-none rounded-2xl outline-none transition-transform duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-brand-400/40 active:translate-y-0"
       >
+        {superCat && (
+          <>
+            <span aria-hidden className="cat-super-aura pointer-events-none" />
+            {!reduced && <span aria-hidden className="cat-super-tail pointer-events-none" />}
+          </>
+        )}
+
         <span aria-hidden className="cat-zzz-layer pointer-events-none">
           {reduced ? (
             <span className="cat-zzz-static">z z Z</span>
@@ -219,7 +326,7 @@ export function PixelCat({className = ''}: {className?: string}) {
         </span>
 
         <span key={pulse} className="cat-pop block h-[136px] sm:h-[156px] md:h-[168px]">
-          <span className="cat-breathe block h-full">
+          <span className={`cat-breathe block h-full ${petting ? 'cat-purr' : ''}`}>
             <span className={`cat-body block h-full ${stretching && !reduced ? 'cat-stretch' : ''}`}>
               <img
                 src="/cat/cat-dark.png"

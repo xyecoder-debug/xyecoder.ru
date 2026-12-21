@@ -20,6 +20,7 @@ import {CommandPalette} from '@/components/command-palette';
 import {MotionSync} from '@/components/motion-sync';
 import {GlobalBackground} from '@/components/fx';
 import {MOTION_INIT_SCRIPT} from '@/lib/motion';
+import {THEME_INIT_SCRIPT} from '@/lib/effects';
 import NextTopLoader from 'nextjs-toploader';
 import {siteConfig} from '@/config/site';
 import '@/app/globals.css';
@@ -115,7 +116,7 @@ export default async function LocaleLayout({children, params}: Props) {
       <body className="min-h-screen font-sans antialiased">
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var d=document.documentElement;localStorage.removeItem('xyecoder-crt');if(localStorage.getItem('xyecoder-theme')==='light')d.dataset.theme='light';}catch(e){}})();`,
+            __html: THEME_INIT_SCRIPT,
           }}
         />
         <script dangerouslySetInnerHTML={{__html: MOTION_INIT_SCRIPT}} />
