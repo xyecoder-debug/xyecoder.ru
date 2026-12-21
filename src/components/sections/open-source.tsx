@@ -4,6 +4,7 @@ import {githubData} from '@/data/github';
 import {publicRepoCount} from '@/lib/data';
 import {formatShortDate} from '@/lib/format';
 import {SectionHeading} from '@/components/ui/section-heading';
+import {SlotNumber} from '@/components/ui/slot-number';
 
 export async function OpenSource({locale}: {locale: string}) {
   const t = await getTranslations({locale, namespace: 'openSource'});
@@ -42,7 +43,7 @@ export async function OpenSource({locale}: {locale: string}) {
               {figures.map((figure, i) => (
                 <div key={figure.label} className={i > 0 ? 'border-s border-hairline py-4 ps-4' : 'py-4'}>
                   <p className="numeral text-3xl leading-none text-ink-1 md:text-4xl">
-                    {String(figure.value).padStart(2, '0')}
+                    <SlotNumber value={String(figure.value).padStart(2, '0')} label={figure.label} />
                   </p>
                   <p className="mt-1.5 font-mono text-[10px] uppercase leading-relaxed tracking-[0.14em] text-ink-3">
                     {figure.label}

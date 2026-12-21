@@ -7,6 +7,7 @@ import {Flame} from 'lucide-react';
 import {useCountUp} from '@/hooks/use-count-up';
 import {AnimatedReveal} from '@/components/ui/animated-reveal';
 import {StatCard} from '@/components/ui/stat-card';
+import {SlotNumber} from '@/components/ui/slot-number';
 import {EmberShower, useEmberShower} from '@/components/ui/ember-shower';
 import {useMotion} from '@/hooks/use-motion';
 
@@ -64,7 +65,9 @@ export function GitHubStreak({streak, contributions}: GitHubStreakProps) {
           <FlameIcon intensity={intensity} onHover={trigger} />
         </div>
 
-        <p className="numeral text-3xl font-bold leading-none text-brand-400">{count}</p>
+        <p className="numeral text-3xl font-bold leading-none text-brand-400">
+          <SlotNumber value={String(count)} label={t('streakLabel')} />
+        </p>
         <p className="mt-1 font-mono text-[11px] tracking-[0.04em] text-white/60">{t('streakDays', {count: streak})}</p>
 
         <div className="mt-auto pt-3">

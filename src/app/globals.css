@@ -1398,3 +1398,113 @@ html[data-motion-level='minimal'] .setup-card:hover {
   outline: 2px solid var(--signal);
   outline-offset: 3px;
 }
+
+/* ---- Easter egg micro-interactions -------------------------------------
+   Heading scatter and slot-number rolls. Both animate transforms only, so
+   nothing reflows; the readable text always stays in the DOM outside the
+   animated, aria-hidden layers. */
+
+/* Double-click a SectionHeading: its token layer tears apart and reassembles.
+   Random per-token offsets come from inline --gx/--gy/--gs/--gd set once by
+   the handler; the keyframes do the rest without per-frame JS. steps(1) keeps
+   the motion choppy and pixel-like instead of a smooth slide. */
+.is-glitching h2 .reveal-text > span {
+  animation: heading-glitch 0.5s steps(1, end) var(--gd, 0ms) both;
+  text-shadow:
+    2px 0 0 var(--signal),
+    -2px 0 0 rgba(244, 114, 182, 0.75);
+  will-change: transform;
+}
+
+@keyframes heading-glitch {
+  0% {
+    transform: translate3d(0, 0, 0) skewX(0);
+    opacity: 1;
+  }
+  12% {
+    transform: translate3d(var(--gx, 3px), var(--gy, -2px), 0) skewX(var(--gs, 4deg));
+    opacity: 0.5;
+  }
+  28% {
+    transform: translate3d(calc(var(--gx, 3px) * -0.7), calc(var(--gy, -2px) * -0.5), 0)
+      skewX(calc(var(--gs, 4deg) * -0.6));
+    opacity: 1;
+  }
+  46% {
+    transform: translate3d(calc(var(--gx, 3px) * 0.8), calc(var(--gy, -2px) * 0.6), 0)
+      skewX(var(--gs, 4deg));
+    opacity: 0.65;
+  }
+  64% {
+    transform: translate3d(calc(var(--gx, 3px) * -0.4), var(--gy, -2px), 0)
+      skewX(calc(var(--gs, 4deg) * 0.4));
+    opacity: 1;
+  }
+  82% {
+    transform: translate3d(calc(var(--gx, 3px) * 0.25), 0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) skewX(0);
+    opacity: 1;
+  }
+}
+
+/* Reduced motion: one soft fade instead of the scatter. */
+html[data-motion-level='minimal'] .is-glitching h2 .reveal-text > span {
+  animation: heading-glitch-fade 0.32s ease both;
+  text-shadow: none;
+  will-change: auto;
+}
+
+@keyframes heading-glitch-fade {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Slot numbers: each digit column keeps its width from an invisible copy of
+   the value; the strip rolls inside a one-line window and settles on the real
+   digit. The strip is aria-hidden, the value is read from the sr-only span. */
+.slot-digit {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.slot-window {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1em;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.slot-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: slot-roll var(--slot-duration, 560ms) cubic-bezier(0.16, 0.84, 0.22, 1)
+    var(--slot-delay, 0ms) both;
+  will-change: transform;
+}
+
+.slot-strip-digit {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+@keyframes slot-roll {
+  from {
+    transform: translateY(calc(var(--slot-end) - 10em));
+  }
+  to {
+    transform: translateY(var(--slot-end));
+  }
+}

@@ -7,6 +7,7 @@ import {useCountUp} from '@/hooks/use-count-up';
 import {AnimatedReveal} from '@/components/ui/animated-reveal';
 import {StatCard} from '@/components/ui/stat-card';
 import {ChartTooltip} from '@/components/ui/chart-tooltip';
+import {SlotNumber} from '@/components/ui/slot-number';
 import {formatCompact, formatShortDate, formatWeekdayDate} from '@/lib/format';
 import {useMotion} from '@/hooks/use-motion';
 
@@ -114,7 +115,7 @@ export function ContributionChart({days}: {days: Day[]}) {
 
         <div className="mb-2 flex items-baseline gap-1">
           <span className="text-3xl font-bold text-brand-400 font-mono tabular-nums">
-            {count.toLocaleString(locale)}
+            <SlotNumber value={count.toLocaleString(locale)} label={t('activityLabel')} />
           </span>
           <span className="text-sm text-white/60">{t('activityTotal', {count: recentTotal})}</span>
         </div>

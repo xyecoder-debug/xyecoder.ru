@@ -6,6 +6,7 @@ import {Users, FolderGit2, UserPlus} from 'lucide-react';
 import {useCountUp} from '@/hooks/use-count-up';
 import {AnimatedReveal} from '@/components/ui/animated-reveal';
 import {StatCard} from '@/components/ui/stat-card';
+import {SlotNumber} from '@/components/ui/slot-number';
 
 type Props = {
   publicRepos: number;
@@ -19,7 +20,9 @@ function Metric({icon, value, label}: {icon: React.ReactNode; value: number; lab
     <div ref={ref} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
       <span className="text-brand-400/80">{icon}</span>
       <div>
-        <p className="numeral text-xl font-semibold leading-none text-white">{count}</p>
+        <p className="numeral text-xl font-semibold leading-none text-white">
+          <SlotNumber value={String(count)} label={label} />
+        </p>
         <p className="mt-1 font-mono text-[11px] tracking-[0.04em] text-white/45">{label}</p>
       </div>
     </div>

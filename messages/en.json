@@ -300,6 +300,8 @@
     "credits": "credits",
     "logo": "logo eyes",
     "sleep": "sleepy cat",
+    "slots": "slot machine",
+    "console": "console cat",
     "locked": "???",
     "achievementTitle": "Achievements",
     "unlocked": "Achievement: {name}",
@@ -326,5 +328,18 @@
     "creditLine5": "cat · pixel cat, still purring",
     "creditLine6": "made for people who read the source",
     "creditLine7": "thanks for scrolling · 2026"
+  },
+  "consoleGreeting": {
+    "tagline": "developer · pixel fonts · one continuous canvas",
+    "commandsTitle": "secret commands:",
+    "cmdHelp": "this list",
+    "cmdCat": "the cat, again",
+    "cmdMatrix": "digital rain",
+    "cmdTheme": "light / dark",
+    "cmdParty": "confetti",
+    "cmdFortune": "a fortune",
+    "cmdGlitch": "glitch the logo",
+    "cmdCredits": "credits",
+    "hint": "hidden in the terminal: cat · snake · secret"
   }
 }

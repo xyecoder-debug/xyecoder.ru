@@ -11,6 +11,7 @@ import {ContextMenu} from '@/components/context-menu';
 import {EasterEggSettings} from '@/components/easter-egg-settings';
 import {EasterEggHost} from '@/components/easter-eggs/host';
 import {SiteEffects} from '@/components/site-effects';
+import {ConsoleGreeting} from '@/components/console-greeting';
 import {SpotlightTracker} from '@/components/spotlight-tracker';
 import {PageTransition} from '@/components/page-transition';
 import {CommandPalette} from '@/components/command-palette';
@@ -136,6 +137,7 @@ export default async function LocaleLayout({children, params}: Props) {
             <CommandPalette />
             <SpotlightTracker />
             <SiteEffects />
+            <ConsoleGreeting />
             <EasterEggHost />
           </NextIntlClientProvider>
         </NuqsAdapter>

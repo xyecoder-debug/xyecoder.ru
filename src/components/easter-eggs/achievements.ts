@@ -15,6 +15,8 @@ export const ACHIEVEMENT_IDS = [
   'credits',
   'logo',
   'sleep',
+  'slots',
+  'console',
 ] as const;
 export type AchievementId = (typeof ACHIEVEMENT_IDS)[number];
 
