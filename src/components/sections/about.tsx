@@ -65,7 +65,7 @@ export function About() {
           <aside className="lg:col-span-5">
             <div className="flex flex-col gap-5 border-t border-white/10 pt-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-1 xl:pl-10">
               <AnimatedReveal variant="scale" delay={0.05}>
-                <div className="relative mx-auto w-[180px] sm:w-[210px] xl:w-[232px]">
+                <div className="relative mx-auto w-[200px] sm:w-[210px] xl:w-[232px]">
                   <PixelCat />
                 </div>
               </AnimatedReveal>
