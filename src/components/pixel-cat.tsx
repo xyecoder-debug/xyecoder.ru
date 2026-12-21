@@ -80,7 +80,8 @@ export function PixelCat({className = ''}: {className?: string}) {
 
   // One Z every second; each lives 2.7s, so three letters with different phases
   // always drift at once. Reduced motion keeps the same stream but CSS swaps
-  // the flight for a calm opacity fade (see .cat-z under data-motion-level).
+  // the flight for a calm slow drift-and-fade, each letter in its own slot
+  // (see .cat-z under data-motion-level).
   useEffect(() => {
     function spawn() {
       const id = nextId.current++;
@@ -111,7 +112,11 @@ export function PixelCat({className = ''}: {className?: string}) {
       >
         <span aria-hidden className="cat-zzz-layer pointer-events-none">
           {zs.map((z) => (
-            <span key={z.id} className="cat-z">
+            <span
+              key={z.id}
+              className="cat-z"
+              style={{'--z-slot': z.id % 3} as CSSProperties}
+            >
               z
             </span>
           ))}
