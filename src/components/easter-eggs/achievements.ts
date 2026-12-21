@@ -18,6 +18,8 @@ export const ACHIEVEMENT_IDS = [
   'paw',
   'gaze',
   'spark',
+  'slots',
+  'console',
 ] as const;
 export type AchievementId = (typeof ACHIEVEMENT_IDS)[number];
 
