@@ -11,7 +11,6 @@ const Z_LIFE_MS = 2700;
 
 type Heart = {id: number; slot: number};
 type ZGlyph = {id: number};
-type Eyelid = {left: string; top: string; width: string; height: string};
 
 const HEART_SLOTS = [
   {x: -32, y: 2},
@@ -20,21 +19,6 @@ const HEART_SLOTS = [
   {x: 30, y: -4},
   {x: -44, y: -16},
 ];
-
-// Eye holes measured on each source image (the cat is a one-colour silhouette
-// with semi-transparent eye slits). The overlay box mirrors the image geometry,
-// so these percentages stay glued to the eyes at every rendered size. Each eye
-// holds a static pupil and a body-coloured lid that unrolls over it when asleep.
-const EYELIDS: Record<'dark' | 'light', [Eyelid, Eyelid]> = {
-  dark: [
-    {left: '55.2%', top: '60%', width: '12.4%', height: '7.4%'},
-    {left: '78%', top: '60%', width: '11.6%', height: '7.4%'},
-  ],
-  light: [
-    {left: '51.7%', top: '61.7%', width: '11.9%', height: '9.1%'},
-    {left: '73.9%', top: '61.7%', width: '11.9%', height: '9.1%'},
-  ],
-};
 
 function PixelHeart() {
   return (
@@ -54,8 +38,8 @@ function PixelHeart() {
 // The mascot is the two supplied pixel-cat images, background-trimmed but
 // otherwise untouched: white cat for the dark theme, black cat for the light one.
 // It breathes, streams Zzz and pops pixel hearts on click; after a minute
-// without any interaction it also falls asleep (eyes fully closed under the
-// eyelids, a dim starry sky) and stretches awake on the next event.
+// without any interaction it also falls asleep (a dim starry sky) and stretches
+// awake on the next event.
 export function PixelCat({className = ''}: {className?: string}) {
   const t = useTranslations('terminal');
   const {reduced} = useMotion();
@@ -154,29 +138,6 @@ export function PixelCat({className = ''}: {className?: string}) {
                 draggable={false}
                 className="cat-image cat-image-light absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2 select-none"
               />
-
-              <span
-                aria-hidden
-                className="cat-eyes cat-eyes-dark absolute bottom-0 left-1/2 aspect-[259/190] h-full -translate-x-1/2"
-              >
-                {EYELIDS.dark.map((eye, index) => (
-                  <span key={index} className="cat-eye" style={eye}>
-                    <span className="cat-pupil" />
-                    <span className="cat-eyelid" />
-                  </span>
-                ))}
-              </span>
-              <span
-                aria-hidden
-                className="cat-eyes cat-eyes-light absolute bottom-0 left-1/2 aspect-[387/264] h-full -translate-x-1/2"
-              >
-                {EYELIDS.light.map((eye, index) => (
-                  <span key={index} className="cat-eye" style={eye}>
-                    <span className="cat-pupil" />
-                    <span className="cat-eyelid" />
-                  </span>
-                ))}
-              </span>
             </span>
           </span>
         </span>
