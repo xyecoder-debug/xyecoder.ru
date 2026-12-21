@@ -9,6 +9,11 @@ import {CatSleepSky} from '@/components/cat-sleep-sky';
 
 const Z_SPAWN_MS = 1000;
 const Z_LIFE_MS = 2700;
+// Pupil tracking: full deflection at LOOK_RANGE_PX from the cat, then clamped
+// to a couple of pixels so the gaze stays a subtle shift, never a slide.
+const LOOK_RANGE_PX = 130;
+const LOOK_MAX_X = 3;
+const LOOK_MAX_Y = 2;
 
 type Heart = {id: number; slot: number};
 type ZGlyph = {id: number};
@@ -65,6 +70,7 @@ export function PixelCat({className = ''}: {className?: string}) {
   const [zs, setZs] = useState<ZGlyph[]>([]);
   const nextId = useRef(0);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  const catRef = useRef<HTMLDivElement>(null);
 
   const later = useCallback((callback: () => void, delay: number) => {
     const timer = setTimeout(() => {
@@ -117,6 +123,74 @@ export function PixelCat({className = ''}: {className?: string}) {
     if (asleep) unlockAchievement('sleep');
   }, [asleep]);
 
+  // Pupils follow a fine pointer with a small clamped offset written straight
+  // to CSS variables: no React render per move, just one rAF that coalesces
+  // events. Closed eyes win - the effect stops while asleep and the lids sit
+  // above the pupils - and a coarse pointer never starts it.
+  useEffect(() => {
+    const root = catRef.current;
+    if (!root) return;
+    if (asleep) return;
+    if (typeof window.matchMedia === 'function' && !window.matchMedia('(pointer: fine)').matches) return;
+    // Typed local: TypeScript drops the ref narrowing inside nested functions.
+    const cat: HTMLDivElement = root;
+
+    let frame = 0;
+    let pending: {x: number; y: number} | null = null;
+    let fired = false;
+
+    function center() {
+      cat.style.setProperty('--cat-look-x', '0px');
+      cat.style.setProperty('--cat-look-y', '0px');
+    }
+
+    function apply() {
+      frame = 0;
+      const point = pending;
+      pending = null;
+      if (!point) return;
+      const rect = cat.getBoundingClientRect();
+      const dx = point.x - (rect.left + rect.width / 2);
+      const dy = point.y - (rect.top + rect.height / 2);
+      const lookX = Math.max(-1, Math.min(1, dx / LOOK_RANGE_PX)) * LOOK_MAX_X;
+      const lookY = Math.max(-1, Math.min(1, dy / LOOK_RANGE_PX)) * LOOK_MAX_Y;
+      cat.style.setProperty('--cat-look-x', `${lookX.toFixed(2)}px`);
+      cat.style.setProperty('--cat-look-y', `${lookY.toFixed(2)}px`);
+      if (!fired && (lookX !== 0 || lookY !== 0)) {
+        fired = true;
+        unlockAchievement('gaze');
+      }
+    }
+
+    function onPointerMove(event: PointerEvent) {
+      if (event.pointerType === 'touch') return;
+      pending = {x: event.clientX, y: event.clientY};
+      if (!frame) frame = requestAnimationFrame(apply);
+    }
+
+    function onLeave(event: PointerEvent) {
+      if (event.relatedTarget) return;
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      pending = null;
+      center();
+    }
+
+    center();
+    window.addEventListener('pointermove', onPointerMove, {passive: true});
+    document.documentElement.addEventListener('pointerleave', onLeave);
+    window.addEventListener('blur', center);
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      document.documentElement.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('blur', center);
+      if (frame) cancelAnimationFrame(frame);
+      center();
+    };
+  }, [asleep]);
+
   useEffect(() => {
     const pending = timers.current;
     return () => {
@@ -125,7 +199,7 @@ export function PixelCat({className = ''}: {className?: string}) {
   }, []);
 
   return (
-    <div className={`cat-sleep relative ${asleep ? 'cat-asleep' : ''} ${className}`}>
+    <div ref={catRef} className={`cat-sleep relative ${asleep ? 'cat-asleep' : ''} ${className}`}>
       <button
         type="button"
         onClick={pop}
@@ -171,7 +245,10 @@ export function PixelCat({className = ''}: {className?: string}) {
                 className="cat-eyes cat-eyes-dark absolute bottom-0 left-1/2 aspect-[259/190] h-full -translate-x-1/2"
               >
                 {EYELIDS.dark.map((eye, index) => (
-                  <span key={index} className="cat-eyelid" style={eye} />
+                  <span key={index} className="cat-eye" style={eye}>
+                    <span className="cat-pupil" />
+                    <span className="cat-eyelid" />
+                  </span>
                 ))}
               </span>
               <span
@@ -179,7 +256,10 @@ export function PixelCat({className = ''}: {className?: string}) {
                 className="cat-eyes cat-eyes-light absolute bottom-0 left-1/2 aspect-[387/264] h-full -translate-x-1/2"
               >
                 {EYELIDS.light.map((eye, index) => (
-                  <span key={index} className="cat-eyelid" style={eye} />
+                  <span key={index} className="cat-eye" style={eye}>
+                    <span className="cat-pupil" />
+                    <span className="cat-eyelid" />
+                  </span>
                 ))}
               </span>
             </span>
