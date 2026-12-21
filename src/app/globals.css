@@ -394,20 +394,6 @@ html[data-motion-level='minimal'] .cat-breathe {
   animation-duration: 7s;
 }
 
-html[data-motion-level='minimal'] .cat-z {
-  /* Letters spawn at the same anchor; give each one its own vertical slot so
-     three concurrent Zzz never stack into one frozen glyph. */
-  bottom: calc(var(--z-slot, 0) * 13px);
-  animation: cat-z-calm 2.7s ease-out forwards;
-}
-
-/* Reduced motion: no flight, scale or bounce - the letter drifts up slowly
-   from its slot while its opacity eases out. */
-@keyframes cat-z-calm {
-  from { opacity: 0.9; transform: translateY(0); }
-  to { opacity: 0; transform: translateY(-14px); }
-}
-
 html[data-motion-level='minimal'] .cat-pop {
   animation: none;
 }
