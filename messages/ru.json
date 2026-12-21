@@ -231,6 +231,10 @@
     "navigate": "навигация",
     "select": "выбрать"
   },
+  "notFound": {
+    "kittenLabel": "Котёнок: на главную",
+    "kittenMeow": "мяу"
+  },
   "terminal": {
     "hint": "Команда или help · Tab · ↑↓",
     "helpTitle": "Команды:",
@@ -282,6 +286,7 @@
     "tabComplete": "Tab: автодополнение",
     "clearHint": "очищено",
     "catLabel": "Пиксельный кот",
+    "catSleepLabel": "Кот спит",
     "catAwakeLabel": "Кот проснулся",
     "snakePaused": "пауза",
     "snakeExit": "snake: выход"
@@ -294,6 +299,7 @@
     "fortune": "фортуна",
     "credits": "титры",
     "logo": "глаза логотипа",
+    "sleep": "сонный кот",
     "locked": "???",
     "achievementTitle": "Достижения",
     "unlocked": "Достижение: {name}",

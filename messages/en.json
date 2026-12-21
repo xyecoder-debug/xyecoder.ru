@@ -231,6 +231,10 @@
     "navigate": "navigate",
     "select": "select"
   },
+  "notFound": {
+    "kittenLabel": "Kitten: back home",
+    "kittenMeow": "meow"
+  },
   "terminal": {
     "hint": "Command or help · Tab · ↑↓",
     "helpTitle": "Commands:",
@@ -282,6 +286,7 @@
     "tabComplete": "Tab: completion",
     "clearHint": "cleared",
     "catLabel": "Pixel cat",
+    "catSleepLabel": "Sleeping cat",
     "catAwakeLabel": "Cat woke up",
     "snakePaused": "paused",
     "snakeExit": "snake: exit"
@@ -294,6 +299,7 @@
     "fortune": "fortune",
     "credits": "credits",
     "logo": "logo eyes",
+    "sleep": "sleepy cat",
     "locked": "???",
     "achievementTitle": "Achievements",
     "unlocked": "Achievement: {name}",
